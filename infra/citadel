@@ -333,6 +333,12 @@ previous_version() {
 # --- Le plan : ce qui va changer, et pourquoi (étape 3 du déploiement) ---
 show_plan() {
 	local service container old_image_id new_image new_image_id old_hash new_hash reason
+	local dry_run
+	# Ce que `compose up` ferait, sans le faire : la décision de Compose lui-même. L'empreinte seule ne suffit pas
+	# pour un service en `network_mode: service:…` (media-radarr…) : Compose range dans le conteneur l'empreinte de
+	# `container:<id de Gluetun>`, que `config --hash` ne calcule jamais (« réglage modifié » à chaque déploiement).
+	# Sans réponse (images pas encore là…), on retombe sur la comparaison des empreintes
+	dry_run=$(compose up --dry-run --detach --no-build --pull never $(long_running_services) 2>&1) || dry_run=
 	for service in $(long_running_services); do
 		new_image=$(jq -r --arg s "$service" '.services[$s].image' <<<"$CONFIG_JSON")
 		container=$(container_of "$service")
@@ -347,7 +353,7 @@ show_plan() {
 			new_image_id=$(docker image inspect --format '{{.Id}}' "$new_image")
 			if [[ $old_image_id != "$new_image_id" ]]; then
 				reason="recréé : nouvelle image ($(docker inspect --format '{{.Config.Image}}' "$container") → $new_image)"
-			elif [[ $old_hash != "$new_hash" ]]; then
+			elif [[ $old_hash != "$new_hash" ]] && { [[ -z $dry_run ]] || grep -qE "Container $container +Recreate" <<<"$dry_run"; }; then
 				reason="recréé : réglage modifié"
 			else
 				reason="inchangé"
