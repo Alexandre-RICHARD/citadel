@@ -33,10 +33,13 @@ describe("searchTmdbMedia", () => {
 				date: "2021-09-15",
 				posterPath: null,
 			};
-			vi.spyOn(tmdbGateway, "searchMedia").mockResolvedValueOnce([
-				{ ...hit, mediaType: MediaTypeEnum.MOVIE, tmdbId: sharedId },
-				{ ...hit, mediaType: MediaTypeEnum.SHOW, tmdbId: sharedId },
-			]);
+			vi.spyOn(tmdbGateway, "searchMedia").mockResolvedValueOnce({
+				hits: [
+					{ ...hit, mediaType: MediaTypeEnum.MOVIE, tmdbId: sharedId },
+					{ ...hit, mediaType: MediaTypeEnum.SHOW, tmdbId: sharedId },
+				],
+				hasMore: true,
+			});
 
 			// Act
 			const response = await account.agent
@@ -45,20 +48,37 @@ describe("searchTmdbMedia", () => {
 
 			// Assert
 			expect(response.status).toBe(HttpStatutCodeSuccessEnum.SUCCESS);
-			expect(response.body).toStrictEqual([
-				{
-					...hit,
-					mediaType: MediaTypeEnum.MOVIE,
-					tmdbId: sharedId,
-					userMediaId,
-				},
-				{
-					...hit,
-					mediaType: MediaTypeEnum.SHOW,
-					tmdbId: sharedId,
-					userMediaId: null,
-				},
-			]);
+			expect(response.body).toStrictEqual({
+				results: [
+					{
+						...hit,
+						mediaType: MediaTypeEnum.MOVIE,
+						tmdbId: sharedId,
+						userMediaId,
+					},
+					{
+						...hit,
+						mediaType: MediaTypeEnum.SHOW,
+						tmdbId: sharedId,
+						userMediaId: null,
+					},
+				],
+				hasMore: true,
+			});
+		});
+
+		it("SHOULD ask the gateway for the page of the query", async () => {
+			// Arrange
+			const account = await openSignedInAgent();
+			const searchSpy = vi
+				.spyOn(tmdbGateway, "searchMedia")
+				.mockResolvedValueOnce({ hits: [], hasMore: false });
+
+			// Act
+			await account.agent.get(SEARCH_URL).query({ query: "dune", page: 2 });
+
+			// Assert
+			expect(searchSpy).toHaveBeenCalledWith("dune", 2);
 		});
 	});
 
@@ -66,7 +86,10 @@ describe("searchTmdbMedia", () => {
 		it("SHOULD answer with no content WHEN TMDB finds nothing", async () => {
 			// Arrange
 			const account = await openSignedInAgent();
-			vi.spyOn(tmdbGateway, "searchMedia").mockResolvedValueOnce([]);
+			vi.spyOn(tmdbGateway, "searchMedia").mockResolvedValueOnce({
+				hits: [],
+				hasMore: false,
+			});
 
 			// Act
 			const response = await account.agent

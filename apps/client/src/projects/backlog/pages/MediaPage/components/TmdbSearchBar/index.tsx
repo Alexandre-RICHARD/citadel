@@ -19,6 +19,7 @@ import { useTmdbSearch } from "../../../../api/media/useTmdbSearch";
 import type { TmdbHitFm } from "../../../../api/model/media/tmdbHitFm.type";
 import styles from "../../../../backlog.module.scss";
 import { Button } from "../../../../components/Button";
+import { ShowMoreResults } from "../../../../components/ShowMoreResults";
 import { Spinner } from "../../../../components/Spinner";
 import { UiDelayEnum } from "../../../../helper/timing/uiDelay.enum";
 import { TmdbSearchResultOption } from "../TmdbSearchResultOption";
@@ -204,6 +205,12 @@ export function TmdbSearchBar({ inputRef, onSelect }: Props) {
 								/>
 							))}
 						</ul>
+					)}
+					{results.length > 0 && search.hasMore && (
+						<ShowMoreResults
+							isLoading={search.isLoadingMore}
+							onClick={search.loadMore}
+						/>
 					)}
 				</div>
 			)}

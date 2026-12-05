@@ -5,5 +5,5 @@ import type { SearchTmdbMediaBean } from "../../../bean/searchTmdbMediaBean.type
 export function fromSearchTmdbMediaDtoToSearchTmdbMediaBean(
 	queryParamDto: SearchTmdbMediaQueryParamDto,
 ): SearchTmdbMediaBean {
-	return { query: queryParamDto.query };
+	return { query: queryParamDto.query, page: queryParamDto.page };
 }

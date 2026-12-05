@@ -204,7 +204,7 @@ Endpoints, sous `/api/backlog`, tous `protected` sauf la route interne :
 | --- | --- |
 | `GET /user-media` | Le tableau : une page de lignes triées et filtrées (même écriture que l'URL), et le résumé de tout le backlog (films, séries, langues proposées au filtre) |
 | `GET /user-media/:userMediaId/seasons` | Dépliage d'une série : ses saisons et leurs épisodes, avec ceux qui sont vus |
-| `GET /tmdb/search?query=` | Recherche TMDB de la barre du haut, films et séries ensemble |
+| `GET /tmdb/search?query=&page=` | Recherche TMDB de la barre du haut, films et séries ensemble, une page de TMDB (20 résultats au plus) à la fois ; « Voir plus de résultats » lit la suivante |
 | `GET /tmdb/movies/:tmdbId`, `GET /tmdb/shows/:tmdbId` | Fiche d'un film (avec la saga proposée), d'une série (avec ses saisons et ses épisodes) |
 | `GET /tmdb/:mediaType/:tmdbId/posters` | Affiches proposées pour la miniature |
 | `POST /user-media`, `PUT /user-media/:userMediaId`, `DELETE /user-media/:userMediaId` | Ajouter au backlog ; « Personnaliser » ; retirer |

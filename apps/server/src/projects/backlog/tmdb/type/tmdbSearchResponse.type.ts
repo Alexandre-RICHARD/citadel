@@ -1,6 +1,8 @@
 import type { TmdbSearchItem } from "./tmdbSearchItem.type.ts";
 
-// La recherche multiple de TMDB (/search/multi), première page
+// Une page de la recherche multiple de TMDB (/search/multi)
 export type TmdbSearchResponse = {
 	results: TmdbSearchItem[] | null;
+	page?: number;
+	total_pages?: number;
 };

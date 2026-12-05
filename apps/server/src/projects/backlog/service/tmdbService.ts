@@ -8,7 +8,7 @@ import type { ProposedSagaBean } from "../bean/proposedSagaBean.type.ts";
 import type { SearchTmdbMediaBean } from "../bean/searchTmdbMediaBean.type.ts";
 import type { ShowPreviewBean } from "../bean/showPreviewBean.type.ts";
 import type { TmdbIdBean } from "../bean/tmdbIdBean.type.ts";
-import type { TmdbSearchResultBean } from "../bean/tmdbSearchResultBean.type.ts";
+import type { TmdbSearchResultPageBean } from "../bean/tmdbSearchResultPageBean.type.ts";
 import { listTmdbIdsOfType } from "../helper/listTmdbIdsOfType.ts";
 import { findSagaByCollectionQuery } from "../query/saga/findSagaByCollectionQuery.ts";
 import { findUserMediaIdsByTmdbQuery } from "../query/userMedia/findUserMediaIdsByTmdbQuery.ts";
@@ -51,9 +51,9 @@ class TmdbService {
 	// Films et séries ensemble, chacun signalé s'il est déjà dans le backlog du compte
 	async searchMedia(
 		userId: number,
-		{ query }: SearchTmdbMediaBean,
-	): Promise<TmdbSearchResultBean[]> {
-		const hits = await tmdbGateway.searchMedia(query);
+		{ query, page }: SearchTmdbMediaBean,
+	): Promise<TmdbSearchResultPageBean> {
+		const { hits, hasMore } = await tmdbGateway.searchMedia(query, page);
 		const [movieIds, showIds] = await Promise.all([
 			findUserMediaIdsByTmdbQuery(
 				userId,
@@ -66,13 +66,16 @@ class TmdbService {
 				listTmdbIdsOfType(hits, MediaTypeEnum.SHOW),
 			),
 		]);
-		return hits.map((hit) => ({
-			...hit,
-			userMediaId:
-				(hit.mediaType === MediaTypeEnum.MOVIE ? movieIds : showIds).get(
-					hit.tmdbId,
-				) ?? null,
-		}));
+		return {
+			results: hits.map((hit) => ({
+				...hit,
+				userMediaId:
+					(hit.mediaType === MediaTypeEnum.MOVIE ? movieIds : showIds).get(
+						hit.tmdbId,
+					) ?? null,
+			})),
+			hasMore,
+		};
 	}
 
 	async getMoviePreview(
