@@ -1,12 +1,12 @@
 import type { IgdbSearchResultListDto } from "@citadel/specs/src/projects/backlog/dto/igdb/igdbSearchResultListDto.type.ts";
 
-import type { SearchResultBean } from "../../../bean/searchResultBean.type.ts";
+import type { SearchResultPageBean } from "../../../bean/searchResultPageBean.type.ts";
 
 export function fromSearchResultBeanListToIgdbSearchResultListDto(
-	results: SearchResultBean[],
+	page: SearchResultPageBean,
 ): IgdbSearchResultListDto {
 	return {
-		results: results.map((result) => ({
+		results: page.results.map((result) => ({
 			igdbId: result.igdbId,
 			name: result.name,
 			frenchName: result.frenchName,
@@ -17,5 +17,6 @@ export function fromSearchResultBeanListToIgdbSearchResultListDto(
 			storedGameId: result.storedGameId,
 			isInBacklog: result.isInBacklog,
 		})),
+		hasMore: page.hasMore,
 	};
 }

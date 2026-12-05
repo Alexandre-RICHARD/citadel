@@ -19,6 +19,7 @@ import { useIgdbSearch } from "../../../../api/igdb/useIgdbSearch";
 import type { GameHitFm } from "../../../../api/model/gameHitFm.type";
 import styles from "../../../../backlog.module.scss";
 import { Button } from "../../../../components/Button";
+import { ShowMoreResults } from "../../../../components/ShowMoreResults";
 import { Spinner } from "../../../../components/Spinner";
 import { UiDelayEnum } from "../../../../helper/timing/uiDelay.enum";
 import { SearchResultOption } from "../SearchResultOption";
@@ -204,6 +205,12 @@ export function SearchBar({ inputRef, onSelect }: Props) {
 								/>
 							))}
 						</ul>
+					)}
+					{results.length > 0 && search.hasMore && (
+						<ShowMoreResults
+							isLoading={search.isLoadingMore}
+							onClick={search.loadMore}
+						/>
 					)}
 				</div>
 			)}

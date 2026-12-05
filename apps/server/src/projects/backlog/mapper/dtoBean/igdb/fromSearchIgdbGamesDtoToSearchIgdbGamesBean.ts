@@ -5,5 +5,5 @@ import type { SearchIgdbGamesBean } from "../../../bean/searchIgdbGamesBean.type
 export function fromSearchIgdbGamesDtoToSearchIgdbGamesBean(
 	queryParamDto: SearchIgdbGamesQueryParamDto,
 ): SearchIgdbGamesBean {
-	return { query: queryParamDto.query };
+	return { query: queryParamDto.query, page: queryParamDto.page };
 }

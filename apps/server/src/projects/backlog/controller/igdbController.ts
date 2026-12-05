@@ -20,7 +20,7 @@ export const igdbController = {
 				fromSearchIgdbGamesDtoToSearchIgdbGamesBean(request.query),
 			);
 
-			if (results.length === 0)
+			if (results.results.length === 0)
 				return response.status(HttpStatutCodeSuccessEnum.NO_CONTENT).end();
 
 			return response

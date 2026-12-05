@@ -6,7 +6,7 @@ import type { GamePreviewBean } from "../bean/gamePreviewBean.type.ts";
 import type { GetGameImagesBean } from "../bean/getGameImagesBean.type.ts";
 import type { GetGamePreviewBean } from "../bean/getGamePreviewBean.type.ts";
 import type { SearchIgdbGamesBean } from "../bean/searchIgdbGamesBean.type.ts";
-import type { SearchResultBean } from "../bean/searchResultBean.type.ts";
+import type { SearchResultPageBean } from "../bean/searchResultPageBean.type.ts";
 import { buildGamePreview } from "../helper/buildGamePreview.ts";
 import { loadStoredGameBean } from "../helper/loadStoredGameBean.ts";
 import { igdbGateway } from "../igdb/igdbGateway.ts";
@@ -28,11 +28,10 @@ class IgdbService {
 	// Un résultat déjà en base est signalé : il mène à l'ajout au backlog, pas à la modale d'ajout
 	async searchGames(
 		userId: number,
-		{ query }: SearchIgdbGamesBean,
-	): Promise<SearchResultBean[]> {
-		const results = (await igdbGateway.searchGames(query)).map(
-			fromIgdbSearchHitToSearchResultBean,
-		);
+		{ query, page }: SearchIgdbGamesBean,
+	): Promise<SearchResultPageBean> {
+		const { hits, hasMore } = await igdbGateway.searchGames(query, page);
+		const results = hits.map(fromIgdbSearchHitToSearchResultBean);
 		const storedVersions = new Map(
 			(
 				await getStoredVersionsQuery(
@@ -41,14 +40,17 @@ class IgdbService {
 				)
 			).map((row) => [row.id, row]),
 		);
-		return results.map((result) => {
-			const stored = storedVersions.get(result.igdbId);
-			return {
-				...result,
-				storedGameId: stored?.gameId ?? null,
-				isInBacklog: Boolean(stored?.isInBacklog),
-			};
-		});
+		return {
+			results: results.map((result) => {
+				const stored = storedVersions.get(result.igdbId);
+				return {
+					...result,
+					storedGameId: stored?.gameId ?? null,
+					isInBacklog: Boolean(stored?.isInBacklog),
+				};
+			}),
+			hasMore,
+		};
 	}
 
 	/**

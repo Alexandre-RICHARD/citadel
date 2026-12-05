@@ -8,6 +8,7 @@ import { IgdbGameTypeNameEnum } from "./igdbGameTypeName.enum.ts";
 import type { IgdbReference } from "./type/igdbReference.type.ts";
 import type { IgdbSearchGame } from "./type/igdbSearchGame.type.ts";
 import type { IgdbSearchHit } from "./type/igdbSearchHit.type.ts";
+import type { IgdbSearchPage } from "./type/igdbSearchPage.type.ts";
 
 // Types jamais proposés par la recherche
 const EXCLUDED_GAME_TYPES: string[] = [
@@ -38,8 +39,11 @@ const ADD_ON_GAME_TYPES: string[] = [
 const SEARCH_GAME_FIELDS =
 	"fields name, game_type, version_parent, parent_game, bundles, first_release_date, cover.image_id, alternative_names.name, alternative_names.comment, platforms.name, platforms.abbreviation;";
 
-// Fiches lues sur IGDB ; elles sont regroupées par jeu, d'où plus que les 20 résultats rendus
-const SEARCH_FETCH_LIMIT = 50;
+// Fiches lues sur IGDB par page de résultats ; elles sont regroupées par jeu, d'où plus que les 20 résultats rendus.
+// La page N relit les fiches des pages précédentes (IGDB n'a pas de repère stable pour reprendre une recherche) : le
+// regroupement par jeu reste ainsi le même d'une page à l'autre. 500 est le maximum d'IGDB par requête
+const SEARCH_FETCH_LIMIT_PER_PAGE = 50;
+const SEARCH_FETCH_LIMIT_MAX = 500;
 const SEARCH_RESULT_LIMIT = 20;
 const RELATED_FETCH_LIMIT = 500;
 
@@ -120,9 +124,17 @@ async function fetchRelatedGames(
 
 /**
  * Recherche IGDB. `search` ne se combine pas avec `sort` : les résultats restent dans l'ordre de
- * pertinence d'IGDB. Chaque fiche trouvée mène à son jeu de base, qui prend la place de la mieux classée
+ * pertinence d'IGDB. Chaque fiche trouvée mène à son jeu de base, qui prend la place de la mieux classée. Rend la page
+ * demandée (20 jeux) et s'il peut en rester d'autres
  */
-export async function searchIgdbGames(query: string): Promise<IgdbSearchHit[]> {
+export async function searchIgdbGames(
+	query: string,
+	page: number,
+): Promise<IgdbSearchPage> {
+	const fetchLimit = Math.min(
+		page * SEARCH_FETCH_LIMIT_PER_PAGE,
+		SEARCH_FETCH_LIMIT_MAX,
+	);
 	const reference = await getIgdbReference();
 	const gameTypeIds = [...reference.gameTypes]
 		.filter(([, type]) => !EXCLUDED_GAME_TYPES.includes(type))
@@ -133,7 +145,7 @@ export async function searchIgdbGames(query: string): Promise<IgdbSearchHit[]> {
 			`search "${escapeQuery(query)}";`,
 			SEARCH_GAME_FIELDS,
 			`where game_type = (${gameTypeIds.join(",")});`,
-			`limit ${SEARCH_FETCH_LIMIT};`,
+			`limit ${fetchLimit};`,
 		].join(" "),
 	);
 	const gamesById = await fetchRelatedGames(reference, matches);
@@ -185,5 +197,13 @@ export async function searchIgdbGames(query: string): Promise<IgdbSearchHit[]> {
 							: match.name,
 				});
 
-	return [...hits.values()].slice(0, SEARCH_RESULT_LIMIT);
+	const allHits = [...hits.values()];
+	const pageEnd = page * SEARCH_RESULT_LIMIT;
+	return {
+		hits: allHits.slice(pageEnd - SEARCH_RESULT_LIMIT, pageEnd),
+		// Des jeux au-delà de cette page, ou des fiches que cette lecture n'a pas épuisées
+		hasMore:
+			allHits.length > pageEnd ||
+			(matches.length === fetchLimit && fetchLimit < SEARCH_FETCH_LIMIT_MAX),
+	};
 }

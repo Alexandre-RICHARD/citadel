@@ -56,7 +56,7 @@ describe("searchIgdbGames.ts", () => {
 			mockIgdb([SKYRIM], [SKYRIM_SPECIAL, DAWNGUARD, SKYRIM]);
 
 			// Act
-			const hits = await searchIgdbGames("skyrim");
+			const { hits } = await searchIgdbGames("skyrim", 1);
 
 			// Assert
 			expect(hits).toStrictEqual([{ game: SKYRIM, matchedName: null }]);
@@ -67,7 +67,7 @@ describe("searchIgdbGames.ts", () => {
 			mockIgdb([SKYRIM], [DAWNGUARD]);
 
 			// Act
-			const hits = await searchIgdbGames("dawnguard");
+			const { hits } = await searchIgdbGames("dawnguard", 1);
 
 			// Assert
 			expect(hits).toStrictEqual([
@@ -83,11 +83,80 @@ describe("searchIgdbGames.ts", () => {
 			mockIgdb([MASS_EFFECT, MASS_EFFECT_2], [MASS_EFFECT_TRILOGY, SKYRIM]);
 
 			// Act
-			const hits = await searchIgdbGames("mass effect");
+			const { hits } = await searchIgdbGames("mass effect", 1);
 
 			// Assert
 			expect(hits.map(({ game }) => game.id)).toStrictEqual([72, 901, 902]);
 			expect(hits[1]?.matchedName).toBe("Mass Effect Trilogy");
+		});
+	});
+
+	describe("pages", () => {
+		const manyGames = Array.from({ length: 25 }, (_, index) => ({
+			id: 1000 + index,
+			name: `Game ${index}`,
+			game_type: 0,
+		}));
+
+		it("SHOULD give the first 20 games and say there are more WHEN more games were found", async () => {
+			// Arrange
+			mockIgdb([], manyGames);
+
+			// Act
+			const { hits, hasMore } = await searchIgdbGames("game", 1);
+
+			// Assert
+			expect(hits.map(({ game }) => game.id)).toStrictEqual(
+				manyGames.slice(0, 20).map(({ id }) => id),
+			);
+			expect(hasMore).toBe(true);
+		});
+
+		it("SHOULD give the games after the first 20 WHEN the second page is asked", async () => {
+			// Arrange
+			mockIgdb([], manyGames);
+
+			// Act
+			const { hits, hasMore } = await searchIgdbGames("game", 2);
+
+			// Assert
+			expect(hits.map(({ game }) => game.id)).toStrictEqual(
+				manyGames.slice(20).map(({ id }) => id),
+			);
+			expect(hasMore).toBe(false);
+		});
+
+		it("SHOULD say there are more WHEN IGDB filled the whole read, which may hold other games", async () => {
+			// Arrange
+			mockIgdb(
+				[],
+				Array.from({ length: 50 }, (_, index) => ({
+					id: 2000 + index,
+					name: `Game ${index}`,
+					game_type: 0,
+				})),
+			);
+
+			// Act
+			const { hits, hasMore } = await searchIgdbGames("game", 1);
+
+			// Assert
+			expect(hits).toHaveLength(20);
+			expect(hasMore).toBe(true);
+		});
+
+		it("SHOULD read more entries from IGDB for each page", async () => {
+			// Arrange
+			const requestSpy = mockIgdb([], []);
+
+			// Act
+			await searchIgdbGames("cars", 3);
+
+			// Assert
+			const searchBody = requestSpy.mock.calls
+				.map(([, body]) => body)
+				.findLast((body) => body.startsWith("search"));
+			expect(searchBody).toContain("limit 150;");
 		});
 	});
 
@@ -97,7 +166,7 @@ describe("searchIgdbGames.ts", () => {
 			const requestSpy = mockIgdb([], []);
 
 			// Act
-			await searchIgdbGames('the "best" game');
+			await searchIgdbGames('the "best" game', 1);
 
 			// Assert
 			const searchBody = requestSpy.mock.calls

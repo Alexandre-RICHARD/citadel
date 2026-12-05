@@ -33,12 +33,18 @@ describe("searchIgdbGames", () => {
 			// Arrange
 			const other = await openSignedInAgent();
 			const backlogGame = await seedBacklogGame({ userId: other.userId });
-			vi.spyOn(igdbGateway, "searchGames").mockResolvedValueOnce([
-				{
-					game: { id: backlogGame.gameId, name: "The Elder Scrolls V: Skyrim" },
-					matchedName: "The Elder Scrolls V: Skyrim",
-				},
-			]);
+			vi.spyOn(igdbGateway, "searchGames").mockResolvedValueOnce({
+				hits: [
+					{
+						game: {
+							id: backlogGame.gameId,
+							name: "The Elder Scrolls V: Skyrim",
+						},
+						matchedName: "The Elder Scrolls V: Skyrim",
+					},
+				],
+				hasMore: false,
+			});
 
 			// Act
 			const response = await player.agent
@@ -55,28 +61,31 @@ describe("searchIgdbGames", () => {
 		it("SHOULD give each hit with its names, year, cover and platforms", async () => {
 			// Arrange
 			const igdbId = await nextIgdbId();
-			vi.spyOn(igdbGateway, "searchGames").mockResolvedValueOnce([
-				{
-					game: {
-						id: igdbId,
-						name: "Brain Age",
-						alternative_names: [
-							{
-								id: 1,
-								name: " Programme d'entraînement cérébral ",
-								comment: "French title",
-							},
-						],
-						first_release_date: Date.parse("2005-05-19T00:00:00Z") / 1000,
-						cover: { image_id: "co2xyz" },
-						platforms: [
-							{ name: "Nintendo DS", abbreviation: "NDS" },
-							{ name: "Wii U" },
-						],
+			vi.spyOn(igdbGateway, "searchGames").mockResolvedValueOnce({
+				hits: [
+					{
+						game: {
+							id: igdbId,
+							name: "Brain Age",
+							alternative_names: [
+								{
+									id: 1,
+									name: " Programme d'entraînement cérébral ",
+									comment: "French title",
+								},
+							],
+							first_release_date: Date.parse("2005-05-19T00:00:00Z") / 1000,
+							cover: { image_id: "co2xyz" },
+							platforms: [
+								{ name: "Nintendo DS", abbreviation: "NDS" },
+								{ name: "Wii U" },
+							],
+						},
+						matchedName: "Brain Age: Train Your Brain in Minutes a Day!",
 					},
-					matchedName: "Brain Age: Train Your Brain in Minutes a Day!",
-				},
-			]);
+				],
+				hasMore: true,
+			});
 
 			// Act
 			const response = await player.agent
@@ -99,7 +108,21 @@ describe("searchIgdbGames", () => {
 						isInBacklog: false,
 					},
 				],
+				hasMore: true,
 			});
+		});
+
+		it("SHOULD ask the gateway for the page of the query", async () => {
+			// Arrange
+			const searchSpy = vi
+				.spyOn(igdbGateway, "searchGames")
+				.mockResolvedValueOnce({ hits: [], hasMore: false });
+
+			// Act
+			await player.agent.get(SEARCH_URL).query({ query: "cars", page: 2 });
+
+			// Assert
+			expect(searchSpy).toHaveBeenCalledWith("cars", 2);
 		});
 
 		it("SHOULD flag a hit already stored, and whether its game is in the backlog", async () => {
@@ -112,14 +135,20 @@ describe("searchIgdbGames", () => {
 			const storedOnly = await seedStoredGame({
 				otherVersionTitles: ["Special Edition"],
 			});
-			vi.spyOn(igdbGateway, "searchGames").mockResolvedValueOnce([
-				{ game: { id: inBacklog.gameId, name: "Skyrim" }, matchedName: null },
-				// Une version en base mène à son jeu
-				{
-					game: { id: storedOnly.versionIds[1] ?? 0, name: "Skyrim SE" },
-					matchedName: null,
-				},
-			]);
+			vi.spyOn(igdbGateway, "searchGames").mockResolvedValueOnce({
+				hits: [
+					{
+						game: { id: inBacklog.gameId, name: "Skyrim" },
+						matchedName: null,
+					},
+					// Une version en base mène à son jeu
+					{
+						game: { id: storedOnly.versionIds[1] ?? 0, name: "Skyrim SE" },
+						matchedName: null,
+					},
+				],
+				hasMore: false,
+			});
 
 			// Act
 			const response = await player.agent
@@ -139,7 +168,10 @@ describe("searchIgdbGames", () => {
 	describe("204 No Content", () => {
 		it("SHOULD answer without body WHEN IGDB finds nothing", async () => {
 			// Arrange
-			vi.spyOn(igdbGateway, "searchGames").mockResolvedValueOnce([]);
+			vi.spyOn(igdbGateway, "searchGames").mockResolvedValueOnce({
+				hits: [],
+				hasMore: false,
+			});
 
 			// Act
 			const response = await player.agent

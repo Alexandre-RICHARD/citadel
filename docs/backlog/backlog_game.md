@@ -164,7 +164,7 @@ Les données de référence viennent de l'API [IGDB](https://api-docs.igdb.com).
 - Les données d'un jeu en base ne sont pas resynchronisées avec IGDB ([todo](../todo/todo.md#62-données-igdb)).
 - **Pièges d'IGDB**, à connaître avant de toucher à la recherche ou à l'import :
   - Un `search` dans un `multiquery` rend un tableau vide, sans erreur : la recherche appelle `/games` directement.
-  - La recherche rend chaque édition, portage et version enrichie comme une fiche à part, et les chaînes de portages sont profondes (*Final Fantasy VII* : portage → portage → … → version enrichie → original). Le serveur lit 50 fiches, les regroupe sous leur original (qui prend le rang de sa meilleure version), va chercher niveau par niveau les parents absents des résultats, et en affiche 20.
+  - La recherche rend chaque édition, portage et version enrichie comme une fiche à part, et les chaînes de portages sont profondes (*Final Fantasy VII* : portage → portage → … → version enrichie → original). Le serveur lit 50 fiches, les regroupe sous leur original (qui prend le rang de sa meilleure version), va chercher niveau par niveau les parents absents des résultats, et en affiche 20. « Voir plus de résultats », en bas de la liste, lit la page suivante : le serveur relit alors 50 fiches de plus (`limit` = 50 × page, 500 au plus, le maximum d'IGDB), refait le regroupement et rend les 20 jeux suivants, ce qui garde un même jeu à un seul rang d'une page à l'autre.
   - Une édition (*Skyrim Premium Edition*) a le type *Main Game* : c'est `version_parent`, pas le type, qui en fait une version. Les versions s'imbriquent : la *Special Edition* de *Skyrim* a sa propre *Anniversary Edition* dans `expanded_games`, donc lister « toutes les versions » parcourt l'arbre.
   - Un portage peut porter exactement le nom de l'original (*Final Fantasy VII* a huit fiches de ce nom, de 1998 à 2015) : seule l'année les distingue, d'où le titre « type + année » des versions sans `version_title`. Deux versions de même type et même année restent indiscernables par le titre (*SoulCalibur II* : trois « Version enrichie 2003 »), seules leurs plateformes les séparent.
   - Le commentaire des noms alternatifs français n'est pas uniforme (*French title*, *French Title*, *French alternative title*, *French/Spanish/Italian title*…) : le premier qui contient « french » est pris. L'EU n'est pas le français : son titre est souvent anglais, parfois absent.
@@ -187,7 +187,7 @@ Endpoints, sous `/api/backlog`, tous `protected` :
 
 | Endpoint | Rôle |
 | --- | --- |
-| `GET /igdb/search?query=` | Recherche IGDB de la barre du haut |
+| `GET /igdb/search?query=&page=` | Recherche IGDB de la barre du haut, 20 jeux par page |
 | `GET /igdb/games/:igdbId` | Fiche IGDB d'un jeu, ou le jeu en base complété d'IGDB |
 | `GET /igdb/games/:igdbId/images` | Images proposées pour la miniature |
 | `POST /games` | Enregistrer un jeu, ses versions et DLC cochés |
