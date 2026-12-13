@@ -5,6 +5,7 @@ import { getIgdbReference } from "./getIgdbReference.ts";
 import { getOriginalParentId } from "./getOriginalParentId.ts";
 import { igdbClient } from "./igdbClient.ts";
 import { IgdbGameTypeNameEnum } from "./igdbGameTypeName.enum.ts";
+import { IgdbSingleGameBundleEnum } from "./igdbSingleGameBundle.enum.ts";
 import type { IgdbReference } from "./type/igdbReference.type.ts";
 import type { IgdbSearchGame } from "./type/igdbSearchGame.type.ts";
 import type { IgdbSearchHit } from "./type/igdbSearchHit.type.ts";
@@ -60,14 +61,20 @@ function getSearchParentId(
 	);
 }
 
-// Bundle qui n'est pas une édition rattachée par `version_parent` : la recherche mène aux jeux qu'il contient
-function isUnattachedBundle(
+function isSingleGameBundle({ id }: IgdbSearchGame): boolean {
+	return Object.values(IgdbSingleGameBundleEnum).includes(id);
+}
+
+// Ni une édition rattachée par `version_parent` ni un jeu à lui seul : la recherche mène aux jeux qu'il contient
+function isCompilationBundle(
 	reference: IgdbReference,
 	game: IgdbSearchGame,
 ): boolean {
 	return (
 		getGameTypeName(reference, game.game_type) ===
-			String(IgdbGameTypeNameEnum.BUNDLE) && game.version_parent === undefined
+			String(IgdbGameTypeNameEnum.BUNDLE) &&
+		game.version_parent === undefined &&
+		!isSingleGameBundle(game)
 	);
 }
 
@@ -100,7 +107,7 @@ async function fetchRelatedGames(
 		const bundleIds = level
 			.filter(
 				(game) =>
-					isUnattachedBundle(reference, game) &&
+					isCompilationBundle(reference, game) &&
 					!expandedBundleIds.has(game.id),
 			)
 			.map(({ id }) => id);
@@ -158,7 +165,7 @@ export async function searchIgdbGames(
 		if (visitedIds.has(game.id)) return [];
 		visitedIds.add(game.id);
 
-		if (isUnattachedBundle(reference, game))
+		if (isCompilationBundle(reference, game))
 			return [...gamesById.values()]
 				.filter((content) => content.bundles?.includes(game.id) === true)
 				.toSorted(
@@ -170,9 +177,8 @@ export async function searchIgdbGames(
 		if (parent !== undefined) return findBaseGames(parent, visitedIds);
 
 		// Un DLC sans jeu, un bundle vide… ne mènent à rien
-		return RESULT_GAME_TYPES.includes(
-			getGameTypeName(reference, game.game_type),
-		)
+		return isSingleGameBundle(game) ||
+			RESULT_GAME_TYPES.includes(getGameTypeName(reference, game.game_type))
 			? [game]
 			: [];
 	}
@@ -183,8 +189,8 @@ export async function searchIgdbGames(
 	const matchedIds = new Set(matches.map(({ id }) => id));
 	const hits = new Map<number, IgdbSearchHit>();
 	for (const match of [
-		...matches.filter((game) => !isUnattachedBundle(reference, game)),
-		...matches.filter((game) => isUnattachedBundle(reference, game)),
+		...matches.filter((game) => !isCompilationBundle(reference, game)),
+		...matches.filter((game) => isCompilationBundle(reference, game)),
 	])
 		for (const game of findBaseGames(match, new Set()))
 			if (!hits.has(game.id))

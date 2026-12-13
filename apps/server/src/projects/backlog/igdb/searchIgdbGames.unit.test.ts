@@ -40,6 +40,24 @@ const MASS_EFFECT = {
 	first_release_date: 1195516800,
 };
 
+const HITMAN_3 = {
+	id: 134595,
+	name: "Hitman 3",
+	game_type: 0,
+	bundles: [233571],
+};
+const WORLD_OF_ASSASSINATION = {
+	id: 233571,
+	name: "Hitman World of Assassination",
+	game_type: 3,
+};
+const WORLD_OF_ASSASSINATION_DLC = {
+	id: 370132,
+	name: "Hitman World of Assassination: Bruce Lee",
+	game_type: 1,
+	parent_game: 233571,
+};
+
 function mockIgdb(
 	entries: Record<string, unknown>[],
 	results: Record<string, unknown>[],
@@ -88,6 +106,22 @@ describe("searchIgdbGames.ts", () => {
 			// Assert
 			expect(hits.map(({ game }) => game.id)).toStrictEqual([72, 901, 902]);
 			expect(hits[1]?.matchedName).toBe("Mass Effect Trilogy");
+		});
+
+		it("SHOULD give a bundle played as one game itself, and lead its DLC to it", async () => {
+			// Arrange
+			mockIgdb(
+				[HITMAN_3, WORLD_OF_ASSASSINATION],
+				[WORLD_OF_ASSASSINATION_DLC, WORLD_OF_ASSASSINATION],
+			);
+
+			// Act
+			const { hits } = await searchIgdbGames("world of assassination", 1);
+
+			// Assert
+			expect(hits).toStrictEqual([
+				{ game: WORLD_OF_ASSASSINATION, matchedName: null },
+			]);
 		});
 	});
 

@@ -33,7 +33,7 @@ Une ligne du tableau est un **jeu du backlog**. Les données de jeu sont portée
 
 **Règles** :
 
-- **Classement IGDB** : pas de règle maison. Ce qu'IGDB rattache à un jeu comme version, remaster, portage ou version enrichie est une version de ce jeu ; ce qu'il classe comme remake est un jeu distinct.
+- **Classement IGDB** : pas de règle maison, hormis les bundles qui se lancent comme un seul jeu (§4.1). Ce qu'IGDB rattache à un jeu comme version, remaster, portage ou version enrichie est une version de ce jeu ; ce qu'il classe comme remake est un jeu distinct.
 - **Une version, une fiche** : en base, chaque version est stockée une seule fois, avec ses plateformes et ses dates de sortie. La plateforme n'intervient que dans la version jouée.
 - **Pas de doublon** : un jeu, une version ou un DLC n'existe qu'une fois en base. Exception voulue : une même fiche IGDB peut être à la fois DLC d'un jeu et jeu à part.
 - **Retirer la dernière version jouée** retire le jeu du backlog, avec sa personnalisation. Le jeu reste en base ; y revenir repart de la personnalisation par défaut.
@@ -110,6 +110,7 @@ Rien n'est enregistré avant « Valider ». Un ajout standard : un résultat de 
    - une version (édition, remaster, portage, bundle rattaché par `version_parent`) mène au jeu original : *Skyrim Special Edition* trouve *Skyrim* ;
    - un DLC, une extension, un pack, une mise à jour ou un épisode mène au jeu auquel IGDB le rattache : *Dawnguard* trouve *Skyrim* ;
    - un autre bundle mène à chacun des jeux qu'il contient : *Mass Effect Trilogy* donne les trois *Mass Effect* ;
+   - sauf s'il se lance comme un seul jeu : *Hitman World of Assassination* est proposé lui-même, avec ses DLC, à côté de *Hitman 3* ;
    - les remakes et extensions standalone restent des jeux à part ; mods et forks sont exclus.
 
    Un jeu n'apparaît qu'une fois ; ceux trouvés seulement via un bundle passent en dernier, avec « via … » sous leur nom. Les badges « Déjà en base » et « Dans le backlog » signalent l'existant ; un résultat déjà en base mène directement à l'ajout au backlog.
@@ -155,7 +156,7 @@ Les données de référence viennent de l'API [IGDB](https://api-docs.igdb.com).
 | Type de fiche | `game_type` | Jeu, version, remake, DLC, standalone ; mène une fiche à son jeu ; exclut mods et forks |
 | Versions | `version_parent`, `version_title`, `remasters`, `ports`, `expanded_games` | Titre : `version_title`, sinon le nom IGDB s'il diffère du jeu, sinon le type et l'année (*Portage 1998*, *Édition 2015*) |
 | DLC | `dlcs`, `expansions` ; `parent_game` côté DLC | |
-| Bundles | `bundles`, côté jeu contenu | Un bundle rattaché par `version_parent` est une version (*Skyrim Legendary Edition*) |
+| Bundles | `bundles`, côté jeu contenu | Un bundle rattaché par `version_parent` est une version (*Skyrim Legendary Edition*). IGDB ne dit pas si un bundle se lance comme un seul jeu : ceux-là sont listés dans `igdb/igdbSingleGameBundle.enum.ts`, une ligne par jeu |
 | Série | `collections` et leurs relations ; à défaut `franchise`, `franchises` | §5 |
 | Développeur, éditeur | `involved_companies` → `companies`, `company_logos` | La première société de chaque rôle |
 
