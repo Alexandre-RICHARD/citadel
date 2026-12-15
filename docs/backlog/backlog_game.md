@@ -126,7 +126,7 @@ Rien n'est enregistré avant « Valider ». Un ajout standard : un résultat de 
 
 ### 4.3 Ajout au backlog et versions jouées
 
-- **Ajouter au backlog** : personnalisation (miniature parmi la cover et les artworks, type de fin, série et numéro) et première version jouée, en une seule action. La version jouée se choisit par sa version puis sa plateforme : celles où la version est sortie, puis leurs sous-plateformes ; un couple déjà joué est grisé. Toutes ses données peuvent être pré-remplies.
+- **Ajouter au backlog** : personnalisation (miniature parmi la cover et les artworks, type de fin, série et numéro) et première version jouée, en une seule action. La version jouée se choisit par sa version puis sa plateforme : celles où la version est sortie, puis leurs sous-plateformes ; un couple déjà joué est grisé. Une version ou une plateforme qui est la seule possible est déjà sélectionnée. Toutes ses données peuvent être pré-remplies.
 - **Ajouter une version jouée** : la même fenêtre, sans la personnalisation. « Valider et en ajouter une autre » enchaîne sans limite sur un formulaire neuf ; les DLC choisis pour être ajoutés comme jeux ne viennent qu'ensuite, et fermer ou annuler une version ne les annule pas.
 - **Personnaliser** : changer miniature, type de fin (§2), série et numéro. « Valider » reste inactif tant que rien n'a changé, comme dans tout formulaire d'édition.
 - **Modifier le jeu** : la fiche relue sur IGDB, pour ajouter les versions et DLC qui manquent en base (cochés et verrouillés s'ils y sont déjà). On ne peut qu'en ajouter.

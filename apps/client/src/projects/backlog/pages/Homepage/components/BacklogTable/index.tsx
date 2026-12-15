@@ -213,7 +213,7 @@ export function BacklogTable({
 						<>
 							<p className={styles.emptyTitle}>Le backlog est vide</p>
 							<p className={styles.emptyText}>
-								Ajoute un jeu depuis la recherche, avec une plateforme.
+								Ajoutez un jeu depuis la recherche, avec une plateforme.
 							</p>
 							<Button
 								icon={Search}

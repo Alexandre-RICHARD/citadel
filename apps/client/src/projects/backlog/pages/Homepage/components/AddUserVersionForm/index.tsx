@@ -16,6 +16,7 @@ import { useCreateUserVersion } from "../../../../api/userVersion/useCreateUserV
 import styles from "../../../../backlog.module.scss";
 import { Callout } from "../../../../components/Callout";
 import { Modal } from "../../../../components/Modal";
+import { completeVersionPlatform } from "../../../../helper/platform/completeVersionPlatform";
 import type { CustomizationDraft } from "../../../../helper/series/customizationDraft.type";
 import { DEFAULT_USER_VERSION_DRAFT } from "../../defaultUserVersionDraft";
 import type { UserVersionDraft } from "../../userVersionDraft.type";
@@ -78,12 +79,13 @@ export function AddUserVersionForm({
 	const endingType =
 		storedGame.customization?.endingType ?? customization.endingType;
 	const gameName = storedGame.frenchName ?? storedGame.name;
+	const { versionId: chosenVersionId, platformId: chosenPlatformId } =
+		completeVersionPlatform(storedGame.versions, takenVersionPlatforms, draft);
 	const isTaken = takenVersionPlatforms.some(
 		(taken) =>
-			taken.versionId === draft.versionId &&
-			taken.platformId === draft.platformId,
+			taken.versionId === chosenVersionId &&
+			taken.platformId === chosenPlatformId,
 	);
-	const { versionId: chosenVersionId, platformId: chosenPlatformId } = draft;
 	const userVersion =
 		chosenVersionId === null || chosenPlatformId === null
 			? null
@@ -190,7 +192,7 @@ export function AddUserVersionForm({
 				<SectionTitle>Version jouée</SectionTitle>
 				<div className={styles.formStack}>
 					<Callout>
-						Choisis la version jouée, puis la plateforme.
+						Choisissez la version jouée, puis la plateforme.
 						{isNewToBacklog &&
 							" Annuler laisse le jeu en base, hors du backlog."}
 					</Callout>
@@ -198,8 +200,8 @@ export function AddUserVersionForm({
 						gameName={storedGame.name}
 						versions={storedGame.versions}
 						takenVersionPlatforms={takenVersionPlatforms}
-						versionId={draft.versionId}
-						platformId={draft.platformId}
+						versionId={chosenVersionId}
+						platformId={chosenPlatformId}
 						onChange={(nextVersionId, platformId) =>
 							setDraft({ ...draft, versionId: nextVersionId, platformId })
 						}
