@@ -13,7 +13,7 @@ export function MachineLine({ machines }: Props) {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
-				"X-FRM-Authorization": "FByFeezLKIybEuH6uoKvuTyIWpUT19HN",
+				"X-FRM-Authorization": "KDVKiXnanuHupsxp08MTMVhYI0xl9dM3",
 			},
 			body: JSON.stringify({
 				x,
