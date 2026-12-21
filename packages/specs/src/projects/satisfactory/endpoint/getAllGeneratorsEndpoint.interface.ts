@@ -1,4 +1,3 @@
-import type { ApiPrefixEnum } from "../../../specUtils/apiPrefix.enum.ts";
 import type { EndpointModel } from "../../../specUtils/endpointModel.type.ts";
 import type { InternalErrorResponseDto } from "../../../specUtils/error/internalErrorResponseDto.type.ts";
 import type { HttpMethodEnum } from "../../../specUtils/httpMethod.enum.ts";
@@ -8,7 +7,7 @@ import type { GeneratorDto } from "../dto/generatorDto.type.ts";
 
 export interface GetAllGenerators extends EndpointModel {
 	request: {
-		url: `${ApiPrefixEnum.SATISFACTORY}/getGenerators`;
+		url: "/getGenerators";
 		method: HttpMethodEnum.GET;
 		protected: false;
 	};

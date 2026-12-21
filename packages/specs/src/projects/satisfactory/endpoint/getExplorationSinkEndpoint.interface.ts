@@ -1,4 +1,3 @@
-import type { ApiPrefixEnum } from "../../../specUtils/apiPrefix.enum.ts";
 import type { EndpointModel } from "../../../specUtils/endpointModel.type.ts";
 import type { InternalErrorResponseDto } from "../../../specUtils/error/internalErrorResponseDto.type.ts";
 import type { HttpMethodEnum } from "../../../specUtils/httpMethod.enum.ts";
@@ -8,7 +7,7 @@ import type { AwesomeSinkDto } from "../dto/awesomeSinkDto.type.ts";
 
 export interface GetExplorationSink extends EndpointModel {
 	request: {
-		url: `${ApiPrefixEnum.SATISFACTORY}/getExplorationSink`;
+		url: "/getExplorationSink";
 		method: HttpMethodEnum.GET;
 		protected: false;
 	};

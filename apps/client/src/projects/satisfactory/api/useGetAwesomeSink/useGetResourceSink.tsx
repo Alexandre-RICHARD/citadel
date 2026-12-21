@@ -1,5 +1,4 @@
 import type { GetResourceSink } from "@citadel/specs/src/projects/satisfactory/endpoint/getResourceSinkEndpoint.interface";
-import { ApiPrefixEnum } from "@citadel/specs/src/specUtils/apiPrefix.enum";
 import { HttpMethodEnum } from "@citadel/specs/src/specUtils/httpMethod.enum";
 import { useQuery } from "@tanstack/react-query";
 
@@ -13,7 +12,7 @@ export function useGetResourceSink() {
 			queryFn: async () => {
 				return fetchHandler<GetResourceSink>(
 					{
-						url: `${ApiPrefixEnum.SATISFACTORY}/getResourceSink`,
+						url: "/getResourceSink",
 						method: HttpMethodEnum.GET,
 						protected: false,
 					},

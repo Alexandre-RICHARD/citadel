@@ -1,7 +1,6 @@
 export enum ApiPrefixEnum {
 	GAME_DEATH_COUNTER = "/game-death-counter",
 	BACKLOG = "/backlog",
-	SATISFACTORY = "/satisfactory",
 	MAIL = "/mail",
 	CONTACT = "/contact",
 	AUTH = "/auth",

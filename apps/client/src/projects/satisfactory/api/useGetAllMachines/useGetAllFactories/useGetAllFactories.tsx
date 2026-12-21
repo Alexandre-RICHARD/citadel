@@ -1,5 +1,4 @@
 import type { GetAllFactories } from "@citadel/specs/src/projects/satisfactory/endpoint/getAllFactoriesEndpoint.interface";
-import { ApiPrefixEnum } from "@citadel/specs/src/specUtils/apiPrefix.enum";
 import { HttpMethodEnum } from "@citadel/specs/src/specUtils/httpMethod.enum";
 import { useQuery } from "@tanstack/react-query";
 
@@ -20,7 +19,7 @@ export function useGetAllFactories() {
 		queryFn: async () => {
 			return fetchHandler<GetAllFactories>(
 				{
-					url: `${ApiPrefixEnum.SATISFACTORY}/getFactory`,
+					url: "/getFactory",
 					method: HttpMethodEnum.GET,
 					protected: false,
 				},
