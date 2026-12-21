@@ -263,6 +263,7 @@ Le projet est décrit dans [Satisfactory](../satisfactory/satisfactory.md). Les 
 
 - Le jeton `X-FRM-Authorization` de FRM est écrit en dur dans `api/createPing.ts`. Il est propre au mod de la partie lancée sur ce PC : sans risque. La future interface de Satisfactory devra permettre à chacun de saisir le jeton généré par son propre mod FRM, à la place de celui-ci.
 - Page des machines : le calcul de la noix dorée est faux pendant les trois premiers coupons (500 points chacun) : « 0 » point restant et temps vide.
+- Calculateur : choisir la recette de chaque étape (les entrées prennent leur recette de base) et compter les sous-produits.
 - Page d'optimisation : un schéma de l'usine (machines, convoyeurs, débits, anomalies).
 - Page d'optimisation : suivre les tuyaux (`getPipes` donne aussi ses liaisons) ; les fluides ne sont pas calculés.
 - Implémenter la grille Satisfactory, avec un système d'agrandissement de certaines cases (?).

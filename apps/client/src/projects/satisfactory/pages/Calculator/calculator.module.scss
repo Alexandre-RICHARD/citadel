@@ -1,0 +1,110 @@
+.calculator {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 100vh;
+}
+
+.selectors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1.6rem 4rem;
+  padding: 1rem;
+}
+
+.itemPerMinute {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+
+  input {
+    width: 100px;
+    padding: 0.4rem 0.8rem;
+    border: 0.2rem solid var(--theme-colorBorder);
+    border-radius: 0.4rem;
+    background-color: var(--theme-colorSurface);
+    color: var(--theme-colorText);
+    font: inherit;
+  }
+}
+
+// Le graphe garde son fond sombre dans les deux thèmes : ses couleurs sont celles de vis-network
+.graph {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 500px;
+  background-color: #222222;
+
+  &[data-size="FULLSCREEN"] {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+  }
+}
+
+.graphCanvas {
+  position: absolute;
+  inset: 0;
+}
+
+.graphButtons {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.6rem;
+  margin: 0.8rem;
+  line-height: 0;
+}
+
+.graphButton {
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #eeeeee;
+    outline-offset: 2px;
+  }
+}
+
+.directionArrow {
+  display: block;
+
+  &[data-direction="RL"] {
+    transform: rotate(180deg);
+  }
+
+  &[data-direction="LR"] {
+    transform: rotate(0);
+  }
+
+  &[data-direction="DU"] {
+    transform: rotate(270deg);
+  }
+
+  &[data-direction="UD"] {
+    transform: rotate(90deg);
+  }
+}
+
+.graphSummary {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 1.6rem;
+  background-color: #001b3d;
+  color: #eeeeee;
+
+  p {
+    margin: 0;
+  }
+}
