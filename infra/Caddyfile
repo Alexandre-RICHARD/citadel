@@ -63,12 +63,16 @@
 # ses propres scripts, qu'elle casserait.
 # style-src-attr : les attributs style="…" que posent la carte (Leaflet : icônes des bus) ; les
 # feuilles de style restent limitées au site. Un attribut style ne peut pas exécuter de script.
+# connect-src http://localhost:8080 : le mod Ficsit Remote Monitoring de Satisfactory, sur le PC du
+# visiteur. localhost désigne toujours sa machine, jamais le serveur : les pages /satisfactory y
+# lisent sa partie, et rien d'autre n'est ouvert. Chrome et Edge peuvent demander au visiteur la
+# permission d'accéder au réseau local.
 # Un site qui charge quelque chose d'une source non listée ici le voit bloqué sans bruit
 # (seulement une erreur dans la console du navigateur) : toute nouvelle source externe
 # (images, cartes, API) s'ajoute à la ligne qui lui correspond, puis se teste avec
 # `pnpm prod:local`.
 (content_security_policy) {
-	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://images.igdb.com https://image.tmdb.org https://tile.openstreetmap.org; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://images.igdb.com https://image.tmdb.org https://tile.openstreetmap.org; font-src 'self'; connect-src 'self' http://localhost:8080; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 }
 
 # L'IP du visiteur, transmise au serveur Express. {client_ip} est celle que Caddy a validée
