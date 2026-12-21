@@ -1,0 +1,283 @@
+.exploration {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2.4rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0.6rem 1.6rem;
+  border-bottom: 1px solid var(--theme-colorBorder);
+  background: var(--theme-colorSurface);
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+
+    &[data-empty="true"] {
+      opacity: 0.35;
+    }
+  }
+
+  img {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.hint {
+  color: var(--theme-colorTextMuted);
+}
+
+.ignored {
+  display: flex;
+  gap: 0.8rem;
+
+  button {
+    padding: 0.6rem 1.2rem;
+    border: 1px solid var(--theme-colorBorder);
+    background: transparent;
+    color: var(--theme-colorText);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--theme-colorPrimaryHue);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--theme-colorPrimaryHue);
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 1.2rem;
+  align-items: center;
+}
+
+.refreshSettings {
+  position: relative;
+}
+
+.refreshPanel {
+  position: absolute;
+  top: calc(100% + 1rem);
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  padding: 2.4rem 1.6rem 1.2rem;
+  border: 1px solid var(--theme-colorBorder);
+  background: var(--theme-colorSurfaceRaised);
+}
+
+.connection {
+  padding: 0.8rem 1.6rem;
+  background: var(--theme-colorPrimarySubtle);
+  color: var(--theme-colorPrimaryStrong);
+}
+
+.waiting {
+  margin: auto;
+  color: var(--theme-colorTextMuted);
+}
+
+.scene {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.ground {
+  position: absolute;
+  inset: 0;
+
+  path {
+    fill: none;
+  }
+}
+
+.grid {
+  stroke: var(--theme-colorBorder);
+}
+
+.ring {
+  stroke: var(--theme-colorAccentHue);
+  stroke-opacity: 0.6;
+}
+
+.ringLabel,
+.cardinal {
+  text-anchor: middle;
+}
+
+.ringLabel {
+  fill: var(--theme-colorAccentStrong);
+  font-size: 1.2rem;
+}
+
+.cardinal {
+  fill: var(--theme-colorTextSubtle);
+  font-weight: 700;
+  font-size: 2rem;
+}
+
+.stem {
+  stroke: var(--theme-colorPrimaryHue);
+  stroke-opacity: 0.7;
+  fill: var(--theme-colorPrimaryHue);
+}
+
+// Là où le joueur vise : au-dessus des objets, sans gêner le clic sur celui qui est dessous
+.crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3000;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+
+  // Un contour de la couleur du fond le détache des icônes
+  filter: drop-shadow(0 0 1px var(--theme-colorBackground))
+    drop-shadow(0 0 1px var(--theme-colorBackground));
+
+  &::before,
+  &::after {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    background: var(--theme-colorText);
+    content: "";
+  }
+
+  &::before {
+    width: 2px;
+  }
+
+  &::after {
+    height: 2px;
+  }
+}
+
+.compass {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  padding: 0.3rem 1.2rem;
+  transform: translateX(-50%);
+  background: var(--theme-colorSurface);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.collectible {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--theme-colorText);
+  font: inherit;
+  opacity: var(--distance-opacity);
+  cursor: pointer;
+  will-change: transform;
+
+  .icon {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 45%));
+  }
+
+  // L'objet visé passe devant (le z-index est posé en ligne) et redevient lisible, même très loin
+  &:hover,
+  &:focus-visible {
+    z-index: 2000 !important;
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--theme-colorPrimaryHue);
+  }
+
+  &:hover .details {
+    background: var(--theme-colorPrimaryHue);
+    color: var(--theme-colorPrimaryContent);
+
+    span {
+      color: inherit;
+    }
+  }
+
+  // Hors de la vue : au bord de l'écran, en plus petit
+  &[data-in-view="false"] {
+    font-size: 1.2rem;
+
+    .details {
+      padding: 0.1rem 0.4rem;
+    }
+  }
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.2rem 0.7rem;
+  background: var(--theme-colorSurface);
+  line-height: 1.25;
+}
+
+.measures {
+  display: flex;
+  gap: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.turn {
+  color: var(--theme-colorAccentStrong);
+  font-variant-numeric: tabular-nums;
+}
+
+.name,
+.detail {
+  font-size: 1.2rem;
+  white-space: nowrap;
+}
+
+.name {
+  color: var(--theme-colorTextMuted);
+}
+
+.detail {
+  color: var(--theme-colorPrimaryStrong);
+}

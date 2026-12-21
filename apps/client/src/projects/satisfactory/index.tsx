@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router";
 import { AppContainer } from "../../react/AppContainer";
 import { Layout } from "./components/Layout";
 import { Calculator } from "./pages/Calculator";
+import { Exploration } from "./pages/Exploration";
 import { Homepage } from "./pages/Homepage";
 import { Machines } from "./pages/Machines";
 import { RecipeList } from "./pages/RecipeList";
@@ -31,6 +32,10 @@ export function Satisfactory() {
 					<Route
 						path="frm/all-machines"
 						element={<Machines />}
+					/>
+					<Route
+						path="exploration"
+						element={<Exploration />}
 					/>
 					<Route
 						path="settings"

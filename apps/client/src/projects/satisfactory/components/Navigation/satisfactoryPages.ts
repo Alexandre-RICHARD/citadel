@@ -1,5 +1,5 @@
 import type { IconComponent } from "@citadel/design-system/src/types/iconComponent.type";
-import { BookOpen, Calculator, Factory, House } from "lucide-react";
+import { BookOpen, Calculator, Compass, Factory, House } from "lucide-react";
 
 // Les outils de Satisfactory, en haut du menu
 export const SATISFACTORY_PAGES: readonly {
@@ -11,4 +11,9 @@ export const SATISFACTORY_PAGES: readonly {
 	{ label: "recipes", href: "/satisfactory/recipes", icon: BookOpen },
 	{ label: "calculator", href: "/satisfactory/calculator", icon: Calculator },
 	{ label: "machines", href: "/satisfactory/frm/all-machines", icon: Factory },
+	{
+		label: "exploration",
+		href: "/satisfactory/exploration",
+		icon: Compass,
+	},
 ];
