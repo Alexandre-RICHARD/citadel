@@ -1,5 +1,6 @@
 import { roundNumber } from "@citadel/common/src/universal/number/roundNumber";
 
+import { createPing } from "../../api/createPing";
 import type { DisplayableMachines } from "./displayableMachines.type";
 import styles from "./machines.module.scss";
 
@@ -8,21 +9,6 @@ type Props = {
 };
 
 export function MachineLine({ machines }: Props) {
-	function ping(x: number, y: number, z: number) {
-		fetch("http://localhost:8080/createPing", {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				"X-FRM-Authorization": "KDVKiXnanuHupsxp08MTMVhYI0xl9dM3",
-			},
-			body: JSON.stringify({
-				x,
-				y,
-				z,
-			}),
-		}).catch((error) => console.error(error));
-	}
-
 	return machines.map((oneMachine) => {
 		return (
 			<tr key={oneMachine.id}>
@@ -44,11 +30,7 @@ export function MachineLine({ machines }: Props) {
 				<td
 					className={styles.locationPingButton}
 					onClick={() => {
-						ping(
-							oneMachine.location.x,
-							oneMachine.location.y,
-							oneMachine.location.z,
-						);
+						createPing(oneMachine.location);
 					}}
 				>{`${roundNumber(oneMachine.location.x / 100, 2)}, ${roundNumber(oneMachine.location.y / 100, 2)}`}</td>
 			</tr>

@@ -6,6 +6,7 @@ import { Calculator } from "./pages/Calculator";
 import { Exploration } from "./pages/Exploration";
 import { Homepage } from "./pages/Homepage";
 import { Machines } from "./pages/Machines";
+import { Optimisation } from "./pages/Optimisation";
 import { RecipeList } from "./pages/RecipeList";
 import { Settings } from "./pages/Settings";
 
@@ -36,6 +37,10 @@ export function Satisfactory() {
 					<Route
 						path="exploration"
 						element={<Exploration />}
+					/>
+					<Route
+						path="optimisation"
+						element={<Optimisation />}
 					/>
 					<Route
 						path="settings"

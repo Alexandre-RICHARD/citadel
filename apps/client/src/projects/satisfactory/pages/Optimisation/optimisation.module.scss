@@ -1,0 +1,122 @@
+.optimisation {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  max-width: 1200px;
+  padding: 2.4rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  align-items: center;
+  color: var(--theme-colorTextMuted);
+}
+
+.analyse {
+  padding: 1rem 2rem;
+  border: none;
+  background: var(--theme-colorPrimaryHue);
+  color: var(--theme-colorPrimaryContent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--theme-colorPrimaryStrong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--theme-colorText);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}
+
+.error {
+  padding: 0.8rem 1.6rem;
+  background: var(--theme-colorPrimarySubtle);
+  color: var(--theme-colorPrimaryStrong);
+}
+
+.issues {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issue {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto 130px;
+  gap: 0.4rem 1.6rem;
+  align-items: center;
+  padding: 1rem 1.6rem;
+  border: 1px solid var(--theme-colorBorder);
+  background: var(--theme-colorSurface);
+
+  &[data-severity="blocking"] .kind {
+    background: var(--theme-colorPrimaryHue);
+    color: var(--theme-colorPrimaryContent);
+  }
+
+  &[data-severity="warning"] .kind {
+    background: var(--theme-colorPrimarySubtle);
+    color: var(--theme-colorPrimaryStrong);
+  }
+
+  @media (width <= 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.kind {
+  justify-self: start;
+  padding: 0.3rem 0.8rem;
+  background: var(--theme-colorSurfaceSunken);
+  font-weight: 600;
+  font-size: 1.3rem;
+}
+
+.machine {
+  font-weight: 700;
+
+  span {
+    color: var(--theme-colorTextMuted);
+    font-weight: 400;
+  }
+}
+
+.explanation,
+.note {
+  color: var(--theme-colorTextMuted);
+}
+
+.advice {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  strong {
+    color: var(--theme-colorAccentStrong);
+    font-size: 1.8rem;
+  }
+}
+
+.ping {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  border: none;
+  background: none;
+  color: var(--theme-colorPrimaryStrong);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
