@@ -36,6 +36,7 @@ import { replaceTeamMembersQuery } from "../query/team/replaceTeamMembersQuery.t
 import { getVisibleThemeIdsQuery } from "../query/theme/getVisibleThemeIdsQuery.ts";
 import { generateGameSecrets } from "./game/generateGameSecrets.ts";
 import { presentGame } from "./game/presentGame.ts";
+import { REPLACEMENT_TRANSACTION } from "./game/replacementTransaction.ts";
 import { requireDraftGame } from "./game/requireDraftGame.ts";
 import { requireOwnedGame } from "./game/requireOwnedGame.ts";
 
@@ -165,6 +166,7 @@ class GameService {
 				await updateGameSettingsQuery(gameId, settings, transaction);
 				if (changesDraw) await clearDrawQuery(gameId, transaction);
 			},
+			REPLACEMENT_TRANSACTION,
 		);
 		return presentGame(gameId);
 	}
@@ -196,10 +198,14 @@ class GameService {
 				`No theme with id : ${refusedThemeIds.join(", ")}`,
 			);
 
-		await runInTransaction("Failed to set game themes", async (transaction) => {
-			await replaceGameThemesQuery(gameId, themeIds, transaction);
-			await clearDrawQuery(gameId, transaction);
-		});
+		await runInTransaction(
+			"Failed to set game themes",
+			async (transaction) => {
+				await replaceGameThemesQuery(gameId, themeIds, transaction);
+				await clearDrawQuery(gameId, transaction);
+			},
+			REPLACEMENT_TRANSACTION,
+		);
 		return presentGame(gameId);
 	}
 
@@ -216,59 +222,66 @@ class GameService {
 				`Game ${gameId} has no theme to draw from`,
 			);
 
-		await runInTransaction("Failed to draw questions", async (transaction) => {
-			await refreshGameThemeCopiesQuery(gameId, transaction);
-			await clearDrawQuery(gameId, transaction);
+		await runInTransaction(
+			"Failed to draw questions",
+			async (transaction) => {
+				await refreshGameThemeCopiesQuery(gameId, transaction);
+				await clearDrawQuery(gameId, transaction);
 
-			for (const theme of themes) {
-				const drawable =
-					theme.sourceThemeId === null
-						? []
-						: // eslint-disable-next-line no-await-in-loop -- une transaction n'a qu'une connexion : les thèmes passent un à un
-							await getDrawableQuestionsQuery(
-								userId,
-								gameId,
-								theme.sourceThemeId,
-								game.settings.excludeUsedQuestions,
-								transaction,
-							);
-				if (drawable.length === 0)
-					throw new ConflictError(
-						TunnelErrorCodeEnum.NO_QUESTION_TO_DRAW,
-						`Theme « ${theme.name} » has no question to draw`,
+				for (const theme of themes) {
+					const drawable =
+						theme.sourceThemeId === null
+							? []
+							: // eslint-disable-next-line no-await-in-loop -- une transaction n'a qu'une connexion : les thèmes passent un à un
+								await getDrawableQuestionsQuery(
+									userId,
+									gameId,
+									theme.sourceThemeId,
+									game.settings.excludeUsedQuestions,
+									transaction,
+								);
+					if (drawable.length === 0)
+						throw new ConflictError(
+							TunnelErrorCodeEnum.NO_QUESTION_TO_DRAW,
+							`Theme « ${theme.name} » has no question to draw`,
+						);
+
+					const { drawnIds, reserveIds } = drawThemeQuestions(
+						drawable,
+						game.settings.maxQuestionsPerTheme,
 					);
-
-				const { drawnIds, reserveIds } = drawThemeQuestions(
-					drawable,
-					game.settings.maxQuestionsPerTheme,
-				);
-				const positionById = new Map(
-					drawnIds.map((id, index) => [id, index + 1]),
-				);
-				// eslint-disable-next-line no-await-in-loop -- même transaction, même connexion
-				await insertGameQuestionsQuery(
-					[...drawnIds, ...reserveIds].map((id) => {
-						const question = drawable.find((candidate) => candidate.id === id);
-						if (question === undefined) throw new Error(`Lost question ${id}`);
-						const rule = difficultyRules[question.difficulty];
-						return {
-							gameThemeId: theme.id,
-							sourceQuestionId: question.id,
-							position: positionById.get(id) ?? null,
-							difficulty: question.difficulty,
-							points: rule.points,
-							timerSeconds: rule.timerSeconds,
-							statement: question.statement,
-							answer: question.answer,
-							explanation: question.explanation,
-							hostNote: question.hostNote,
-						};
-					}),
-					transaction,
-				);
-			}
-			await markGameDrawnQuery(gameId, transaction);
-		});
+					const positionById = new Map(
+						drawnIds.map((id, index) => [id, index + 1]),
+					);
+					// eslint-disable-next-line no-await-in-loop -- même transaction, même connexion
+					await insertGameQuestionsQuery(
+						[...drawnIds, ...reserveIds].map((id) => {
+							const question = drawable.find(
+								(candidate) => candidate.id === id,
+							);
+							if (question === undefined)
+								throw new Error(`Lost question ${id}`);
+							const rule = difficultyRules[question.difficulty];
+							return {
+								gameThemeId: theme.id,
+								sourceQuestionId: question.id,
+								position: positionById.get(id) ?? null,
+								difficulty: question.difficulty,
+								points: rule.points,
+								timerSeconds: rule.timerSeconds,
+								statement: question.statement,
+								answer: question.answer,
+								explanation: question.explanation,
+								hostNote: question.hostNote,
+							};
+						}),
+						transaction,
+					);
+				}
+				await markGameDrawnQuery(gameId, transaction);
+			},
+			REPLACEMENT_TRANSACTION,
+		);
 		return presentGame(gameId);
 	}
 

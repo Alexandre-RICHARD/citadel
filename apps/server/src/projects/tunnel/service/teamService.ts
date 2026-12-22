@@ -18,6 +18,7 @@ import { replaceTeamMembersQuery } from "../query/team/replaceTeamMembersQuery.t
 import { setTeamPlayOrdersQuery } from "../query/team/setTeamPlayOrdersQuery.ts";
 import { updateTeamQuery } from "../query/team/updateTeamQuery.ts";
 import { presentGame } from "./game/presentGame.ts";
+import { REPLACEMENT_TRANSACTION } from "./game/replacementTransaction.ts";
 import { requireDraftGame } from "./game/requireDraftGame.ts";
 
 // Comme la collation de la base : « équipe 1 » et « Equipe 1 » sont le même nom
@@ -58,15 +59,19 @@ class TeamService {
 			);
 		assertTeamIsDistinct(teams, team);
 
-		await runInTransaction("Failed to create team", async (transaction) => {
-			const teamId = await insertTeamQuery(
-				gameId,
-				team,
-				teams.length + 1,
-				transaction,
-			);
-			await replaceTeamMembersQuery(teamId, team.members, transaction);
-		});
+		await runInTransaction(
+			"Failed to create team",
+			async (transaction) => {
+				const teamId = await insertTeamQuery(
+					gameId,
+					team,
+					teams.length + 1,
+					transaction,
+				);
+				await replaceTeamMembersQuery(teamId, team.members, transaction);
+			},
+			REPLACEMENT_TRANSACTION,
+		);
 		return presentGame(gameId);
 	}
 
@@ -83,24 +88,28 @@ class TeamService {
 		await requireDraftGame(userId, gameId);
 		const memberLists = distributePlayers(players, teamCount);
 
-		await runInTransaction("Failed to randomize teams", async (transaction) => {
-			await deleteGameTeamsQuery(gameId, transaction);
-			const takenColors: TeamFieldsBean["color"][] = [];
-			for (const [index, members] of memberLists.entries()) {
-				const color = findFreeColor(takenColors);
-				if (color === null) throw new Error("No free team color left");
-				takenColors.push(color);
-				// eslint-disable-next-line no-await-in-loop -- une transaction n'a qu'une connexion : les équipes passent une à une
-				const teamId = await insertTeamQuery(
-					gameId,
-					{ name: `Équipe ${index + 1}`, color, members },
-					index + 1,
-					transaction,
-				);
-				// eslint-disable-next-line no-await-in-loop -- même transaction, même connexion
-				await replaceTeamMembersQuery(teamId, members, transaction);
-			}
-		});
+		await runInTransaction(
+			"Failed to randomize teams",
+			async (transaction) => {
+				await deleteGameTeamsQuery(gameId, transaction);
+				const takenColors: TeamFieldsBean["color"][] = [];
+				for (const [index, members] of memberLists.entries()) {
+					const color = findFreeColor(takenColors);
+					if (color === null) throw new Error("No free team color left");
+					takenColors.push(color);
+					// eslint-disable-next-line no-await-in-loop -- une transaction n'a qu'une connexion : les équipes passent une à une
+					const teamId = await insertTeamQuery(
+						gameId,
+						{ name: `Équipe ${index + 1}`, color, members },
+						index + 1,
+						transaction,
+					);
+					// eslint-disable-next-line no-await-in-loop -- même transaction, même connexion
+					await replaceTeamMembersQuery(teamId, members, transaction);
+				}
+			},
+			REPLACEMENT_TRANSACTION,
+		);
 		return presentGame(gameId);
 	}
 
@@ -116,10 +125,14 @@ class TeamService {
 		);
 		assertTeamIsDistinct(otherTeams, team);
 
-		await runInTransaction("Failed to update team", async (transaction) => {
-			await updateTeamQuery(teamId, team, transaction);
-			await replaceTeamMembersQuery(teamId, team.members, transaction);
-		});
+		await runInTransaction(
+			"Failed to update team",
+			async (transaction) => {
+				await updateTeamQuery(teamId, team, transaction);
+				await replaceTeamMembersQuery(teamId, team.members, transaction);
+			},
+			REPLACEMENT_TRANSACTION,
+		);
 		return presentGame(gameId);
 	}
 
@@ -131,10 +144,14 @@ class TeamService {
 			.filter(({ id }) => id !== teamId)
 			.map(({ id }) => id);
 
-		await runInTransaction("Failed to delete team", async (transaction) => {
-			await deleteTeamQuery(teamId, transaction);
-			await setTeamPlayOrdersQuery(gameId, remainingTeamIds, transaction);
-		});
+		await runInTransaction(
+			"Failed to delete team",
+			async (transaction) => {
+				await deleteTeamQuery(teamId, transaction);
+				await setTeamPlayOrdersQuery(gameId, remainingTeamIds, transaction);
+			},
+			REPLACEMENT_TRANSACTION,
+		);
 		return presentGame(gameId);
 	}
 

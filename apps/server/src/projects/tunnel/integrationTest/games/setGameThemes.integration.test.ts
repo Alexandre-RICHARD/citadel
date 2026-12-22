@@ -45,6 +45,28 @@ describe("setGameThemes", () => {
 				],
 			});
 		});
+
+		it("SHOULD set the themes of every game WHEN several hosts set theirs at the same time", async () => {
+			// Arrange
+			const games = await Promise.all(
+				Array.from({ length: 6 }, async () => {
+					const otherHost = await openSignedInAgent();
+					return { otherHost, ...(await prepareTunnelGame(otherHost)) };
+				}),
+			);
+
+			// Act
+			const responses = await Promise.all(
+				games.map(({ otherHost, gameId, themeId }) =>
+					otherHost.agent.put(themesUrl(gameId)).send({ themeIds: [themeId] }),
+				),
+			);
+
+			// Assert
+			expect(responses.map(({ status }) => status)).toStrictEqual(
+				games.map(() => HttpStatutCodeSuccessEnum.SUCCESS),
+			);
+		});
 	});
 
 	describe("404 Not Found", () => {
