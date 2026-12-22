@@ -1,0 +1,66 @@
+import { z } from "zod";
+
+import { bodyIdSchema } from "../../../specUtils/schemaValidator/id/bodyIdSchema.ts";
+import { boundedIntegerSchema } from "../../../specUtils/schemaValidator/number/boundedIntegerSchema.ts";
+import { requiredStringSchema } from "../../../specUtils/schemaValidator/string/requiredStringSchema.ts";
+import { SqlColumnMaxLengthEnum } from "../../../specUtils/schemaValidator/string/sqlColumnMaxLength.enum.ts";
+import { GameActionEnum } from "../enum/gameAction.enum.ts";
+import { SceneEnum } from "../enum/scene.enum.ts";
+import { VerdictEnum } from "../enum/verdict.enum.ts";
+import { gameLimits } from "../helper/game/gameLimits.ts";
+
+// Les scènes que le présentateur affiche lui-même ; les autres suivent ses actions de jeu
+const SHOWABLE_SCENES = [
+	SceneEnum.LOBBY,
+	SceneEnum.RULES,
+	SceneEnum.BOARD,
+	SceneEnum.RANKING,
+] as const;
+
+// Une action de jeu. L'équipe et la question visées se déduisent de l'état de la partie, jamais du corps : seul ce
+// qui est un vrai choix du présentateur (thème, verdict, ajustement, scène) y figure
+export const gameActionSchema = z.discriminatedUnion(
+	"type",
+	[
+		z.object({
+			type: z.literal(GameActionEnum.CHOOSE_THEME),
+			gameThemeId: bodyIdSchema("Game theme ID"),
+		}),
+		z.object({ type: z.literal(GameActionEnum.SHOW_QUESTION) }),
+		z.object({
+			type: z.literal(GameActionEnum.JUDGE),
+			verdict: z.enum(VerdictEnum, {
+				message: `Verdict should be one of: ${Object.values(VerdictEnum).join(", ")}`,
+			}),
+		}),
+		z.object({ type: z.literal(GameActionEnum.CONTINUE_STREAK) }),
+		z.object({ type: z.literal(GameActionEnum.BANK_STREAK) }),
+		z.object({ type: z.literal(GameActionEnum.UNDO) }),
+		z.object({
+			type: z.literal(GameActionEnum.ADJUST_SCORE),
+			teamId: bodyIdSchema("Team ID"),
+			points: boundedIntegerSchema(
+				"Points",
+				-gameLimits.maxAdjustment,
+				gameLimits.maxAdjustment,
+			).refine((points) => points !== 0, {
+				message: "Points should not be 0",
+			}),
+			reason: requiredStringSchema(
+				"Reason",
+				SqlColumnMaxLengthEnum.VARCHAR_100,
+			),
+		}),
+		z.object({
+			type: z.literal(GameActionEnum.SHOW_SCENE),
+			scene: z.enum(SHOWABLE_SCENES, {
+				message: `Scene should be one of: ${SHOWABLE_SCENES.join(", ")}`,
+			}),
+		}),
+		z.object({ type: z.literal(GameActionEnum.FINISH_GAME) }),
+		z.object({ type: z.literal(GameActionEnum.LOCK_RESULT) }),
+	],
+	{
+		message: `Type should be one of: ${Object.values(GameActionEnum).join(", ")}`,
+	},
+);

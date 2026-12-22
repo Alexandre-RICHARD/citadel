@@ -1,5 +1,6 @@
 // Nombre maximal de caractères accepté par chaque type de colonne SQL
 export enum SqlColumnMaxLengthEnum {
+	VARCHAR_50 = 50,
 	VARCHAR_100 = 100,
 	VARCHAR_255 = 255,
 	VARCHAR_1000 = 1000,
