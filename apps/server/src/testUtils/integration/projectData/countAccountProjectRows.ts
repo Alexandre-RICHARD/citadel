@@ -27,6 +27,23 @@ const OWNED_ROWS_SQL = {
 		"SELECT COUNT(*) AS rowCount FROM backlog_saga WHERE user_id = :userId",
 	backlog_saga_collection:
 		"SELECT COUNT(*) AS rowCount FROM backlog_saga_collection WHERE user_id = :userId",
+	tunnel_theme:
+		"SELECT COUNT(*) AS rowCount FROM tunnel_theme WHERE user_id = :userId",
+	tunnel_question:
+		"SELECT COUNT(*) AS rowCount FROM tunnel_question WHERE user_id = :userId",
+	tunnel_game:
+		"SELECT COUNT(*) AS rowCount FROM tunnel_game WHERE user_id = :userId",
+	tunnel_game_theme: `SELECT COUNT(*) AS rowCount FROM tunnel_game_theme gt
+		JOIN tunnel_game g ON g.id = gt.game_id WHERE g.user_id = :userId`,
+	tunnel_game_question: `SELECT COUNT(*) AS rowCount FROM tunnel_game_question gq
+		JOIN tunnel_game_theme gt ON gt.id = gq.game_theme_id JOIN tunnel_game g ON g.id = gt.game_id
+		WHERE g.user_id = :userId`,
+	tunnel_team: `SELECT COUNT(*) AS rowCount FROM tunnel_team t
+		JOIN tunnel_game g ON g.id = t.game_id WHERE g.user_id = :userId`,
+	tunnel_team_member: `SELECT COUNT(*) AS rowCount FROM tunnel_team_member m
+		JOIN tunnel_team t ON t.id = m.team_id JOIN tunnel_game g ON g.id = t.game_id WHERE g.user_id = :userId`,
+	tunnel_game_event: `SELECT COUNT(*) AS rowCount FROM tunnel_game_event e
+		JOIN tunnel_game g ON g.id = e.game_id WHERE g.user_id = :userId`,
 } as const;
 
 type ProjectTableName = keyof typeof OWNED_ROWS_SQL;

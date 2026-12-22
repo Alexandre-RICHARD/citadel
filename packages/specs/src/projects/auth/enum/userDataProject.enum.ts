@@ -2,4 +2,5 @@
 export enum UserDataProjectEnum {
 	GAME_DEATH_COUNTER = "game-death-counter",
 	BACKLOG = "backlog",
+	TUNNEL = "tunnel",
 }

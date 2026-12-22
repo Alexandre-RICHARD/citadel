@@ -80,6 +80,14 @@ describe("exportMyData", () => {
 				"backlog_watched_episode.csv",
 				"backlog_saga.csv",
 				"backlog_saga_collection.csv",
+				"tunnel_theme.csv",
+				"tunnel_question.csv",
+				"tunnel_game.csv",
+				"tunnel_team.csv",
+				"tunnel_team_member.csv",
+				"tunnel_game_theme.csv",
+				"tunnel_game_question.csv",
+				"tunnel_game_event.csv",
 			]);
 		});
 

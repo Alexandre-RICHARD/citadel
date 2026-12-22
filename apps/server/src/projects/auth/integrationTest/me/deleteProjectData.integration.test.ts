@@ -20,6 +20,7 @@ import { expectAuthenticationRequired } from "../../../../testUtils/integration/
 import { expectValidationError } from "../../../../testUtils/integration/expectValidationError.ts";
 import { countAccountProjectRows } from "../../../../testUtils/integration/projectData/countAccountProjectRows.ts";
 import { seedAccountProjectData } from "../../../../testUtils/integration/projectData/seedAccountProjectData.ts";
+import { selectTunnelRows } from "../../../../testUtils/integration/tunnel/selectTunnelRows.ts";
 import { AuthEventTypeEnum } from "../../enum/authEventType.enum.ts";
 import { RestoreJournalActionEnum } from "../../enum/restoreJournalAction.enum.ts";
 
@@ -41,6 +42,28 @@ const MEDIA_ROWS_OF_SEEDED_ACCOUNT = {
 	backlog_watched_episode: 1,
 	backlog_saga: 1,
 	backlog_saga_collection: 1,
+};
+
+const TUNNEL_TABLES = [
+	"tunnel_theme",
+	"tunnel_question",
+	"tunnel_game",
+	"tunnel_game_theme",
+	"tunnel_game_question",
+	"tunnel_team",
+	"tunnel_team_member",
+	"tunnel_game_event",
+] as const;
+// Sa question rangée dans un thème public compte parmi ses questions, pas parmi ses thèmes
+const TUNNEL_ROWS_OF_SEEDED_ACCOUNT = {
+	tunnel_theme: 1,
+	tunnel_question: 2,
+	tunnel_game: 1,
+	tunnel_game_theme: 1,
+	tunnel_game_question: 1,
+	tunnel_team: 1,
+	tunnel_team_member: 1,
+	tunnel_game_event: 1,
 };
 
 const DELETE_PROJECT_DATA_URL = `${ApiPrefixEnum.AUTH}/me/projects`;
@@ -188,6 +211,37 @@ describe("deleteProjectData", () => {
 					],
 				},
 			]);
+		});
+
+		it("SHOULD delete the Tunnel games, questions and themes of the account, and keep the public themes", async () => {
+			// Arrange
+			const { account, session, data } = await openAccountWithData();
+			const stranger = await insertTestAccount();
+			await seedAccountProjectData(stranger.userId);
+
+			// Act
+			const response = await deleteProjectData(
+				[UserDataProjectEnum.TUNNEL],
+				{ password: account.password },
+				session.cookie,
+			);
+
+			// Assert
+			expect(response.status).toBe(HttpStatutCodeSuccessEnum.NO_CONTENT);
+			expect(
+				await countAccountProjectRows(account.userId, TUNNEL_TABLES),
+			).toStrictEqual(
+				Object.fromEntries(TUNNEL_TABLES.map((table) => [table, 0])),
+			);
+			expect(
+				await selectTunnelRows.theme(data.tunnel.publicThemeId),
+			).not.toBeNull();
+			expect(
+				await countAccountProjectRows(stranger.userId, TUNNEL_TABLES),
+			).toStrictEqual(TUNNEL_ROWS_OF_SEEDED_ACCOUNT);
+			expect(
+				await countAccountProjectRows(account.userId, GDC_TABLES),
+			).toStrictEqual({ gdc_game: 1, gdc_boss: 1, gdc_death: 1 });
 		});
 
 		it("SHOULD answer the same and note it WHEN the project has no data of the account", async () => {
