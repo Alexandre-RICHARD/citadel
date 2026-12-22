@@ -23,6 +23,9 @@ export function useMyGames(): GameSummaryFm[] {
 					{ signal },
 				)
 			).data,
+		// Relue à chaque ouverture : une partie change de statut (lancée, verrouillée, clôturée) sur sa propre page, et la
+		// liste doit montrer ce statut et le lien du récapitulatif sans attendre
+		staleTime: 0,
 		select: fromGameSummaryListDtoToGameSummaryListFm,
 	}).data;
 }

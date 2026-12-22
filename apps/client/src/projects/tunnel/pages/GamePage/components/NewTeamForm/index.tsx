@@ -21,13 +21,15 @@ export function NewTeamForm({ gameId, teamCount, takenColors }: Props) {
 	const color = findFreeColor(takenColors);
 	const isFull = teamCount >= gameLimits.maxTeams || color === null;
 	const trimmedName = name.trim();
+	// Pendant l’envoi de l’équipe précédente, un second envoi serait ignoré : le nom tapé reste dans le champ
+	const isSaving = createTeam.isPending;
 
 	return (
 		<form
 			className={styles.form}
 			onSubmit={(event) => {
 				event.preventDefault();
-				if (trimmedName === "" || color === null) return;
+				if (trimmedName === "" || color === null || isSaving) return;
 				createTeam.mutate({ name: trimmedName, color, members: [] });
 				setName("");
 			}}
@@ -46,7 +48,7 @@ export function NewTeamForm({ gameId, teamCount, takenColors }: Props) {
 			<button
 				type="submit"
 				className={`${globalStyles.button} ${globalStyles.buttonPrimary}`}
-				disabled={isFull || trimmedName === ""}
+				disabled={isFull || trimmedName === "" || isSaving}
 			>
 				<Plus
 					size={18}

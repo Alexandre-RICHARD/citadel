@@ -36,6 +36,7 @@ export function TeamsSection({ game }: Props) {
 							takenColors={colors.filter((color) => color !== team.color)}
 							isFirst={index === 0}
 							isLast={index === teams.length - 1}
+							isMoving={setTeamOrder.isPending}
 							onMove={(offset) =>
 								setTeamOrder.mutate(
 									moveItem(

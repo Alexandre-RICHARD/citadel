@@ -14,8 +14,11 @@
     );
   animation: extreme-overlay 3.2s ease-in forwards;
 
+  // Sans mouvement, l'annonce reste affichée puis s'efface : le reset global ramène toute animation à 0,001 ms, ce qui
+  // la ferait disparaître aussitôt, d'où la durée imposée
   @media (prefers-reduced-motion: reduce) {
     animation: extreme-overlay-calm 3.2s linear forwards;
+    animation-duration: 3.2s !important;
   }
 }
 

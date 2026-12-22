@@ -29,6 +29,8 @@ export function ThemesSection({ game }: Props) {
 			!selectedIds.includes(theme.id),
 	);
 	const isFull = selectedIds.length >= gameLimits.maxThemes;
+	// Une seule liste part à la fois : un clic pendant l’envoi serait ignoré, le bouton le montre en se désactivant
+	const isSaving = setThemes.isPending;
 
 	return (
 		<SetupSection
@@ -69,7 +71,7 @@ export function ThemesSection({ game }: Props) {
 									type="button"
 									className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
 									aria-label={`Monter ${theme.name}`}
-									disabled={index === 0}
+									disabled={index === 0 || isSaving}
 									onClick={() =>
 										setThemes.mutate(moveItem(selectedIds, index, index - 1))
 									}
@@ -83,7 +85,7 @@ export function ThemesSection({ game }: Props) {
 									type="button"
 									className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
 									aria-label={`Descendre ${theme.name}`}
-									disabled={index === game.themes.length - 1}
+									disabled={index === game.themes.length - 1 || isSaving}
 									onClick={() =>
 										setThemes.mutate(moveItem(selectedIds, index, index + 1))
 									}
@@ -97,6 +99,7 @@ export function ThemesSection({ game }: Props) {
 									type="button"
 									className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
 									aria-label={`Retirer ${theme.name}`}
+									disabled={isSaving}
 									onClick={() =>
 										setThemes.mutate(
 											selectedIds.filter((id) => id !== theme.sourceThemeId),
@@ -123,7 +126,7 @@ export function ThemesSection({ game }: Props) {
 								<button
 									type="button"
 									className={styles.bankItem}
-									disabled={isFull}
+									disabled={isFull || isSaving}
 									onClick={() => setThemes.mutate([...selectedIds, theme.id])}
 								>
 									<ThemeTile

@@ -22,6 +22,8 @@ type Props = {
 	takenColors: readonly TunnelColorEnum[];
 	isFirst: boolean;
 	isLast: boolean;
+	// Un nouvel ordre part déjà : les flèches attendent sa réponse, un clic serait ignoré
+	isMoving: boolean;
 	onMove: (offset: -1 | 1) => void;
 };
 
@@ -35,6 +37,7 @@ export function TeamEditor({
 	takenColors,
 	isFirst,
 	isLast,
+	isMoving,
 	onMove,
 }: Props) {
 	const updateTeam = useUpdateTeam(gameId, team.id);
@@ -56,7 +59,12 @@ export function TeamEditor({
 
 	function addMember() {
 		const name = member.trim();
-		if (name === "" || team.members.length >= gameLimits.maxMembersPerTeam)
+		// Pendant l’envoi du membre précédent, le prénom tapé reste dans le champ au lieu d’être perdu
+		if (
+			name === "" ||
+			team.members.length >= gameLimits.maxMembersPerTeam ||
+			updateTeam.isPending
+		)
 			return;
 		save({ members: [...team.members, name] });
 		setMember("");
@@ -98,7 +106,7 @@ export function TeamEditor({
 							type="button"
 							className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
 							aria-label={`Faire passer ${team.name} plus tôt`}
-							disabled={isFirst}
+							disabled={isFirst || isMoving}
 							onClick={() => onMove(-1)}
 						>
 							<ArrowUp
@@ -110,7 +118,7 @@ export function TeamEditor({
 							type="button"
 							className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
 							aria-label={`Faire passer ${team.name} plus tard`}
-							disabled={isLast}
+							disabled={isLast || isMoving}
 							onClick={() => onMove(1)}
 						>
 							<ArrowDown
