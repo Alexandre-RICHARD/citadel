@@ -15,7 +15,10 @@ export function WrongAnswerScene({ game, scene }: Props) {
 	if (team === undefined) return null;
 
 	return (
-		<div className={styles.scene}>
+		<div
+			className={styles.scene}
+			data-shake
+		>
 			<TeamBanner
 				name={team.name}
 				color={team.color}

@@ -24,3 +24,10 @@
   font-size: 1.8rem;
   padding-inline: 2.4rem;
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}

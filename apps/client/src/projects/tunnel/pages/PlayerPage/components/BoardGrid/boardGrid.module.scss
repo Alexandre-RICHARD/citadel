@@ -53,10 +53,31 @@
   font-weight: 800;
 
   &[data-big] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
     text-transform: uppercase;
+    animation: big-pot 1.6s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 }
 
 .attempt {
   color: vars.$text;
+}
+
+.flame {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+// La grosse cagnotte palpite : la salle sait où se trouve le gros lot
+@keyframes big-pot {
+  50% {
+    transform: scale(1.08);
+    text-shadow: 0 0 0.6em currentcolor;
+  }
 }

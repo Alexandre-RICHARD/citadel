@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router";
 import { useDeleteGame } from "../../../../api/game/useDeleteGame";
 import { useDuplicateGame } from "../../../../api/game/useDuplicateGame";
 import type { GameSummaryFm } from "../../../../api/model/gameSummaryFm.type";
+import { RecapLinkActions } from "../../../../components/RecapLinkActions";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { gameStatusLabels } from "../../../../helper/game/gameStatusLabels";
 import { buildGamePath } from "../../../../routing/buildGamePath";
@@ -78,6 +79,7 @@ export function GameCard({ game }: Props) {
 					aria-hidden
 				/>
 			</button>
+			{game.recapToken !== null && <RecapLinkActions token={game.recapToken} />}
 			<ConfirmDialog
 				open={isConfirming}
 				title={`Supprimer la partie ${game.name} ?`}

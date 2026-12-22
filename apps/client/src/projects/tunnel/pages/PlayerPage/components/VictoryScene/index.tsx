@@ -3,6 +3,7 @@ import { Trophy } from "lucide-react";
 
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
 import { Arches } from "../../../../components/Arches";
+import { Confetti } from "../../../../components/Confetti";
 import { RankingList } from "../../../../components/RankingList";
 import { TeamChip } from "../../../../components/TeamChip";
 import type { SceneOf } from "../../sceneOf.type";
@@ -18,6 +19,7 @@ export function VictoryScene({ game, scene }: Props) {
 
 	return (
 		<div className={styles.scene}>
+			<Confetti count={180} />
 			<div className={styles.hero}>
 				<Arches
 					lit={4}

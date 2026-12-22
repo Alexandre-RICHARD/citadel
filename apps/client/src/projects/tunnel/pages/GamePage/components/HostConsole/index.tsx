@@ -77,11 +77,18 @@ function ConsoleBody({ game }: Props) {
 	const isInProgress =
 		game.status === GameStatusEnum.RUNNING ||
 		game.status === GameStatusEnum.PAUSED;
-	const canAdjust = isInProgress || game.status === GameStatusEnum.FINISHED;
+	const canAdjust =
+		!game.freePlay && (isInProgress || game.status === GameStatusEnum.FINISHED);
 
 	return (
 		<div className={styles.console}>
 			<ConsoleHeader game={game} />
+			{game.freePlay && isInProgress && (
+				<p className={styles.freePlay}>
+					Hors compétition : plus aucun point ne compte, le classement officiel
+					reste celui du verrouillage.
+				</p>
+			)}
 			{isInProgress && activeTeam !== undefined && game.play !== null && (
 				<ActiveTeamBanner
 					name={activeTeam.name}

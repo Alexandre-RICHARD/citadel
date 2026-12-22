@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import type { GameSignalFm } from "../../../../api/model/gameSignalFm.type";
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
 import { useGameSignal } from "../../../../api/play/useGameSignal";
+import { useSceneSound } from "../../../../hooks/useSceneSound";
 import { useTunnelColor } from "../../../../hooks/useTunnelColor";
 import { BankedScene } from "../BankedScene";
 import { BoardScene } from "../BoardScene";
@@ -126,13 +127,18 @@ export function PlayerScreen({ game, onShowHome }: ScreenProps) {
 	const activeTeam = game.teams.find(({ id }) => id === game.activeTeamId);
 	const { hue } = useTunnelColor(activeTeam?.color ?? TunnelColorEnum.TEAL);
 	const received = useGameSignal(game.code);
+	useSceneSound(game.scene);
 
 	return (
 		<div
 			className={styles.screen}
+			data-free-play={game.freePlay || undefined}
 			style={{ "--active-team": hue } as CSSProperties}
 		>
 			{game.isTest && <p className={styles.test}>Partie de test</p>}
+			{game.freePlay && (
+				<p className={styles.freePlay}>Hors compétition · pour le plaisir</p>
+			)}
 			<div
 				className={styles.stage}
 				aria-live="polite"

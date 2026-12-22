@@ -42,6 +42,12 @@ export function FormatGuide({ themes }: Props) {
 						créer le thème avant d’importer.
 					</li>
 					<li>2000 questions au plus par fichier. Rien n’est dédoublonné.</li>
+					<li>
+						En CSV : une ligne par question, séparée par des points-virgules,
+						avec en première ligne{" "}
+						<code>theme_id;difficulty;statement;answer;explanation</code>. Un
+						export se réimporte tel quel : ses colonnes en plus sont ignorées.
+					</li>
 				</ul>
 				<div className={styles.exampleHeader}>
 					<h3 className={styles.subtitle}>Exemple</h3>

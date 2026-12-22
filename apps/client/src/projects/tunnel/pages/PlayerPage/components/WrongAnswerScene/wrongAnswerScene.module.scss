@@ -37,3 +37,35 @@
     font-size: 1.5em;
   }
 }
+
+// L'erreur fait trembler l'écran, une fois
+.scene {
+  animation: wrong-shake 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes wrong-shake {
+  10%,
+  90% {
+    transform: translateX(-0.1em);
+  }
+
+  20%,
+  80% {
+    transform: translateX(0.25em);
+  }
+
+  30%,
+  50%,
+  70% {
+    transform: translateX(-0.5em);
+  }
+
+  40%,
+  60% {
+    transform: translateX(0.5em);
+  }
+}

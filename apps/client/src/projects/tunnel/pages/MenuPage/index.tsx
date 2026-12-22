@@ -83,8 +83,8 @@ export function MenuPage() {
 					<MenuEntry
 						to={TunnelPathEnum.IMPORT}
 						icon={<FileUp size={26} />}
-						title="Importer des questions"
-						text="Ajouter des dizaines de questions d’un coup avec un fichier JSON, aperçu compris."
+						title="Importer et exporter"
+						text="Ajouter des dizaines de questions d’un coup avec un fichier JSON ou CSV, aperçu compris ; exporter sa banque."
 					/>
 					<MenuEntry
 						to={TunnelPathEnum.PLAY}

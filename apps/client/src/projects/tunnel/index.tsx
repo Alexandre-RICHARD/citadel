@@ -11,6 +11,7 @@ import { JoinPage } from "./pages/JoinPage";
 import { MenuPage } from "./pages/MenuPage";
 import { PlayerPage } from "./pages/PlayerPage";
 import { PlayerQuestionPage } from "./pages/PlayerQuestionPage";
+import { RecapPage } from "./pages/RecapPage";
 import { SheetPage } from "./pages/SheetPage";
 import { ThemePage } from "./pages/ThemePage";
 import { ThemesPage } from "./pages/ThemesPage";
@@ -18,7 +19,7 @@ import { TunnelPathEnum } from "./routing/tunnelPath.enum";
 
 // Projet mixte : les pages du présentateur demandent un compte ; l'écran joueurs, lui, s'ouvre avec un code seul.
 // Présentateur : /tunnel (menu), /tunnel/themes[/<id>], /tunnel/import, /tunnel/games[/<id>[/sheet]].
-// Joueurs : /tunnel/play (saisie du code), /tunnel/play/<code>[?vue=accueil|suivre], et la relecture d'une question
+// Récapitulatif : /tunnel/recap/<jeton>, sans compte. Joueurs : /tunnel/play (saisie du code), /tunnel/play/<code>[?vue=accueil|suivre], et la relecture d'une question
 // validée. Un appareil joueur qui ouvre une page du présentateur voit « Bien essayé ». Toute autre adresse mène au menu
 export function Tunnel() {
 	return (
@@ -68,6 +69,10 @@ export function Tunnel() {
 					<Route
 						path="play/:code/themes/:themeId/questions/:number"
 						element={<PlayerQuestionPage />}
+					/>
+					<Route
+						path="recap/:token"
+						element={<RecapPage />}
 					/>
 					<Route
 						path="*"

@@ -15,6 +15,7 @@ import { TopBar } from "../../components/TopBar";
 import globalStyles from "../../globalStyles.module.scss";
 import { buildImportPreview } from "../../helper/import/buildImportPreview";
 import { TunnelPathEnum } from "../../routing/tunnelPath.enum";
+import { ExportPanel } from "./components/ExportPanel";
 import { FormatGuide } from "./components/FormatGuide";
 import { ImportPreviewPanel } from "./components/ImportPreviewPanel";
 import styles from "./importPage.module.scss";
@@ -70,13 +71,13 @@ function ImportZone() {
 							size={18}
 							aria-hidden
 						/>
-						Choisir un fichier .json
+						Choisir un fichier .json ou .csv
 					</label>
 					<input
 						ref={fileInputRef}
 						id={fileInputId}
 						type="file"
-						accept=".json,application/json"
+						accept=".json,.csv,application/json,text/csv"
 						className={styles.fileInput}
 						onChange={(event) => {
 							void readFile(event.target.files?.[0]);
@@ -91,7 +92,7 @@ function ImportZone() {
 						setText(event.target.value);
 						setImportedCount(null);
 					}}
-					placeholder="Ou coller le JSON ici"
+					placeholder="Ou coller le JSON ou le CSV ici"
 					spellCheck={false}
 					rows={12}
 				/>
@@ -131,22 +132,25 @@ function ImportZone() {
 					onImport={submit}
 				/>
 			)}
+
+			<ExportPanel themes={themes} />
 		</>
 	);
 }
 
-// Importer des questions d'un coup depuis un fichier JSON, avec un aperçu complet avant l'envoi
+// Importer des questions d'un coup depuis un fichier JSON ou CSV, avec un aperçu complet avant l'envoi ; exporter sa
+// banque dans les mêmes formats
 export function ImportPage() {
 	return (
 		<>
 			<TopBar back={{ to: TunnelPathEnum.MENU, label: "Retour au menu" }} />
 			<main className={globalStyles.page}>
 				<div className={styles.header}>
-					<h1 className={globalStyles.pageTitle}>Importer des questions</h1>
+					<h1 className={globalStyles.pageTitle}>Importer et exporter</h1>
 					<p className={globalStyles.pageLead}>
-						Un fichier JSON, et des dizaines de questions rangées d’un coup dans
-						leurs thèmes. Rien ne part avant l’aperçu : erreurs ligne par ligne,
-						et le compte de questions par thème et par niveau.
+						Un fichier JSON ou CSV, et des dizaines de questions rangées d’un
+						coup dans leurs thèmes. Rien ne part avant l’aperçu : erreurs ligne
+						par ligne, et le compte de questions par thème et par niveau.
 					</p>
 				</div>
 				<QueryErrorBoundary

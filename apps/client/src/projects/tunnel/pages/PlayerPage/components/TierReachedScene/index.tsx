@@ -3,10 +3,14 @@ import type { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.en
 import { tierRules } from "@citadel/specs/src/projects/tunnel/helper/game/tierRules";
 
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
+import { Confetti } from "../../../../components/Confetti";
 import { RankingList } from "../../../../components/RankingList";
 import type { SceneOf } from "../../sceneOf.type";
 import { TeamBanner } from "../TeamBanner";
 import styles from "./tierReachedScene.module.scss";
+
+// Les effets montent d'un cran à chaque palier
+const TIER_CONFETTI = [30, 70, 120, 180];
 
 type Props = {
 	game: PublicGameFm;
@@ -28,6 +32,9 @@ export function TierReachedScene({ game, scene, touched }: Props) {
 			className={styles.scene}
 			data-level={scene.tierIndex}
 		>
+			<Confetti
+				count={TIER_CONFETTI[scene.tierIndex] ?? TIER_CONFETTI.at(-1) ?? 0}
+			/>
 			{team !== undefined && (
 				<TeamBanner
 					name={team.name}

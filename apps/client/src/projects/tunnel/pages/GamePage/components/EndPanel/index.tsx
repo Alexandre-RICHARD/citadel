@@ -1,29 +1,95 @@
 import { GameActionEnum } from "@citadel/specs/src/projects/tunnel/enum/gameAction.enum";
 import { GameStatusEnum } from "@citadel/specs/src/projects/tunnel/enum/gameStatus.enum";
 import { HostDialogEnum } from "@citadel/specs/src/projects/tunnel/enum/hostDialog.enum";
-import { Lock } from "lucide-react";
+import { QuestionStateEnum } from "@citadel/specs/src/projects/tunnel/enum/questionState.enum";
+import { Archive, Lock, PartyPopper } from "lucide-react";
 
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
+import { RecapLinkActions } from "../../../../components/RecapLinkActions";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { useHostIntent } from "../../intent/useHostIntent";
 import styles from "./endPanel.module.scss";
 
 type Props = { game: HostGameFm };
 
+function ClosedPanel({ game }: Props) {
+	return (
+		<div className={styles.panel}>
+			<h2 className={styles.title}>Partie clôturée</h2>
+			<p className={styles.text}>
+				Le code ne fonctionne plus et les prénoms sont réduits à leur initiale.
+				Seul le récapitulatif reste ouvert.
+			</p>
+			<RecapLinkActions token={game.recapToken} />
+		</div>
+	);
+}
+
+// Après le verrouillage : le récapitulatif, le hors compétition (une seule fois) et la clôture
+function LockedPanel({ game }: Props) {
+	const { busy, confirm } = useHostIntent();
+	const hasQuestionsLeft = game.themes.some(({ questions }) =>
+		questions.some(({ state }) => state !== QuestionStateEnum.VALIDATED),
+	);
+	return (
+		<div className={styles.panel}>
+			<h2 className={styles.title}>
+				{game.freePlay ? "Hors compétition terminé" : "Résultat verrouillé"}
+			</h2>
+			<p className={styles.text}>
+				Le classement officiel est figé. Le récapitulatif reprend le classement
+				et les questions validées, avec leurs réponses.
+			</p>
+			<RecapLinkActions token={game.recapToken} />
+			<div className={styles.actions}>
+				{!game.freePlay && hasQuestionsLeft && (
+					<button
+						type="button"
+						className={`${globalStyles.button} ${globalStyles.buttonPrimary} ${styles.lock}`}
+						disabled={busy}
+						onClick={() =>
+							confirm({
+								dialog: HostDialogEnum.START_FREE_PLAY,
+								action: { type: GameActionEnum.START_FREE_PLAY },
+							})
+						}
+					>
+						<PartyPopper
+							size={22}
+							aria-hidden
+						/>
+						Finir les questions pour le plaisir
+					</button>
+				)}
+				<button
+					type="button"
+					className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
+					disabled={busy}
+					onClick={() =>
+						confirm({
+							dialog: HostDialogEnum.CLOSE_GAME,
+							action: { type: GameActionEnum.CLOSE_GAME },
+						})
+					}
+				>
+					<Archive
+						size={18}
+						aria-hidden
+					/>
+					Clôturer la partie
+				</button>
+			</div>
+		</div>
+	);
+}
+
 // La fin : les derniers ajustements (à côté), puis le verrouillage du classement officiel, qui affiche la victoire
 export function EndPanel({ game }: Props) {
 	const { busy, confirm } = useHostIntent();
 
+	if (game.status === GameStatusEnum.CLOSED) return <ClosedPanel game={game} />;
 	if (game.status !== GameStatusEnum.FINISHED)
-		return (
-			<div className={styles.panel}>
-				<h2 className={styles.title}>Résultat verrouillé</h2>
-				<p className={styles.text}>
-					Le classement officiel est figé, et la TV affiche la victoire. Bravo à
-					tous !
-				</p>
-			</div>
-		);
+		return <LockedPanel game={game} />;
 
 	return (
 		<div className={styles.panel}>

@@ -1,0 +1,24 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  padding-top: 2.4rem;
+  border-top: 1px solid vars.$line;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-size: 1.8rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+
+  > label {
+    flex: 1 1 24rem;
+  }
+}

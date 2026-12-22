@@ -53,3 +53,27 @@
     height: 1.1em;
   }
 }
+
+// Le hors compétition : un bandeau permanent, et une ambiance plus calme (couleurs adoucies, animations ralenties)
+.freePlay {
+  margin: 0;
+  padding: 0.3em 1em;
+  background: vars.$sunken;
+  color: vars.$textMuted;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.screen[data-free-play] .stage {
+  filter: saturate(0.6);
+}
+
+// Hors compétition, pas de confettis ni de tremblement : l'ambiance est plus calme
+.screen[data-free-play] [data-confetti] {
+  display: none;
+}
+
+.screen[data-free-play] [data-shake] {
+  animation: none;
+}

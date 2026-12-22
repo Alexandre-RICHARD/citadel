@@ -1,0 +1,11 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+// Sur une carte de « Mes parties », au-dessus du lien qui couvre la carte
+.actions {
+  position: relative;
+  z-index: 1;
+}

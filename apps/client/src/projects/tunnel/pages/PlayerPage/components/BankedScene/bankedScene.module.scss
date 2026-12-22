@@ -46,3 +46,55 @@
   gap: 0.4em 1.4em;
   font-weight: 700;
 }
+
+// Les points surgissent, puis le vol de points traverse l'écran comme un coup de théâtre
+.points {
+  animation: banked-pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.stolen {
+  animation: steal-in 0.9s cubic-bezier(0.2, 1.2, 0.4, 1) 0.6s both;
+}
+
+.stolenTitle {
+  animation: steal-flash 0.4s ease-in-out 1.3s 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .points,
+  .stolen,
+  .stolenTitle {
+    animation: none;
+  }
+}
+
+@keyframes banked-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes steal-in {
+  from {
+    opacity: 0;
+    transform: translateX(-60vw) skewX(-20deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes steal-flash {
+  50% {
+    transform: scale(1.15);
+    text-shadow: 0 0 0.5em currentcolor;
+  }
+}

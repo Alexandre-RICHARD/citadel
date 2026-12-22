@@ -1,4 +1,5 @@
 import { QuestionStateEnum } from "@citadel/specs/src/projects/tunnel/enum/questionState.enum";
+import { Flame } from "lucide-react";
 
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
 import { ThemeTile } from "../../../../components/ThemeTile";
@@ -56,6 +57,12 @@ export function BoardGrid({ themes, highlightedThemeId = null }: Props) {
 									className={styles.pot}
 									data-big={theme.pot >= BIG_POT || undefined}
 								>
+									{theme.pot >= BIG_POT && (
+										<Flame
+											className={styles.flame}
+											aria-hidden
+										/>
+									)}
 									{theme.pot >= BIG_POT ? "Grosse cagnotte " : "Cagnotte "}
 									{theme.pot}
 								</span>

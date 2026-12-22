@@ -3,6 +3,7 @@ import { VerdictEnum } from "@citadel/specs/src/projects/tunnel/enum/verdict.enu
 
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
 import { Arches } from "../../../../components/Arches";
+import { Confetti } from "../../../../components/Confetti";
 import { Markdown } from "../../../../components/Markdown";
 import { difficultyLabels } from "../../../../helper/difficulty/difficultyLabels";
 import type { SceneOf } from "../../sceneOf.type";
@@ -19,6 +20,9 @@ export function CorrectAnswerScene({ game, scene }: Props) {
 
 	return (
 		<div className={styles.scene}>
+			{scene.bank !== null && (
+				<Confetti count={Math.min(30 + scene.bank.points * 10, 160)} />
+			)}
 			<TeamBanner
 				name={team.name}
 				color={team.color}

@@ -1,0 +1,39 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+.piece {
+  position: absolute;
+  top: -1em;
+  left: var(--x);
+  width: var(--size);
+  height: calc(var(--size) * 0.5);
+  border-radius: 0.1em;
+  opacity: 0;
+  animation: confetti-fall var(--duration) cubic-bezier(0.25, 0.6, 0.45, 1)
+    var(--delay) forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), 110vh) rotate(var(--spin));
+  }
+}

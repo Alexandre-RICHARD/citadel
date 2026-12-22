@@ -1,6 +1,7 @@
 import type { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.enum";
 
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
+import { Confetti } from "../../../../components/Confetti";
 import { TeamChip } from "../../../../components/TeamChip";
 import type { SceneOf } from "../../sceneOf.type";
 import { TeamBanner } from "../TeamBanner";
@@ -16,6 +17,7 @@ export function BankedScene({ game, scene }: Props) {
 
 	return (
 		<div className={styles.scene}>
+			<Confetti count={Math.min(30 + points * 10, 160)} />
 			<TeamBanner
 				name={team.name}
 				color={team.color}

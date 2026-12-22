@@ -1,12 +1,12 @@
 import { Volume2 } from "lucide-react";
 import { useState } from "react";
 
-import { endOfTimeSound } from "../../../../helper/sound/endOfTimeSound";
+import { audioOutput } from "../../../../helper/sound/audioOutput";
 import styles from "./soundButton.module.scss";
 
 // Les navigateurs bloquent le son tant que personne n'a touché la page : un clic le débloque pour la soirée
 export function SoundButton() {
-	const [isEnabled, setIsEnabled] = useState(endOfTimeSound.isEnabled());
+	const [isEnabled, setIsEnabled] = useState(audioOutput.isEnabled());
 	if (isEnabled) return null;
 
 	return (
@@ -14,7 +14,7 @@ export function SoundButton() {
 			type="button"
 			className={styles.sound}
 			onClick={() => {
-				endOfTimeSound.enable();
+				audioOutput.enable();
 				setIsEnabled(true);
 			}}
 		>
