@@ -324,9 +324,9 @@ Les lots du [cahier des charges](../tunnel/cahier_des_charges.md#10-fonctionnali
 - Sur la vraie tablette : la seconde d'intention n'est-elle pas trop longue en jeu ? Un palier atteint, puis « Continuer le quiz ».
 - Retirer le commentaire `// TODO` égaré dans `apps/server/src/app.ts`.
 
-### 10.2 Lot 3
+### 10.2 Lot 3 et fin
 
-- Lot 3 : tout le tableau du cahier, §10, sauf la saisie en série et les filtres de la page d'un thème, déjà faits.
+- Sur la vraie TV : volume et timbre des bruitages, lisibilité de l'annonce extrême, confettis fluides.
 - Tests end-to-end du Tunnel, à la fin s'il reste du temps.
 
 ## 11. À vérifier hors du dépôt
