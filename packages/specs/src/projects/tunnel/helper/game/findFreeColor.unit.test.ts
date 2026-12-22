@@ -1,7 +1,7 @@
-import { TunnelColorEnum } from "@citadel/specs/src/projects/tunnel/enum/tunnelColor.enum";
 import { describe, expect, it } from "vitest";
 
-import { findFreeColor } from "./findFreeColor";
+import { TunnelColorEnum } from "../../enum/tunnelColor.enum.ts";
+import { findFreeColor } from "./findFreeColor.ts";
 
 describe("findFreeColor.ts", () => {
 	describe("choice", () => {

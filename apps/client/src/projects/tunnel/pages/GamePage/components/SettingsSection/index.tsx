@@ -1,3 +1,4 @@
+import { computeTierTarget } from "@citadel/specs/src/projects/tunnel/helper/game/computeTierTarget";
 import { gameLimits } from "@citadel/specs/src/projects/tunnel/helper/game/gameLimits";
 import { useId } from "react";
 
@@ -6,7 +7,6 @@ import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
 import { CommitOnBlurInput } from "../../../../components/CommitOnBlurInput";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { computePossiblePoints } from "../../../../helper/game/computePossiblePoints";
-import { computeTierTarget } from "../../../../helper/game/computeTierTarget";
 import { readBoundedNumber } from "../../../../helper/game/readBoundedNumber";
 import { SetupSection } from "../SetupSection";
 import styles from "./settingsSection.module.scss";

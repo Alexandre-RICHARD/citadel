@@ -24,4 +24,8 @@ export enum TunnelErrorCodeEnum {
 	STALE_GAME_STATE = "STALE_GAME_STATE",
 	// L'action n'a pas de sens à ce moment du jeu (juger sans question affichée, annuler trop tard…)
 	ACTION_NOT_ALLOWED = "ACTION_NOT_ALLOWED",
+	// Trop de codes erronés depuis cet appareil (ou cette adresse) : la saisie est bloquée quelques minutes
+	JOIN_BLOCKED = "JOIN_BLOCKED",
+	// Vingt appareils regardent déjà la partie : l'écran réessaie de lui-même
+	ROOM_FULL = "ROOM_FULL",
 }

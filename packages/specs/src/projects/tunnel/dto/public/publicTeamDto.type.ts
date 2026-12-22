@@ -9,4 +9,5 @@ export type PublicTeamDto = {
 	members: string[];
 	score: number;
 	adjustments: ScoreAdjustmentDto[];
+	isPaused: boolean;
 };

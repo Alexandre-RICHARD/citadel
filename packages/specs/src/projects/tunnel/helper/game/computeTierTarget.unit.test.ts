@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { computeTierTarget } from "./computeTierTarget";
+import { computeTierTarget } from "./computeTierTarget.ts";
 
 describe("computeTierTarget.ts", () => {
 	describe("target", () => {

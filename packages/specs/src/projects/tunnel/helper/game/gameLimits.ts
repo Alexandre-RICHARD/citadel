@@ -12,6 +12,10 @@ export const gameLimits = {
 	defaultFirstTierPercent: 60,
 	// Un ajustement de points, dans un sens ou dans l'autre
 	maxAdjustment: 100,
+	// Le temps ajouté d'un coup au chrono d'une question
+	maxTimerExtensionSeconds: 120,
+	// Les appareils qui regardent une partie, TV comprise
+	maxDevices: 20,
 	// Le temps laissé pour annuler la dernière action importante
 	undoWindowMs: 10_000,
 } as const;

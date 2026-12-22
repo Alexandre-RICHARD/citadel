@@ -25,5 +25,7 @@ export interface GetPublicGame extends EndpointModel {
 		[HttpStatutCodeErrorEnum.SERVER_ERROR]: InternalErrorResponseDto;
 		[HttpStatutCodeErrorEnum.BAD_REQUEST]: ValidationErrorResponseDto;
 		[HttpStatutCodeErrorEnum.NOT_FOUND]: ErrorResponseDto<TunnelErrorCodeEnum.GAME_NOT_FOUND>;
+		[HttpStatutCodeErrorEnum.TOO_MANY_REQUESTS]: ErrorResponseDto<TunnelErrorCodeEnum.JOIN_BLOCKED>;
+		[HttpStatutCodeErrorEnum.SERVICE_UNAVAILABLE]: ErrorResponseDto<TunnelErrorCodeEnum.ROOM_FULL>;
 	};
 }

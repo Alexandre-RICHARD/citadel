@@ -1,4 +1,4 @@
-import { TunnelColorEnum } from "@citadel/specs/src/projects/tunnel/enum/tunnelColor.enum";
+import { TunnelColorEnum } from "../../enum/tunnelColor.enum.ts";
 
 // L'ordre de proposition : chaque nouvelle équipe reçoit la teinte la plus éloignée des précédentes (rouge puis
 // orange se confondraient depuis le canapé)

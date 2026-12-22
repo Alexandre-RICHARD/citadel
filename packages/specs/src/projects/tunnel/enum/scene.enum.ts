@@ -7,7 +7,10 @@ export enum SceneEnum {
 	QUESTION = "question",
 	CORRECT_ANSWER = "correct_answer",
 	WRONG_ANSWER = "wrong_answer",
+	QUESTION_CANCELLED = "question_cancelled",
 	BANKED = "banked",
+	TIER_REACHED = "tier_reached",
 	RANKING = "ranking",
+	PAUSE = "pause",
 	VICTORY = "victory",
 }

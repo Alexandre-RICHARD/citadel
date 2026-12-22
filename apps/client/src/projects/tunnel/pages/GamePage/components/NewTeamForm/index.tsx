@@ -1,11 +1,11 @@
 import type { TunnelColorEnum } from "@citadel/specs/src/projects/tunnel/enum/tunnelColor.enum";
+import { findFreeColor } from "@citadel/specs/src/projects/tunnel/helper/game/findFreeColor";
 import { gameLimits } from "@citadel/specs/src/projects/tunnel/helper/game/gameLimits";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { useCreateTeam } from "../../../../api/host/useCreateTeam";
 import globalStyles from "../../../../globalStyles.module.scss";
-import { findFreeColor } from "../../../../helper/game/findFreeColor";
 import styles from "./newTeamForm.module.scss";
 
 type Props = {
