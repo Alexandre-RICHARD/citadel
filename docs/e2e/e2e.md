@@ -24,7 +24,7 @@ pnpm test-e2e-report  # 3. ouvre le rapport (aussi proposé automatiquement : e2
 pnpm stack-down       # repartir de zéro : efface la base ET les emails (puis stack-up)
 ```
 
-Le navigateur est le dossier **EdgeCore** de Windows (détecté tout seul, [findBrowserPath.ts](../../e2e/src/helpers/browser/findBrowserPath.ts)), ou celui de la variable `E2E_BROWSER_PATH`. Sans lui, Playwright prend son propre Chromium (`pnpm install-browser`), que Windows peut bloquer (stratégie de contrôle d'application).
+Le navigateur est celui de la variable `E2E_BROWSER_PATH` s'il y en a une. Sinon, sans fenêtre, c'est le **Chromium headless shell** de Playwright (`pnpm install-browser`, détecté tout seul, [findHeadlessShellPath.ts](../../e2e/src/helpers/browser/findHeadlessShellPath.ts)) : lui seul ne crée aucune fenêtre, alors qu'un Edge complet lancé sans fenêtre en ouvre une cachée par onglet, que l'Alt+Tab montre comme des fenêtres fantômes. Avec fenêtre (`slow`), ou si le headless shell manque, c'est le dossier **EdgeCore** de Windows ([findBrowserPath.ts](../../e2e/src/helpers/browser/findBrowserPath.ts)) ; sans lui, le Chromium complet de Playwright, que Windows peut bloquer (stratégie de contrôle d'application).
 
 **Adresses et mots de passe** : jamais en dur dans un test, mais dans [src/dictionaries/](../../e2e/src/dictionaries/) (`urls.AUTH_REGISTER`, `credentials.VALID_PASSWORD`…).
 

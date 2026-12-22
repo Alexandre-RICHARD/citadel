@@ -41,7 +41,7 @@ export default defineConfig({
 			name: "chromium",
 			use: {
 				...devices["Desktop Chrome"],
-				launchOptions: buildLaunchOptions(),
+				launchOptions: buildLaunchOptions({ headless: true }),
 			},
 		},
 		// Le mode pour regarder : fenêtre visible, une action toutes les 600 ms (pnpm e2e:slow)
@@ -50,7 +50,7 @@ export default defineConfig({
 			use: {
 				...devices["Desktop Chrome"],
 				headless: false,
-				launchOptions: buildLaunchOptions(1500),
+				launchOptions: buildLaunchOptions({ headless: false, slowMo: 1500 }),
 			},
 		},
 	],
