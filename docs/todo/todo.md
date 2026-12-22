@@ -318,14 +318,14 @@ Numéros d'origine gardés.
 
 Les lots du [cahier des charges](../tunnel/cahier_des_charges.md#10-fonctionnalités), à finir dans l'ordre pour le 31 décembre : un lot terminé laisse un jeu qui fonctionne. Ce qui est déjà fait est dans [Le Tunnel, §1](../tunnel/tunnel.md#1-état).
 
-### 10.1 Lot 1
+### 10.1 Lots 1 et 2
 
 - Vérifier une partie complète sur la vraie TV et la vraie tablette (cahier, §14), dont le son du chrono et la mise en veille.
+- Sur la vraie tablette : la seconde d'intention n'est-elle pas trop longue en jeu ? Un palier atteint, puis « Continuer le quiz ».
 - Retirer le commentaire `// TODO` égaré dans `apps/server/src/app.ts`.
 
-### 10.2 Lots 2 et 3
+### 10.2 Lot 3
 
-- Lot 2 : tout le tableau du cahier, §10.
 - Lot 3 : tout le tableau du cahier, §10, sauf la saisie en série et les filtres de la page d'un thème, déjà faits.
 - Tests end-to-end du Tunnel, à la fin s'il reste du temps.
 
