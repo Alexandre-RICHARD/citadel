@@ -16,7 +16,7 @@ Quiz par équipes pour la soirée du nouvel an 2026, sur la route `/tunnel` : un
 
 ## 1. État
 
-Les trois lots du cahier (§10) se construisent dans l'ordre. Du lot 1, la banque de questions est faite : thèmes privés et publics, questions, import JSON avec aperçu. La saisie en série et les filtres de la page d'un thème, prévus au lot 3, sont faits aussi. Les parties, le moteur de jeu et les écrans restent à faire.
+Les trois lots du cahier (§10) se construisent dans l'ordre. Le lot 1 est fait : la banque de questions (thèmes privés et publics, questions, import JSON avec aperçu), la préparation d'une partie, le moteur de jeu à journal, le flux SSE, la console du présentateur, l'écran joueurs et la fiche de secours. La saisie en série et les filtres de la page d'un thème, prévus au lot 3, sont faits aussi. Les lots 2 et 3 restent à faire.
 
 ## 2. Décisions
 
@@ -34,6 +34,7 @@ L'emoji d'un thème est une donnée saisie et rangée en base, comme un nom : la
 
 - La banque (thèmes, questions) et la configuration d'une partie suivent la règle commune : tout est optimiste ([architecture, §5.5](../architecture/architecture.md#55-écriture)).
 - **Exception, pour les actions de jeu** (juger, continuer, s'arrêter, annuler…) : elles ne sont pas optimistes. Le serveur refuse une action si le numéro du dernier événement (`seq`) a changé depuis ce que la tablette a vu, et la tablette reçoit le nouvel état par son propre flux SSE, côté présentateur. Une action de jeu appliquée à tort puis défaite se verrait sur la TV.
+- Le tirage et le lancement non plus : le hasard du tirage est côté serveur, et le lancement attend que le serveur vérifie que tout est prêt.
 - L'import n'est pas optimiste non plus : jusqu'à 2 000 questions d'un coup, tout ou rien. La page attend la réponse, puis relit les thèmes.
 
 ### 2.4 Modèle de données
@@ -73,7 +74,7 @@ L'emoji d'un thème est une donnée saisie et rangée en base, comme un nom : la
 - « Utilisée » se calcule à la lecture : une copie placée dans une partie qui n'est pas de test.
 - Les compteurs d'un thème (questions par niveau, questions utilisées) ne portent que sur les questions du compte qui lit, même dans un thème public.
 
-Endpoints, sous `/api/tunnel`, tous `protected` :
+Endpoints de la banque, sous `/api/tunnel`, tous `protected` :
 
 | Endpoint | Rôle |
 | --- | --- |
@@ -83,23 +84,43 @@ Endpoints, sous `/api/tunnel`, tous `protected` :
 | `PUT /questions/:id`, `DELETE /questions/:id` | Modifier, supprimer une de mes questions |
 | `POST /imports` | Importer un fichier JSON (format du cahier, §5) ; un thème inconnu ou privé à un autre compte refuse tout l'import |
 
+Endpoints des parties, `protected`, réservés au créateur de la partie (une partie d'un autre compte répond `404`). Chacun renvoie la partie entière, vue du présentateur, et la diffuse à tous les écrans connectés :
+
+| Endpoint | Rôle |
+| --- | --- |
+| `GET /games`, `POST /games` | Mes parties ; en créer une (nom seul, code et jeton tirés par le serveur) |
+| `GET /games/:id`, `PUT /games/:id`, `DELETE /games/:id` | Lire une partie ; modifier son nom et ses options en brouillon ; la supprimer (ses écrans reçoivent `gone`) |
+| `PUT /games/:id/themes`, `POST /games/:id/draw` | Choisir les thèmes, dans l'ordre du plateau ; tirer les questions. Changer les thèmes, le nombre de questions par thème ou l'exclusion efface le tirage |
+| `POST /games/:id/teams`, `PUT /teams/:id`, `DELETE /teams/:id`, `PUT /games/:id/team-order` | Équipes en brouillon : nom et couleur uniques dans la partie, membres, ordre de passage |
+| `POST /games/:id/start` | Lancer : il faut un tirage et deux équipes. Le journal reçoit un changement de scène vers le plateau, pour que la TV quitte les règles ou l'attente |
+| `POST /games/:id/actions` | Une action de jeu (`gameActionSchema`), avec `lastSeq` : refusée (`409 STALE_GAME_STATE`) si le journal a bougé, ou (`409 ACTION_NOT_ALLOWED`) si elle n'a pas de sens à ce moment du jeu |
+
+Pour les joueurs, sans compte : `GET /play/:code` renvoie la projection publique (`buildPublicGameDto`), qui n'envoie que ce que la scène doit montrer. Le code se lit sans tenir compte de la casse ; une partie clôturée répond `404`.
+
+Flux SSE, hors du routeur typé : `GET /games/:id/stream` (session) et `GET /play/:code/stream`. Chaque message `state` porte l'état complet, et `gone` annonce une partie supprimée ou clôturée ; un battement toutes les 15 secondes garde la connexion ouverte. Les en-têtes `Cache-Control: no-cache, no-transform` (pour que Caddy ne compresse pas le flux) et `X-Accel-Buffering: no` évitent toute mise en tampon. Les actions d'une même partie passent une à une (`runExclusivePerGame`), et l'arrêt du serveur ferme d'abord tous les flux.
+
 ## 4. Interface
 
-- **Pages**, toutes réservées au présentateur connecté : le menu (`/tunnel`), les thèmes (`/tunnel/themes`), un thème et ses questions (`/tunnel/themes/<id>`), l'import (`/tunnel/import`). Le projet est public dans le routeur, et chaque page se garde (`ProjectAccessGuard`) : l'écran joueurs, à venir, s'ouvrira sans compte.
+- **Pages du présentateur**, réservées au compte connecté : le menu (`/tunnel`), les thèmes (`/tunnel/themes`), un thème et ses questions (`/tunnel/themes/<id>`), l'import (`/tunnel/import`), mes parties (`/tunnel/games`), une partie (`/tunnel/games/<id>`) et sa fiche de secours (`/tunnel/games/<id>/sheet`). Le projet est public dans le routeur, et chaque page se garde (`ProjectAccessGuard`).
+- **Pages des joueurs**, sans compte : la saisie du code (`/tunnel/play`) et l'écran joueurs (`/tunnel/play/<code>`).
 - **Thèmes** : une carte par thème, avec son emoji sur sa couleur, son identifiant (celui de l'import), ses questions par niveau et celles déjà utilisées. Un thème privé se modifie sur place ; sa suppression se confirme, en disant combien de questions partent avec.
 - **Page d'un thème** : filtres par niveau et par statut ; saisie en série (après un enregistrement, le formulaire se vide et reste sur le même niveau, curseur dans l'énoncé). Échap ferme un formulaire, Ctrl + Entrée l'enregistre. Une question se supprime sans confirmation.
 - **Import** : un fichier ou un texte collé, relu à chaque frappe avec le schéma de l'endpoint et la liste des thèmes visibles (`buildImportPreview`) : compte par thème et par niveau, et toutes les erreurs situées dans le fichier (« Bloc 1 (thème 12), question 3 : la réponse manque »). Le bouton n'est actif que sans erreur. La page montre aussi le format, un exemple à copier et l'identifiant de chaque thème.
+- **Préparation d'une partie** : six étapes sur la page de la partie en brouillon (invitation avec code, lien et QR code ; options ; thèmes ; tirage et sa répartition par niveau ; équipes et ordre de passage ; lancement). Un champ texte s'enregistre à sa sortie (`CommitOnBlurInput`), une case au clic. Une nouvelle équipe prend la couleur libre la plus éloignée des précédentes (`findFreeColor`). Deux boutons choisissent ce qu'affiche la TV : la préparation ou les règles.
+- **Console du présentateur** : la même adresse, une fois la partie lancée, pensée pour une tablette à l'horizontale. Bandeau de l'équipe active, panneau selon la phase du tour (choix du thème, question avec réponse et note privée, jugement, continuer ou s'arrêter, fin), classement et ajustements sur le côté. « Faux » est isolé à gauche, « Juste » à droite, en 130 px de haut. Le bouton Annuler montre son décompte de 10 secondes, calé sur l'heure du serveur.
+- **Écran joueurs** : une vue par scène, toutes les tailles en em sur une base d'environ 27 px pour une TV de 1920 px de large (`clamp(1.6rem, 1.4vw, 8rem)`), donc lisible aussi sur un téléphone. La couleur de l'équipe active est la variable CSS `--active-team`. Le code et le QR code restent dans un coin, un bouton « Activer le son » débloque le bip de fin du chrono (synthétisé, sans fichier), et l'écran demande à rester allumé (Wake Lock). Les heures du serveur sont ramenées à l'horloge de l'écran (`toLocalTime`), pour que la TV et la tablette tombent à zéro ensemble.
 - **Identité** : le motif des arches emboîtées (`components/Arches`), dont le nombre allumé dit le niveau ; Unbounded pour les titres, Figtree pour le texte ; aplats bleu nuit, sans ombre ni dégradé ; thème clair et sombre (`tunnelTheme` du design system). Sur la homepage, des arches qui viennent du fond comme un tunnel qu'on traverse ; la transition vers le projet ouvre des arches emboîtées depuis le bouton.
 
 ## 5. Code
 
 - Specs : `packages/specs/src/projects/tunnel/` (niveaux et leurs règles, couleurs, schémas des champs, endpoints).
 - Serveur : `apps/server/src/projects/tunnel/`, avec `userData/` pour la suppression et l'export des données d'un compte. Utilitaires de test : `apps/server/src/testUtils/integration/tunnel/`.
-- Front : `apps/client/src/projects/tunnel/` (`api/`, `components/`, `helper/`, `pages/`). Le fond animé de la vitrine est dans `projects/homepage/effects/backgroundEffects/createArchesEffect.ts`, la transition dans `react/appNavigation/projectTransition/painters/createArchesPainter.ts`, l'arche elle-même dans `traceArch` (`packages/common`).
+- Serveur, pour les parties : `engine/` (le moteur : `replayGame` rejoue le journal, `decideAction` valide une action), `draw/` (le tirage équilibré), `projection/` (les vues du présentateur et des joueurs), `live/` (flux SSE et file des actions), `service/` et `query/`.
+- Front : `apps/client/src/projects/tunnel/` (`api/`, `components/`, `helper/`, `hooks/`, `pages/`). Le flux SSE écrit dans le cache de TanStack Query (`api/live/useGameEventStream`). Le fond animé de la vitrine est dans `projects/homepage/effects/backgroundEffects/createArchesEffect.ts`, la transition dans `react/appNavigation/projectTransition/painters/createArchesPainter.ts`, l'arche elle-même dans `traceArch` (`packages/common`).
 
 ## 6. Lancer
 
-Inclus dans Citadel, sans prérequis propre : voir [Lancer en local](../../README.md#2-lancer-en-local), puis http://localhost:3001/tunnel. Les thèmes publics s'insèrent à la main, par exemple :
+Inclus dans Citadel, sans prérequis propre : voir [Lancer en local](../../README.md#2-lancer-en-local), puis http://localhost:3001/tunnel. L'écran joueurs s'ouvre sur http://localhost:3001/tunnel/play, dans une autre fenêtre ou en navigation privée. Les thèmes publics s'insèrent à la main, par exemple :
 
 ```sql
 INSERT INTO tunnel_theme (user_id, name, icon, color) VALUES (NULL, 'Géographie', '🌍', 'blue');
