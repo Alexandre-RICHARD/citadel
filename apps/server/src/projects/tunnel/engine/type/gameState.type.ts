@@ -13,7 +13,8 @@ import type { QuestionTimer } from "./questionTimer.type.ts";
 // adjustments : indexés par id de question et d'équipe. themeQuestions : les questions en jeu de chaque thème, dans
 // l'ordre ; une question annulée en sort, sa remplaçante prend sa place. reserves : ce qui reste de chaque réserve.
 // tierIndex : le prochain palier à atteindre ; reachedTier : le palier dont le menu est ouvert. pausedScene : la scène
-// à rétablir après une pause manuelle (vide hors pause manuelle)
+// à rétablir après une pause manuelle (vide hors pause manuelle). freePlay : le hors compétition a été ouvert.
+// officialScores : les scores figés au verrouillage, par équipe (vide avant) ; plus rien ne les change ensuite
 export type GameState = {
 	status: GameStatusEnum;
 	phase: TurnPhaseEnum | null;
@@ -34,4 +35,6 @@ export type GameState = {
 	pausedScene: EngineScene | null;
 	scene: EngineScene;
 	winnerTeamIds: number[] | null;
+	freePlay: boolean;
+	officialScores: Map<number, number> | null;
 };

@@ -9,6 +9,7 @@ import type { GameAggregateBean } from "../bean/game/gameAggregateBean.type.ts";
 import type { GameEventBean } from "../bean/game/gameEventBean.type.ts";
 import type { GameQuestionBean } from "../bean/game/gameQuestionBean.type.ts";
 import { bankTheme } from "./bankTheme.ts";
+import { computeTeamScore } from "./computeTeamScore.ts";
 import { findCurrentQuestionId } from "./findCurrentQuestionId.ts";
 import { findNextTeamId } from "./findNextTeamId.ts";
 import { findReachedTier } from "./findReachedTier.ts";
@@ -64,6 +65,8 @@ function createInitialState(aggregate: GameAggregateBean): GameState {
 		pausedScene: null,
 		scene: { type: isDraft ? SceneEnum.LOBBY : SceneEnum.BOARD },
 		winnerTeamIds: null,
+		freePlay: false,
+		officialScores: null,
 	};
 }
 
@@ -160,12 +163,24 @@ class GameReplay {
 				this.state.scene = { type: SceneEnum.RANKING };
 				return;
 			case GameEventTypeEnum.RESULT_LOCKED:
+				this.state.officialScores = new Map(
+					this.aggregate.teams.map(({ id }) => [
+						id,
+						computeTeamScore(this.state, id),
+					]),
+				);
 				this.state.status = GameStatusEnum.LOCKED;
 				this.state.winnerTeamIds = event.payload.winnerTeamIds;
 				this.state.scene = {
 					type: SceneEnum.VICTORY,
 					winnerTeamIds: event.payload.winnerTeamIds,
 				};
+				return;
+			case GameEventTypeEnum.FREE_PLAY_STARTED:
+				this.startFreePlay();
+				return;
+			case GameEventTypeEnum.GAME_CLOSED:
+				this.state.status = GameStatusEnum.CLOSED;
 				return;
 			case GameEventTypeEnum.ACTION_UNDONE:
 				return;
@@ -379,8 +394,21 @@ class GameReplay {
 		);
 	}
 
+	// Les tours reprennent pour le plaisir, avec l'équipe qui suit la dernière à avoir joué
+	private startFreePlay(): void {
+		this.state.freePlay = true;
+		this.state.status = GameStatusEnum.RUNNING;
+		this.state.phase = TurnPhaseEnum.CHOOSING_THEME;
+		this.state.activeTeamId = this.findNextTeamId();
+		this.state.turnNumber += 1;
+		this.state.scene = { type: SceneEnum.BOARD };
+	}
+
+	// Hors compétition, la fin ramène au résultat verrouillé, déjà officiel
 	private finishGame(): void {
-		this.state.status = GameStatusEnum.FINISHED;
+		this.state.status = this.state.freePlay
+			? GameStatusEnum.LOCKED
+			: GameStatusEnum.FINISHED;
 		this.state.phase = TurnPhaseEnum.OVER;
 		this.state.activeTeamId = null;
 		this.state.turnThemeId = null;
@@ -405,7 +433,8 @@ class GameReplay {
 	 * voie d'abord ce qui vient d'être encaissé ; le présentateur affiche ensuite le menu du palier
 	 */
 	private checkTier(): void {
-		if (this.state.status !== GameStatusEnum.RUNNING) return;
+		if (this.state.status !== GameStatusEnum.RUNNING || this.state.freePlay)
+			return;
 		const reached = findReachedTier(
 			this.state,
 			this.aggregate.teams,

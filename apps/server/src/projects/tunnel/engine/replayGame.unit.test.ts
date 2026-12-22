@@ -591,4 +591,82 @@ describe("replayGame.ts", () => {
 			});
 		});
 	});
+
+	describe("free play and closure", () => {
+		const lockResult: GameActionBean[] = [
+			{ type: GameActionEnum.FINISH_GAME },
+			{ type: GameActionEnum.LOCK_RESULT },
+		];
+		const startFreePlay: GameActionBean = {
+			type: GameActionEnum.START_FREE_PLAY,
+		};
+
+		it("SHOULD keep the locked scores WHEN a team banks points during free play", () => {
+			// Arrange
+			const game = playGameActions(buildExampleGame(), [
+				...redBanksTwoQuestions,
+				...lockResult,
+				startFreePlay,
+				choose(THEME_A),
+				show,
+				judge(VerdictEnum.CORRECT),
+				bank,
+			]);
+
+			// Act
+			const state = replayGame(game);
+
+			// Assert
+			expect(state.freePlay).toBe(true);
+			expect(state.status).toBe(GameStatusEnum.RUNNING);
+			expect(computeTeamScore(state, RED)).toBe(2);
+			expect(computeTeamScore(state, BLUE)).toBe(0);
+		});
+
+		it("SHOULD reopen turns on the board WHEN free play starts", () => {
+			// Arrange
+			const game = playGameActions(buildExampleGame(), [
+				...lockResult,
+				startFreePlay,
+			]);
+
+			// Act
+			const state = replayGame(game);
+
+			// Assert
+			expect(state.phase).toBe(TurnPhaseEnum.CHOOSING_THEME);
+			expect(state.activeTeamId).toBe(RED);
+			expect(state.scene).toEqual({ type: SceneEnum.BOARD });
+		});
+
+		it("SHOULD go back to the locked result WHEN the host finishes the free play", () => {
+			// Arrange
+			const game = playGameActions(buildExampleGame(), [
+				...lockResult,
+				startFreePlay,
+				{ type: GameActionEnum.FINISH_GAME },
+			]);
+
+			// Act
+			const state = replayGame(game);
+
+			// Assert
+			expect(state.status).toBe(GameStatusEnum.LOCKED);
+			expect(state.phase).toBe(TurnPhaseEnum.OVER);
+		});
+
+		it("SHOULD close the game WHEN the host closes a locked game", () => {
+			// Arrange
+			const game = playGameActions(buildExampleGame(), [
+				...lockResult,
+				{ type: GameActionEnum.CLOSE_GAME },
+			]);
+
+			// Act
+			const state = replayGame(game);
+
+			// Assert
+			expect(state.status).toBe(GameStatusEnum.CLOSED);
+		});
+	});
 });

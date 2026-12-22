@@ -250,4 +250,70 @@ describe("decideAction.ts", () => {
 			);
 		});
 	});
+
+	describe("free play and closure", () => {
+		function lockedGame(): GameAggregateBean {
+			return playGameActions(startedGame(), [
+				{ type: GameActionEnum.FINISH_GAME },
+				{ type: GameActionEnum.LOCK_RESULT },
+			]);
+		}
+
+		it("SHOULD refuse free play WHEN the result is not locked yet", () => {
+			expectNotAllowed(() =>
+				decide(startedGame(), { type: GameActionEnum.START_FREE_PLAY }),
+			);
+		});
+
+		it("SHOULD refuse free play WHEN it was already opened", () => {
+			// Arrange
+			const game = playGameActions(lockedGame(), [
+				{ type: GameActionEnum.START_FREE_PLAY },
+				{ type: GameActionEnum.FINISH_GAME },
+			]);
+
+			// Act & Assert
+			expectNotAllowed(() =>
+				decide(game, { type: GameActionEnum.START_FREE_PLAY }),
+			);
+		});
+
+		it("SHOULD refuse a score adjustment WHEN free play is running", () => {
+			// Arrange
+			const game = playGameActions(lockedGame(), [
+				{ type: GameActionEnum.START_FREE_PLAY },
+			]);
+
+			// Act & Assert
+			expectNotAllowed(() =>
+				decide(game, {
+					type: GameActionEnum.ADJUST_SCORE,
+					teamId: 1,
+					points: 2,
+					reason: "bonus",
+				}),
+			);
+		});
+
+		it("SHOULD refuse the closure WHEN free play is running", () => {
+			// Arrange
+			const game = playGameActions(lockedGame(), [
+				{ type: GameActionEnum.START_FREE_PLAY },
+			]);
+
+			// Act & Assert
+			expectNotAllowed(() => decide(game, { type: GameActionEnum.CLOSE_GAME }));
+		});
+
+		it("SHOULD close the game WHEN its result is locked", () => {
+			// Act
+			const event = decide(lockedGame(), { type: GameActionEnum.CLOSE_GAME });
+
+			// Assert
+			expect(event).toEqual({
+				type: GameEventTypeEnum.GAME_CLOSED,
+				payload: {},
+			});
+		});
+	});
 });

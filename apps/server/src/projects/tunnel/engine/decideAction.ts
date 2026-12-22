@@ -328,6 +328,8 @@ export function decideAction(
 				state.status !== GameStatusEnum.FINISHED
 			)
 				throw notAllowed("Scores are adjusted during the game or at its end");
+			if (state.freePlay)
+				throw notAllowed("Free play does not count: scores are locked");
 			if (!aggregate.teams.some(({ id }) => id === action.teamId))
 				throw notAllowed("Team is not part of this game");
 			return {
@@ -347,6 +349,23 @@ export function decideAction(
 			)
 				throw notAllowed("Only a game in progress can be finished");
 			return { type: GameEventTypeEnum.GAME_FINISHED, payload: {} };
+		case GameActionEnum.START_FREE_PLAY:
+			if (state.status !== GameStatusEnum.LOCKED || state.freePlay)
+				throw notAllowed("Free play opens once, after the result is locked");
+			if (
+				aggregate.themes.every((theme) =>
+					isThemeCompleted(
+						state.themeQuestions.get(theme.id) ?? [],
+						state.questions,
+					),
+				)
+			)
+				throw notAllowed("No question left to play for fun");
+			return { type: GameEventTypeEnum.FREE_PLAY_STARTED, payload: {} };
+		case GameActionEnum.CLOSE_GAME:
+			if (state.status !== GameStatusEnum.LOCKED)
+				throw notAllowed("Only a locked game can be closed");
+			return { type: GameEventTypeEnum.GAME_CLOSED, payload: {} };
 		case GameActionEnum.LOCK_RESULT:
 			if (state.status !== GameStatusEnum.FINISHED)
 				throw notAllowed("Only a finished game can have its result locked");

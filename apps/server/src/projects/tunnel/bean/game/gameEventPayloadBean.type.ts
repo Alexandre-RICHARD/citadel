@@ -83,6 +83,11 @@ export type GameEventPayloadBean =
 			payload: { winnerTeamIds: number[] };
 	  }
 	| {
+			type: GameEventTypeEnum.FREE_PLAY_STARTED;
+			payload: Record<string, never>;
+	  }
+	| { type: GameEventTypeEnum.GAME_CLOSED; payload: Record<string, never> }
+	| {
 			type: GameEventTypeEnum.ACTION_UNDONE;
 			payload: { targetSeq: number };
 	  };
