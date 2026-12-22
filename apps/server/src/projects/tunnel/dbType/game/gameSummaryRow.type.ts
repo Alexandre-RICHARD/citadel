@@ -5,6 +5,7 @@ export type GameSummaryRow = {
 	name: string;
 	code: string;
 	status: GameStatusEnum;
+	recapToken: string;
 	isTest: number;
 	themeCount: number;
 	teamCount: number;

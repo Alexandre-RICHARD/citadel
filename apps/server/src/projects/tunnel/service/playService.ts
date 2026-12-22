@@ -2,6 +2,7 @@ import type { GameSignalDto } from "@citadel/specs/src/projects/tunnel/dto/game/
 import type { HostGameDto } from "@citadel/specs/src/projects/tunnel/dto/host/hostGameDto.type.ts";
 import type { PublicGameDto } from "@citadel/specs/src/projects/tunnel/dto/public/publicGameDto.type.ts";
 import { GameEventTypeEnum } from "@citadel/specs/src/projects/tunnel/enum/gameEventType.enum.ts";
+import { GameStatusEnum } from "@citadel/specs/src/projects/tunnel/enum/gameStatus.enum.ts";
 import { TunnelErrorCodeEnum } from "@citadel/specs/src/projects/tunnel/error/tunnelErrorCode.enum.ts";
 import { gameLimits } from "@citadel/specs/src/projects/tunnel/helper/game/gameLimits.ts";
 
@@ -13,6 +14,7 @@ import type { GameActionBean } from "../bean/game/gameActionBean.type.ts";
 import type { GameAggregateBean } from "../bean/game/gameAggregateBean.type.ts";
 import type { PlayerClientBean } from "../bean/play/playerClientBean.type.ts";
 import { decideAction } from "../engine/decideAction.ts";
+import { findStoredStatus } from "../engine/findStoredStatus.ts";
 import { replayGame } from "../engine/replayGame.ts";
 import { cheatAttemptRegistry } from "../live/cheatAttemptRegistry.ts";
 import { gameBroadcaster } from "../live/gameBroadcaster.ts";
@@ -25,6 +27,7 @@ import { markGameEventUndoneQuery } from "../query/event/markGameEventUndoneQuer
 import { getGameByIdQuery } from "../query/game/getGameByIdQuery.ts";
 import { getGameIdByCodeQuery } from "../query/game/getGameIdByCodeQuery.ts";
 import { updateGameStatusQuery } from "../query/game/updateGameStatusQuery.ts";
+import { anonymizeGameMembersQuery } from "../query/team/anonymizeGameMembersQuery.ts";
 import { loadGameAggregate } from "./game/loadGameAggregate.ts";
 import { presentGame } from "./game/presentGame.ts";
 import { requireOwnedGame } from "./game/requireOwnedGame.ts";
@@ -80,7 +83,9 @@ class PlayService {
 			const now = new Date();
 			const state = replayGame(aggregate);
 			const event = decideAction(aggregate, state, action, now);
-			const nextStatus = replayGame(withEvent(aggregate, event, now)).status;
+			const nextStatus = findStoredStatus(
+				replayGame(withEvent(aggregate, event, now)),
+			);
 
 			await runInTransaction("Failed to play action", async (transaction) => {
 				if (event.type === GameEventTypeEnum.ACTION_UNDONE)
@@ -97,11 +102,17 @@ class PlayService {
 					now,
 					transaction,
 				);
-				if (nextStatus !== state.status)
+				if (nextStatus !== findStoredStatus(state))
 					await updateGameStatusQuery(gameId, nextStatus, transaction);
+				if (event.type === GameEventTypeEnum.GAME_CLOSED)
+					await anonymizeGameMembersQuery(gameId, transaction);
 			});
 		});
-		return presentGame(gameId);
+		const game = await presentGame(gameId);
+		// Clôturée, la partie ne se regarde plus avec son code : les écrans joueurs sont prévenus et fermés
+		if (game.status === GameStatusEnum.CLOSED)
+			gameBroadcaster.closePlayerScreens(gameId);
+		return game;
 	}
 
 	// Un message éphémère du présentateur (bouton touché, thème survolé, fenêtre ouverte) : relayé, jamais enregistré

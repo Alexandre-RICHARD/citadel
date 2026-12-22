@@ -161,6 +161,53 @@ describe("playAction", () => {
 			);
 			expect(after.themes[0]?.questions).toHaveLength(2);
 		});
+
+		it("SHOULD keep the locked status in the database WHEN free play starts", async () => {
+			// Arrange
+			const { gameId, game } = await prepareTunnelGame(host, { start: true });
+
+			// Act
+			const freePlay = await play(gameId, game, [
+				{ type: GameActionEnum.FINISH_GAME },
+				{ type: GameActionEnum.LOCK_RESULT },
+				{ type: GameActionEnum.START_FREE_PLAY },
+			]);
+
+			// Assert
+			expect(await readStatus(gameId)).toBe(GameStatusEnum.LOCKED);
+			expect(freePlay).toMatchObject({
+				status: GameStatusEnum.RUNNING,
+				freePlay: true,
+				scene: SceneEnum.BOARD,
+			});
+		});
+
+		it("SHOULD reduce members to initials and stop the code WHEN the host closes the game", async () => {
+			// Arrange
+			const { gameId, game } = await prepareTunnelGame(host);
+			const [team] = game.teams;
+			await host.agent
+				.put(`${ApiPrefixEnum.TUNNEL}/teams/${team?.id}`)
+				.send({ name: team?.name, color: team?.color, members: ["camille"] });
+			const started = (
+				await host.agent.post(`${ApiPrefixEnum.TUNNEL}/games/${gameId}/start`)
+			).body as HostGameDto;
+
+			// Act
+			const closed = await play(gameId, started, [
+				{ type: GameActionEnum.FINISH_GAME },
+				{ type: GameActionEnum.LOCK_RESULT },
+				{ type: GameActionEnum.CLOSE_GAME },
+			]);
+
+			// Assert
+			expect(await readStatus(gameId)).toBe(GameStatusEnum.CLOSED);
+			expect(closed.teams[0]?.members).toEqual(["C."]);
+			const player = await host.agent.get(
+				`${ApiPrefixEnum.TUNNEL}/play/${game.code}`,
+			);
+			expect(player.status).toBe(404);
+		});
 	});
 
 	describe("409 Conflict", () => {

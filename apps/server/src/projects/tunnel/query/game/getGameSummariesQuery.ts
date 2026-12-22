@@ -16,6 +16,7 @@ export async function getGameSummariesQuery(
 					g.name,
 					g.code,
 					g.status,
+					g.recap_token AS recapToken,
 					g.is_test AS isTest,
 					(SELECT COUNT(*) FROM tunnel_game_theme gt WHERE gt.game_id = g.id) AS themeCount,
 					(SELECT COUNT(*) FROM tunnel_team t WHERE t.game_id = g.id) AS teamCount,

@@ -52,6 +52,11 @@ class GameService {
 			name: row.name,
 			code: row.code,
 			status: row.status,
+			recapToken:
+				row.status === GameStatusEnum.LOCKED ||
+				row.status === GameStatusEnum.CLOSED
+					? row.recapToken
+					: null,
 			isTest: Boolean(row.isTest),
 			themeCount: Number(row.themeCount),
 			teamCount: Number(row.teamCount),
@@ -74,6 +79,7 @@ class GameService {
 				name: game.name,
 				code: game.code,
 				status: game.status,
+				recapToken: null,
 				isTest: game.settings.isTest,
 				themeCount: 0,
 				teamCount: 0,

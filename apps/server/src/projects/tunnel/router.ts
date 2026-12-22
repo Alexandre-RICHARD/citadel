@@ -27,6 +27,7 @@ import { deleteQuestionPathParamSchema } from "@citadel/specs/src/projects/tunne
 import { getThemeQuestionsPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/questions/getThemeQuestions/getThemeQuestionsPathParamSchema.ts";
 import { updateQuestionBodySchema } from "@citadel/specs/src/projects/tunnel/endpoint/questions/updateQuestion/updateQuestionBodySchema.ts";
 import { updateQuestionPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/questions/updateQuestion/updateQuestionPathParamSchema.ts";
+import { getRecapPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/recap/getRecap/getRecapPathParamSchema.ts";
 import { deleteTeamPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/teams/deleteTeam/deleteTeamPathParamSchema.ts";
 import { updateTeamBodySchema } from "@citadel/specs/src/projects/tunnel/endpoint/teams/updateTeam/updateTeamBodySchema.ts";
 import { updateTeamPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/teams/updateTeam/updateTeamPathParamSchema.ts";
@@ -45,6 +46,7 @@ import { gameController } from "./controller/gameController.ts";
 import { importController } from "./controller/importController.ts";
 import { playController } from "./controller/playController.ts";
 import { questionController } from "./controller/questionController.ts";
+import { recapController } from "./controller/recapController.ts";
 import { streamController } from "./controller/streamController.ts";
 import { teamController } from "./controller/teamController.ts";
 import { themeController } from "./controller/themeController.ts";
@@ -253,6 +255,13 @@ typedRouter.POST(
 	`${ApiPrefixEnum.TUNNEL}/play/:code/cheat-attempts`,
 	playController.reportCheatAttempt,
 	requestValidator({ params: reportCheatAttemptPathParamSchema }),
+);
+
+// ==== RÉCAPITULATIF (sans compte : le jeton du lien permanent suffit) ====
+typedRouter.GET(
+	`${ApiPrefixEnum.TUNNEL}/recap/:token`,
+	recapController.get,
+	requestValidator({ params: getRecapPathParamSchema }),
 );
 
 expressRouter.get(

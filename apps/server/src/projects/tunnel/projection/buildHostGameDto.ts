@@ -30,6 +30,7 @@ export function buildHostGameDto(
 		code: game.code,
 		recapToken: game.recapToken,
 		status: state.status,
+		freePlay: state.freePlay,
 		settings: game.settings,
 		drawnAt: game.drawnAt?.toISOString() ?? null,
 		startedAt: game.startedAt?.toISOString() ?? null,

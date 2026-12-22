@@ -204,6 +204,7 @@ export function buildPublicGameDto(
 		name: game.name,
 		code: game.code,
 		status: state.status,
+		freePlay: state.freePlay,
 		timerEnabled: game.settings.timerEnabled,
 		isTest: game.settings.isTest,
 		isDrawn: game.drawnAt !== null,

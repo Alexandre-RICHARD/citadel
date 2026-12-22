@@ -116,6 +116,17 @@ class GameBroadcaster {
 		this.screensByGame.delete(gameId);
 	}
 
+	// La partie est clôturée : ses écrans joueurs sont prévenus et fermés ; la tablette du présentateur reste abonnée
+	closePlayerScreens(gameId: number): void {
+		const screens = this.screensByGame.get(gameId);
+		if (screens === undefined) return;
+		for (const screen of [...screens].filter(({ kind }) => kind === "player")) {
+			this.write(screen, "gone", "{}");
+			screen.response.end();
+			screens.delete(screen);
+		}
+	}
+
 	// À l'arrêt du serveur : les écrans se reconnecteront d'eux-mêmes à la prochaine instance
 	closeAll(): void {
 		for (const gameId of [...this.screensByGame.keys()])
