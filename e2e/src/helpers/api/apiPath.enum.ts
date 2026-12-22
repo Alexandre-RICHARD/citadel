@@ -13,4 +13,8 @@ export enum ApiPathEnum {
 	BACKLOG_OVERVIEW = "/api/backlog/overview",
 	BACKLOG_SERIES = "/api/backlog/series",
 	BACKLOG_IGDB_SEARCH = "/api/backlog/igdb/search",
+	TUNNEL_THEMES = "/api/tunnel/themes",
+	TUNNEL_IMPORTS = "/api/tunnel/imports",
+	TUNNEL_GAMES = "/api/tunnel/games",
+	TUNNEL_RECAP = "/api/tunnel/recap",
 }
