@@ -13,6 +13,7 @@ function buildGame(scene: PublicGameDto["scene"]): PublicGameDto {
 		name: "Nouvel an",
 		code: "ABCD2345",
 		status: GameStatusEnum.RUNNING,
+		freePlay: false,
 		timerEnabled: true,
 		isTest: false,
 		isDrawn: true,

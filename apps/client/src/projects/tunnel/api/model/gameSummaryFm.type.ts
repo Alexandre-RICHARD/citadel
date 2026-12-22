@@ -5,6 +5,7 @@ export type GameSummaryFm = {
 	name: string;
 	code: string;
 	status: GameStatusEnum;
+	recapToken: string | null;
 	isTest: boolean;
 	themeCount: number;
 	teamCount: number;

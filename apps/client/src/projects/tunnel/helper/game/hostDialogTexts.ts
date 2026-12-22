@@ -58,4 +58,18 @@ export const hostDialogTexts: Record<HostDialogEnum, DialogText> = {
 		confirmLabel: "Verrouiller",
 		destructive: false,
 	},
+	[HostDialogEnum.START_FREE_PLAY]: {
+		title: () => "Finir les questions pour le plaisir ?",
+		description:
+			"Les tours reprennent avec les mêmes règles, mais plus aucun point ne compte : le classement officiel reste celui du verrouillage.",
+		confirmLabel: "Jouer hors compétition",
+		destructive: false,
+	},
+	[HostDialogEnum.CLOSE_GAME]: {
+		title: () => "Clôturer la partie ?",
+		description:
+			"Le code ne fonctionnera plus, les prénoms seront réduits à leur initiale et la partie ne se modifiera plus. Le récapitulatif reste ouvert.",
+		confirmLabel: "Clôturer",
+		destructive: true,
+	},
 };

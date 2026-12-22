@@ -8,12 +8,31 @@ import { getIssueFieldName } from "../../../../common/api/error/getIssueFieldNam
 import { getValidationIssuePhrase } from "../../../../common/api/error/getValidationIssuePhrase";
 import type { ThemeFm } from "../../api/model/themeFm.type";
 import { tunnelFieldLabels } from "../../api/tunnelFieldLabels";
+import { fromCsvToImportFile } from "./fromCsvToImportFile";
 import type { ImportPreview } from "./importPreview.type";
 import type { ImportPreviewTheme } from "./importPreviewTheme.type";
 
 type KnownTheme = Pick<ThemeFm, "id" | "name" | "icon" | "color">;
 
 const LIST_FIELDS = new Set(["themes", "questions"]);
+
+// Comment nommer un endroit du fichier : un bloc du JSON, ou une ligne du CSV (un bloc par ligne)
+type FileLayout = {
+	blockLabel: (blockIndex: number) => string;
+	// Dans un CSV, une question n'a pas d'autre adresse que sa ligne
+	hasQuestionIndex: boolean;
+};
+
+const JSON_LAYOUT: FileLayout = {
+	blockLabel: (blockIndex) => `Bloc ${blockIndex + 1}`,
+	hasQuestionIndex: true,
+};
+
+// La ligne 1 nomme les colonnes : le bloc 0 est la ligne 2
+const CSV_LAYOUT: FileLayout = {
+	blockLabel: (blockIndex) => `Ligne ${blockIndex + 2}`,
+	hasQuestionIndex: false,
+};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -41,18 +60,27 @@ function readThemeId(block: unknown): number | null {
 		: null;
 }
 
-// Où se trouve l'erreur : « Bloc 1 (thème 12), question 3 », ou « Fichier » pour ce qui porte sur tout le fichier
-function locate(raw: unknown, path: (string | number)[]): string {
+// Où se trouve l'erreur : « Bloc 1 (thème 12), question 3 » ou « Ligne 4 (thème 12) », ou « Fichier » pour ce qui
+// porte sur tout le fichier
+function locate(
+	raw: unknown,
+	path: (string | number)[],
+	layout: FileLayout,
+): string {
 	const [root, blockIndex, , questionIndex] = path;
 	if (root !== "themes" || typeof blockIndex !== "number") return "Fichier";
 	const themeId = readThemeId(readBlocks(raw)[blockIndex]);
-	const block = `Bloc ${blockIndex + 1}${themeId === null ? "" : ` (thème ${themeId})`}`;
-	return typeof questionIndex === "number"
+	const block = `${layout.blockLabel(blockIndex)}${themeId === null ? "" : ` (thème ${themeId})`}`;
+	return layout.hasQuestionIndex && typeof questionIndex === "number"
 		? `${block}, question ${questionIndex + 1}`
 		: block;
 }
 
-function describeIssue(raw: unknown, issue: ValidationIssueDto): string {
+function describeIssue(
+	raw: unknown,
+	issue: ValidationIssueDto,
+	layout: FileLayout,
+): string {
 	if (issue.path.length === 0 && issue.code === ValidationIssueCodeEnum.TOO_BIG)
 		return `Le fichier contient plus de ${issue.limit ?? 0} questions : le découper en plusieurs imports.`;
 	const fieldName = getIssueFieldName(issue.path);
@@ -68,7 +96,7 @@ function describeIssue(raw: unknown, issue: ValidationIssueDto): string {
 		issue.code === ValidationIssueCodeEnum.TOO_SMALL
 	)
 		phrase = "est vide";
-	return `${locate(raw, issue.path)} : ${label} ${phrase}.`;
+	return `${locate(raw, issue.path, layout)} : ${label} ${phrase}.`;
 }
 
 // Les questions au niveau valide, par thème : l'aperçu se montre même quand le fichier a des erreurs
@@ -107,6 +135,7 @@ function countByTheme(
 function listUnknownThemes(
 	raw: unknown,
 	themes: ImportPreviewTheme[],
+	layout: FileLayout,
 ): string[] {
 	return readBlocks(raw).flatMap((block, index) => {
 		const themeId = readThemeId(block);
@@ -117,33 +146,48 @@ function listUnknownThemes(
 			);
 		return isUnknown
 			? [
-					`Bloc ${index + 1} : le thème ${themeId} n'existe pas, ou c'est le thème privé de quelqu'un d'autre.`,
+					`${layout.blockLabel(index)} : le thème ${themeId} n'existe pas, ou c'est le thème privé de quelqu'un d'autre.`,
 				]
 			: [];
 	});
 }
 
+function failedPreview(error: string): ImportPreview {
+	return { body: null, themes: [], questionCount: 0, errors: [error] };
+}
+
+// Un JSON commence par une accolade ; tout le reste est lu comme un CSV
+function readFile(
+	text: string,
+): { raw: unknown; layout: FileLayout } | { error: string } {
+	if (!/^\s*[[{]/u.test(text)) {
+		const csv = fromCsvToImportFile(text);
+		return csv.ok
+			? { raw: csv.file, layout: CSV_LAYOUT }
+			: { error: csv.error };
+	}
+	try {
+		return { raw: JSON.parse(text) as unknown, layout: JSON_LAYOUT };
+	} catch {
+		return {
+			error:
+				"Ce n'est pas du JSON valide : vérifier les virgules, les guillemets et les accolades.",
+		};
+	}
+}
+
 /**
  * Relit le fichier d'import avant l'envoi, avec le schéma de l'endpoint et la liste des thèmes visibles : le serveur
- * refuserait de même un niveau hors de 1 à 4, un champ vide ou un thème inconnu. Toutes les erreurs sont listées d'un coup
+ * refuserait de même un niveau hors de 1 à 4, un champ vide ou un thème inconnu. Toutes les erreurs sont listées d'un
+ * coup. Le fichier est un JSON, ou un CSV, traduit d'abord dans le même format
  */
 export function buildImportPreview(
 	text: string,
 	knownThemes: readonly KnownTheme[],
 ): ImportPreview {
-	let raw: unknown;
-	try {
-		raw = JSON.parse(text);
-	} catch {
-		return {
-			body: null,
-			themes: [],
-			questionCount: 0,
-			errors: [
-				"Ce n'est pas du JSON valide : vérifier les virgules, les guillemets et les accolades.",
-			],
-		};
-	}
+	const read = readFile(text);
+	if ("error" in read) return failedPreview(read.error);
+	const { raw, layout } = read;
 
 	const themes = countByTheme(raw, knownThemes);
 	const questionCount = themes.reduce(
@@ -157,10 +201,10 @@ export function buildImportPreview(
 			? []
 			: result.error.issues.map((issue) =>
 					capitalizeFirstLetter(
-						describeIssue(raw, fromZodIssueToValidationIssueDto(issue)),
+						describeIssue(raw, fromZodIssueToValidationIssueDto(issue), layout),
 					),
 				)),
-		...listUnknownThemes(raw, themes),
+		...listUnknownThemes(raw, themes, layout),
 	];
 
 	return {

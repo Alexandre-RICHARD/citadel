@@ -127,4 +127,79 @@ describe("buildImportPreview.ts", () => {
 			]);
 		});
 	});
+
+	describe("csv file", () => {
+		const HEADER = "theme_id;difficulty;statement;answer;explanation";
+
+		it("SHOULD build the same body as a JSON file WHEN the CSV is valid", () => {
+			// Arrange
+			const text = [
+				HEADER,
+				"12;1;Quel film de 1997 ?;Titanic;Réalisé par **James Cameron**.",
+				"13;2;Qui chante Thriller ?;Michael Jackson;",
+			].join("\r\n");
+
+			// Act
+			const preview = buildImportPreview(text, KNOWN_THEMES);
+
+			// Assert
+			expect(preview.errors).toStrictEqual([]);
+			expect(preview.questionCount).toBe(2);
+			expect(preview.body?.themes).toStrictEqual([
+				{
+					theme_id: 12,
+					questions: [
+						{
+							difficulty: 1,
+							statement: "Quel film de 1997 ?",
+							answer: "Titanic",
+							explanation: "Réalisé par **James Cameron**.",
+						},
+					],
+				},
+				{
+					theme_id: 13,
+					questions: [
+						{
+							difficulty: 2,
+							statement: "Qui chante Thriller ?",
+							answer: "Michael Jackson",
+							explanation: null,
+						},
+					],
+				},
+			]);
+		});
+
+		it("SHOULD locate errors by line WHEN a row is invalid", () => {
+			// Arrange
+			const text = [
+				HEADER,
+				"12;1;Énoncé;Réponse;",
+				"12;7;Énoncé;;",
+				"99;1;Énoncé;Réponse;",
+			].join("\n");
+
+			// Act
+			const preview = buildImportPreview(text, KNOWN_THEMES);
+
+			// Assert
+			expect(preview.body).toBeNull();
+			expect(preview.errors).toStrictEqual([
+				"Ligne 3 (thème 12) : le niveau n'est pas valide.",
+				"Ligne 3 (thème 12) : la réponse manque.",
+				"Ligne 4 : le thème 99 n'existe pas, ou c'est le thème privé de quelqu'un d'autre.",
+			]);
+		});
+
+		it("SHOULD ask for the column names WHEN the first line lacks them", () => {
+			// Act
+			const preview = buildImportPreview("12;1;Énoncé;Réponse", KNOWN_THEMES);
+
+			// Assert
+			expect(preview.errors).toStrictEqual([
+				"La première ligne doit nommer les colonnes theme_id;difficulty;statement;answer;explanation : il manque theme_id, difficulty, statement, answer.",
+			]);
+		});
+	});
 });

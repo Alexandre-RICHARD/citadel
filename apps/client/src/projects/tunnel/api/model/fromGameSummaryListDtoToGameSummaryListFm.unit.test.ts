@@ -9,6 +9,7 @@ function buildSummary(id: number, createdAt: string) {
 		name: `Partie ${id}`,
 		code: "ABCD2345",
 		status: GameStatusEnum.DRAFT,
+		recapToken: null,
 		isTest: false,
 		themeCount: 0,
 		teamCount: 0,

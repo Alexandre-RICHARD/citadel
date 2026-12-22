@@ -16,6 +16,7 @@ function buildGame(overrides: Partial<HostGameDto>): HostGameDto {
 		code: "ABCD2345",
 		recapToken: "x".repeat(24),
 		status: GameStatusEnum.RUNNING,
+		freePlay: false,
 		settings: {
 			timerEnabled: true,
 			maxQuestionsPerTheme: 10,

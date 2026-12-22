@@ -23,10 +23,17 @@ export function usePublicGame(code: string): PublicGameFm {
 			queryKey: tunnelQueryKeys.publicGame(code),
 		});
 	}
+	// Partie supprimée ou clôturée : l'état gardé en cache est oublié, pour que la relecture refusée s'affiche au lieu
+	// de laisser la dernière scène à l'écran
+	function forget() {
+		void queryClient.resetQueries({
+			queryKey: tunnelQueryKeys.publicGame(code),
+		});
+	}
 	useGameEventStream(
 		`${ApiPrefixEnum.TUNNEL}/play/${code}/stream?device=${encodeURIComponent(getDeviceId())}`,
 		tunnelQueryKeys.publicGame(code),
-		reread,
+		forget,
 		{ signalQueryKey: tunnelQueryKeys.gameSignal(code), onRefused: reread },
 	);
 	return useSuspenseQuery({
