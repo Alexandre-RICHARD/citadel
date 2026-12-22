@@ -1,0 +1,53 @@
+.scene {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+
+.statement {
+  margin: 0;
+  color: vars.$textMuted;
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.answer {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 2.2em;
+  line-height: 1.15;
+  color: var(--active-team, #{vars.$teal});
+  overflow-wrap: anywhere;
+}
+
+.explanation {
+  max-width: 50em;
+  line-height: 1.45;
+
+  img {
+    max-height: 9em;
+  }
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em 1.6em;
+  margin-top: 0.4em;
+  font-weight: 700;
+}
+
+.pot strong {
+  font-family: vars.$display;
+  font-size: 1.6em;
+  color: vars.$pending;
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}

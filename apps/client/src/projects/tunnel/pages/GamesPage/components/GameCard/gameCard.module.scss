@@ -1,0 +1,58 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 2rem 6rem 2rem 2rem;
+  border-radius: vars.$radius;
+  background: vars.$card;
+
+  &:has(.link:focus-visible) {
+    outline: 3px solid vars.$teal;
+  }
+
+  &[data-temporary] {
+    opacity: 0.6;
+  }
+}
+
+// Le lien couvre toute la carte ; le bouton de suppression passe au-dessus
+.link {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+}
+
+.name {
+  font-family: vars.$display;
+  font-weight: 700;
+  font-size: 2rem;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.details {
+  margin: 0;
+  color: vars.$textMuted;
+  font-size: 1.4rem;
+}
+
+.delete {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  z-index: 1;
+}

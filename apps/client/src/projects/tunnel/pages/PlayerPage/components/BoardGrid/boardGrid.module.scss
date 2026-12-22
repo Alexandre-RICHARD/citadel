@@ -1,0 +1,62 @@
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11em, 100%), 1fr));
+  gap: 0.6em;
+}
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  padding: 0.6em 0.7em;
+  border: 0.12em solid transparent;
+  border-radius: 0.6em;
+  background: vars.$card;
+
+  &[data-completed] {
+    opacity: 0.4;
+  }
+
+  &[data-highlighted] {
+    border-color: var(--active-team, #{vars.$teal});
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 800;
+  font-size: 1em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.7em;
+  color: vars.$textMuted;
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+.pot {
+  color: vars.$pending;
+  font-weight: 800;
+
+  &[data-big] {
+    text-transform: uppercase;
+  }
+}
+
+.attempt {
+  color: vars.$text;
+}

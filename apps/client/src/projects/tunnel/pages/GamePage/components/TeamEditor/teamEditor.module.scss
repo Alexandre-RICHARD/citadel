@@ -1,0 +1,101 @@
+.team {
+  border: 0 solid;
+  border-left-width: 0.6rem;
+  border-radius: 1.2rem;
+  background: vars.$sunken;
+
+  &[data-temporary] {
+    opacity: 0.6;
+  }
+}
+
+.fieldset {
+  margin: 0;
+  padding: 1.6rem;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  min-width: 0;
+}
+
+.order {
+  padding: 0;
+  color: vars.$textMuted;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.name {
+  flex: 1 1 20rem;
+}
+
+.topActions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.members {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.membersLabel {
+  color: vars.$textMuted;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.memberList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.member {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.4rem 0.4rem 1rem;
+  border-radius: 999px;
+  background: vars.$card;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.removeMember {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: vars.$textMuted;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: vars.$dangerSubtle;
+    color: vars.$text;
+    outline: none;
+  }
+}
+
+.addMember {
+  display: flex;
+  gap: 0.8rem;
+}

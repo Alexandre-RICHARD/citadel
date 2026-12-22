@@ -1,0 +1,71 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-size: 2rem;
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.theme {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  width: 100%;
+  min-height: 8rem;
+  padding: 1.2rem 1.4rem;
+  border: 2px solid vars.$line;
+  border-radius: vars.$radius;
+  background: vars.$card;
+  color: vars.$text;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: vars.$teal;
+    outline: none;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 800;
+  font-size: 1.7rem;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: vars.$textMuted;
+  font-size: 1.4rem;
+}
+
+.pot {
+  color: vars.$pending;
+  font-weight: 700;
+}

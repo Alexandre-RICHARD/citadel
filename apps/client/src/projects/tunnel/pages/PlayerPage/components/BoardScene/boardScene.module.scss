@@ -1,0 +1,21 @@
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9em, 13em);
+  gap: 0.8em;
+  align-items: start;
+
+  // Le classement de la TV est en grand ; ici il partage l'écran avec le plateau
+  > ol {
+    font-size: 0.8em;
+  }
+
+  @media (max-width: 700px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

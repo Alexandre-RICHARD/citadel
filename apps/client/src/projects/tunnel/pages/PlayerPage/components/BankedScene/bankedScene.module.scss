@@ -1,0 +1,48 @@
+.scene {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6em;
+  text-align: center;
+}
+
+.points {
+  margin: 0.3em 0 0;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 5em;
+  line-height: 1;
+  color: vars.$pending;
+}
+
+.score {
+  margin: 0;
+  font-size: 1.4em;
+  font-weight: 800;
+}
+
+.stolen {
+  margin-top: 0.6em;
+  padding: 0.8em;
+  border-radius: 0.7em;
+  background: vars.$card;
+}
+
+.stolenTitle {
+  margin: 0 0 0.4em;
+  font-family: vars.$display;
+  font-size: 1.3em;
+  text-transform: uppercase;
+  color: vars.$danger;
+}
+
+.stolenList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4em 1.4em;
+  font-weight: 700;
+}

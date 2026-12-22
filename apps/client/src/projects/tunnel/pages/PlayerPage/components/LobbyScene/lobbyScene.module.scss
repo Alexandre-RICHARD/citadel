@@ -1,0 +1,100 @@
+.lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4em;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.name {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 2.2em;
+  line-height: 1.1;
+}
+
+.join {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+
+.qr {
+  width: 6em;
+}
+
+.joinLabel {
+  margin: 0;
+  color: vars.$textMuted;
+  font-weight: 700;
+}
+
+.code {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 2em;
+  letter-spacing: 0.12em;
+}
+
+.preparation {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16em, 100%), 1fr));
+  gap: 1em;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+.blockTitle {
+  margin: 0;
+  font-family: vars.$display;
+  font-size: 1.1em;
+  color: vars.$textMuted;
+}
+
+.themes,
+.teams {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+.theme,
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.6em;
+  padding: 0.35em 0.6em;
+  border-radius: 0.5em;
+  background: vars.$card;
+}
+
+.themeName {
+  flex: 1;
+  font-weight: 700;
+}
+
+.count,
+.members {
+  color: vars.$textMuted;
+  font-size: 0.8em;
+}
+
+.members {
+  flex-basis: 100%;
+}

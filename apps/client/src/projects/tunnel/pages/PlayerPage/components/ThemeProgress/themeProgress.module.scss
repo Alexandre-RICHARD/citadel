@@ -1,0 +1,31 @@
+.bar {
+  display: flex;
+  gap: 0.12em;
+  width: 100%;
+  height: 0.5em;
+  border-radius: 999px;
+  overflow: hidden;
+  background: vars.$sunken;
+
+  > span {
+    flex-basis: 0;
+    min-width: 0;
+  }
+}
+
+.validated {
+  background: vars.$teal;
+}
+
+// En suspens : de l'or rayé, lisible même sans distinguer les couleurs
+.pot {
+  background: repeating-linear-gradient(
+    -45deg,
+    vars.$pending 0 0.25em,
+    vars.$pendingSubtle 0.25em 0.4em
+  );
+}
+
+.remaining {
+  background: vars.$sunken;
+}

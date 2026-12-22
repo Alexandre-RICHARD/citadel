@@ -1,4 +1,10 @@
-import { ChevronRight, FileUp, Layers } from "lucide-react";
+import {
+	ChevronRight,
+	FileUp,
+	Layers,
+	MonitorPlay,
+	Trophy,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -35,7 +41,7 @@ function MenuEntry({ to, icon, title, text }: EntryProps) {
 	);
 }
 
-// Le menu principal du présentateur : sa banque de questions, et bientôt ses parties
+// Le menu principal du présentateur : ses parties, sa banque de questions, et l'écran joueurs
 export function MenuPage() {
 	return (
 		<>
@@ -63,6 +69,12 @@ export function MenuPage() {
 					aria-label="Menu du Tunnel"
 				>
 					<MenuEntry
+						to={TunnelPathEnum.GAMES}
+						icon={<Trophy size={26} />}
+						title="Mes parties"
+						text="Préparer une partie, la lancer, puis la mener depuis la tablette."
+					/>
+					<MenuEntry
 						to={TunnelPathEnum.THEMES}
 						icon={<Layers size={26} />}
 						title="Thèmes et questions"
@@ -73,6 +85,12 @@ export function MenuPage() {
 						icon={<FileUp size={26} />}
 						title="Importer des questions"
 						text="Ajouter des dizaines de questions d’un coup avec un fichier JSON, aperçu compris."
+					/>
+					<MenuEntry
+						to={TunnelPathEnum.PLAY}
+						icon={<MonitorPlay size={26} />}
+						title="Rejoindre une partie"
+						text="Ouvrir l’écran joueurs avec un code, sur la TV ou un téléphone."
 					/>
 				</nav>
 			</main>

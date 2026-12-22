@@ -1,0 +1,16 @@
+.create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.2rem;
+
+  > label {
+    flex: 1 1 28rem;
+  }
+}
+
+.placeholder {
+  height: 14rem;
+  border-radius: vars.$radius;
+  background: vars.$card;
+}

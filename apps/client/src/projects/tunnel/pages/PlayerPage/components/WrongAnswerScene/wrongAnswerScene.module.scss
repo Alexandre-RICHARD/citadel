@@ -1,0 +1,39 @@
+.scene {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.2em;
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  padding: 1em 0;
+  color: vars.$danger;
+}
+
+.icon {
+  width: 4em;
+  height: 4em;
+}
+
+.word {
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 4em;
+}
+
+.pot {
+  margin: 0;
+  text-align: center;
+  font-size: 1.2em;
+  font-weight: 700;
+
+  strong {
+    font-family: vars.$display;
+    color: vars.$pending;
+    font-size: 1.5em;
+  }
+}

@@ -1,0 +1,42 @@
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 2em;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12em, 100%), 1fr));
+  gap: 0.8em;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0.9em;
+  border-radius: 0.7em;
+  background: vars.$card;
+}
+
+.stepTitle {
+  margin: 0;
+  font-family: vars.$display;
+  font-size: 1.15em;
+}
+
+.text {
+  margin: 0;
+  color: vars.$textMuted;
+  line-height: 1.4;
+}

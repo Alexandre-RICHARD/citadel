@@ -1,0 +1,42 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.4rem;
+
+  th,
+  td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid vars.$lineSoft;
+    text-align: center;
+  }
+
+  thead th {
+    color: vars.$textMuted;
+    font-weight: 600;
+  }
+
+  tbody th {
+    text-align: left;
+  }
+}
+
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-weight: 700;
+}
+
+.total {
+  font-weight: 800;
+}

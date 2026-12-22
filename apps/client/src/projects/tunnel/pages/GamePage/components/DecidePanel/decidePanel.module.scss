@@ -1,0 +1,67 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.pot {
+  margin: 0;
+  font-size: 2rem;
+
+  strong {
+    font-family: vars.$display;
+    color: vars.$pending;
+    font-size: 1.4em;
+  }
+}
+
+.next {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: vars.$textMuted;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 6vw, 8rem);
+}
+
+.button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 13rem;
+  border: 0;
+  border-radius: vars.$radius;
+  font: inherit;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 2.2rem;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 4px solid vars.$text;
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.bank {
+  background: vars.$pending;
+  color: vars.$night;
+}
+
+.continue {
+  background: vars.$teal;
+  color: vars.$onTeal;
+}

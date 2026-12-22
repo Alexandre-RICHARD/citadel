@@ -1,0 +1,31 @@
+.corner {
+  position: fixed;
+  right: 1em;
+  bottom: 1em;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.4em;
+  border-radius: 0.6em;
+  background: vars.$card;
+
+  // Sur un téléphone, le QR code n'aide personne : il est déjà dans la main
+  @media (max-width: 700px) {
+    .qr {
+      display: none;
+    }
+  }
+}
+
+.qr {
+  width: 4.2em;
+}
+
+.code {
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 0.75em;
+  letter-spacing: 0.1em;
+}

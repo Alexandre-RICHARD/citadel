@@ -1,0 +1,13 @@
+.undo {
+  min-height: 5.2rem;
+  background: vars.$pendingSubtle;
+  border-color: vars.$pending;
+  color: vars.$text;
+  font-weight: 700;
+}
+
+.countdown {
+  font-family: vars.$display;
+  font-variant-numeric: tabular-nums;
+  color: vars.$pending;
+}

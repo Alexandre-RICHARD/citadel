@@ -11,8 +11,9 @@ const ARCH_PATHS = [
 type Props = {
 	// Nombre d'arches allumées, de l'intérieur vers l'extérieur : le niveau d'une question, de 1 (facile) à 4 (extrême)
 	lit: number;
-	// Largeur en rem ; la hauteur suit
+	// Largeur, en rem par défaut ; la hauteur suit. En em sur l'écran joueurs, calé sur la largeur de la TV
 	size?: number;
+	unit?: "rem" | "em";
 	// Couleur des arches allumées, par défaut le turquoise du thème
 	color?: string;
 	// Annoncé aux lecteurs d'écran ; sans libellé, le motif est décoratif
@@ -20,11 +21,11 @@ type Props = {
 };
 
 // Le motif du Tunnel : des arches emboîtées, dont le nombre allumé dit le niveau
-export function Arches({ lit, size = 3.2, color, label }: Props) {
+export function Arches({ lit, size = 3.2, unit = "rem", color, label }: Props) {
 	return (
 		<svg
 			className={styles.arches}
-			style={{ width: `${size}rem`, height: `${(size * 58) / 64}rem` }}
+			style={{ width: `${size}${unit}`, height: `${(size * 58) / 64}${unit}` }}
 			viewBox="0 0 64 58"
 			fill="none"
 			strokeWidth={5}

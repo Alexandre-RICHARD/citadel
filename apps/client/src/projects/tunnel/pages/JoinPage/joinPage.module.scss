@@ -1,0 +1,31 @@
+.join {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4rem;
+  padding: 2rem;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  text-align: center;
+}
+
+.form {
+  width: min(40rem, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.code {
+  font-family: vars.$display;
+  font-size: 2.6rem;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+}

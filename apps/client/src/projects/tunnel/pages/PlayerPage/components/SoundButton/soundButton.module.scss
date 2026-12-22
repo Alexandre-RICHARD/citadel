@@ -1,0 +1,23 @@
+.sound {
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.4em;
+  padding: 0.4em 0.9em;
+  border: 2px solid vars.$line;
+  border-radius: 999px;
+  background: vars.$card;
+  color: vars.$text;
+  font: inherit;
+  font-size: 0.7em;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid vars.$teal;
+  }
+}

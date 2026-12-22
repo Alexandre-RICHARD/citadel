@@ -1,0 +1,38 @@
+.scene {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+  width: min(36em, 100%);
+  margin: 0 auto;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.trophy {
+  width: 2.6em;
+  height: 2.6em;
+  color: vars.$pending;
+}
+
+.label {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 1.4em;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: vars.$textMuted;
+}
+
+.winners {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4em;
+  font-size: 2em;
+}

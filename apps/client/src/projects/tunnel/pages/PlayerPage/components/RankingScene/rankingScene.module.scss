@@ -1,0 +1,15 @@
+.scene {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  width: min(36em, 100%);
+  margin: 0 auto;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 2em;
+  text-align: center;
+}

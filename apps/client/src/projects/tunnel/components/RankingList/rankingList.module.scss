@@ -1,0 +1,54 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  font-size: 1.6rem;
+
+  &[data-large] {
+    // En grand, il suit la taille de l'écran joueurs, calée sur la largeur de la TV
+    font-size: inherit;
+    gap: 0.4em;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2.4em 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6em 0.9em;
+  border-radius: 1.2rem;
+  background: vars.$card;
+
+  &[data-active] {
+    outline: 3px solid vars.$teal;
+  }
+}
+
+.rank {
+  font-family: vars.$display;
+  font-weight: 800;
+  color: vars.$textMuted;
+}
+
+.team {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  min-width: 0;
+}
+
+.adjustments {
+  font-size: 0.7em;
+  color: vars.$textMuted;
+}
+
+.score {
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 1.3em;
+  font-variant-numeric: tabular-nums;
+}

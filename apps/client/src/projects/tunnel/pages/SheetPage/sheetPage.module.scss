@@ -1,0 +1,85 @@
+.sheet {
+  width: min(110rem, 100%);
+  margin: 0 auto;
+  padding: 2.4rem 2rem 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-size: 2.8rem;
+}
+
+.subtitle {
+  margin: 0.4rem 0 0;
+  color: vars.$textMuted;
+}
+
+.theme {
+  break-inside: avoid-page;
+}
+
+.themeTitle {
+  margin: 0 0 0.8rem;
+  font-size: 2rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.4rem;
+
+  th,
+  td {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid vars.$line;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+}
+
+.answer {
+  font-weight: 700;
+}
+
+.placeholder {
+  height: 40rem;
+}
+
+// À l'impression : noir sur blanc, sans bouton, quel que soit le mode clair ou sombre de l'écran
+@media print {
+  .sheet {
+    width: 100%;
+    padding: 0;
+    color: #000;
+    background: #fff;
+  }
+
+  .subtitle {
+    color: #333;
+  }
+
+  .table th,
+  .table td {
+    border-color: #999;
+  }
+
+  .print {
+    display: none;
+  }
+}
