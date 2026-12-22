@@ -1,0 +1,55 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-size: 2.6rem;
+}
+
+.text {
+  margin: 0;
+  color: vars.$textMuted;
+  font-size: 1.6rem;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 6vw, 8rem);
+}
+
+.button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 13rem;
+  padding: 1.2rem;
+  border: 0;
+  border-radius: vars.$radius;
+  font: inherit;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 2rem;
+  text-align: center;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.stop {
+  background: vars.$sunken;
+  color: vars.$text;
+}
+
+.continue {
+  background: vars.$teal;
+  color: vars.$onTeal;
+}

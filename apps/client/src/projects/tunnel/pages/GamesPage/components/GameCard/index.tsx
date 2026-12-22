@@ -1,9 +1,10 @@
 import { ConfirmDialog } from "@citadel/design-system/src/molecules/ConfirmDialog";
-import { FlaskConical, Trash2 } from "lucide-react";
+import { Copy, FlaskConical, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { useDeleteGame } from "../../../../api/game/useDeleteGame";
+import { useDuplicateGame } from "../../../../api/game/useDuplicateGame";
 import type { GameSummaryFm } from "../../../../api/model/gameSummaryFm.type";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { gameStatusLabels } from "../../../../helper/game/gameStatusLabels";
@@ -17,6 +18,10 @@ type Props = { game: GameSummaryFm };
 export function GameCard({ game }: Props) {
 	const [isConfirming, setIsConfirming] = useState(false);
 	const deleteGame = useDeleteGame(game.id);
+	const navigate = useNavigate();
+	const duplicateGame = useDuplicateGame(game.id, (copyId) => {
+		void navigate(buildGamePath(copyId));
+	});
 
 	return (
 		<li
@@ -49,6 +54,19 @@ export function GameCard({ game }: Props) {
 				{game.teamCount} équipe{game.teamCount > 1 ? "s" : ""} · créée le{" "}
 				{DATE_FORMAT.format(game.createdAt)}
 			</p>
+			<button
+				type="button"
+				className={`${globalStyles.button} ${globalStyles.buttonGhost} ${styles.duplicate}`}
+				onClick={() => duplicateGame.mutate()}
+				disabled={game.isTemporary || duplicateGame.isPending}
+				aria-label={`Dupliquer la partie ${game.name}`}
+				title="Dupliquer : mêmes réglages, thèmes et équipes, sans tirage"
+			>
+				<Copy
+					size={18}
+					aria-hidden
+				/>
+			</button>
 			<button
 				type="button"
 				className={`${globalStyles.button} ${globalStyles.buttonGhost} ${styles.delete}`}

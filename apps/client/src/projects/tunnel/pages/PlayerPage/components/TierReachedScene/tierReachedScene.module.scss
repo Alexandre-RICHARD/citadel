@@ -1,0 +1,88 @@
+.scene {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.title {
+  margin: 0;
+  text-align: center;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 3.4em;
+  color: var(--active-team);
+
+  [data-level="1"] & {
+    font-size: 3.8em;
+  }
+
+  [data-level="2"] & {
+    font-size: 4.2em;
+    animation: tier-shake 0.9s ease-in-out infinite;
+  }
+
+  [data-level="3"] & {
+    font-size: 4.6em;
+    animation: tier-shake 0.5s ease-in-out infinite;
+    text-shadow: 0 0 0.4em currentcolor;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2em;
+  align-items: center;
+
+  @media (orientation: portrait) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.choice {
+  margin: 0;
+  padding: 0.8em 1em;
+  border-radius: vars.$radius;
+  text-align: center;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 1.6em;
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+
+  &[data-touched] {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 0.15em vars.$text, 0 0 1.2em vars.$text;
+  }
+}
+
+.continue {
+  background: var(--active-team);
+  color: vars.$night;
+}
+
+.stop {
+  background: vars.$sunken;
+  color: vars.$text;
+}
+
+@keyframes tier-shake {
+  25% {
+    transform: rotate(-1.5deg);
+  }
+
+  75% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title {
+    animation: none !important;
+  }
+}

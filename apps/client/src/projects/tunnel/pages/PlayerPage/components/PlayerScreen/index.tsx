@@ -1,34 +1,54 @@
+import { GameSignalEnum } from "@citadel/specs/src/projects/tunnel/enum/gameSignal.enum";
 import { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.enum";
 import { TunnelColorEnum } from "@citadel/specs/src/projects/tunnel/enum/tunnelColor.enum";
+import { House } from "lucide-react";
 import type { CSSProperties } from "react";
 
+import type { GameSignalFm } from "../../../../api/model/gameSignalFm.type";
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
+import { useGameSignal } from "../../../../api/play/useGameSignal";
 import { useTunnelColor } from "../../../../hooks/useTunnelColor";
 import { BankedScene } from "../BankedScene";
 import { BoardScene } from "../BoardScene";
 import { CornerCode } from "../CornerCode";
 import { CorrectAnswerScene } from "../CorrectAnswerScene";
 import { LobbyScene } from "../LobbyScene";
+import { PauseScene } from "../PauseScene";
+import { QuestionCancelledScene } from "../QuestionCancelledScene";
 import { QuestionScene } from "../QuestionScene";
 import { RankingScene } from "../RankingScene";
 import { RulesScene } from "../RulesScene";
+import { SignalLayer } from "../SignalLayer";
 import { SoundButton } from "../SoundButton";
 import { ThemeChosenScene } from "../ThemeChosenScene";
+import { TierReachedScene } from "../TierReachedScene";
 import { VictoryScene } from "../VictoryScene";
 import { WrongAnswerScene } from "../WrongAnswerScene";
 import styles from "./playerScreen.module.scss";
 
 type Props = { game: PublicGameFm };
 
-function Scene({ game }: Props) {
+type SceneProps = Props & { received: GameSignalFm | null };
+
+type ScreenProps = Props & { onShowHome: () => void };
+
+function Scene({ game, received }: SceneProps) {
 	const { scene } = game;
+	const signal = received?.signal;
 	switch (scene.type) {
 		case SceneEnum.LOBBY:
 			return <LobbyScene game={game} />;
 		case SceneEnum.RULES:
 			return <RulesScene />;
 		case SceneEnum.BOARD:
-			return <BoardScene game={game} />;
+			return (
+				<BoardScene
+					game={game}
+					hoveredThemeId={
+						signal?.type === GameSignalEnum.HOVER ? signal.gameThemeId : null
+					}
+				/>
+			);
 		case SceneEnum.THEME_CHOSEN:
 			return (
 				<ThemeChosenScene
@@ -64,6 +84,25 @@ function Scene({ game }: Props) {
 					scene={scene}
 				/>
 			);
+		case SceneEnum.QUESTION_CANCELLED:
+			return (
+				<QuestionCancelledScene
+					game={game}
+					scene={scene}
+				/>
+			);
+		case SceneEnum.TIER_REACHED:
+			return (
+				<TierReachedScene
+					game={game}
+					scene={scene}
+					touched={
+						signal?.type === GameSignalEnum.INTENT ? signal.intent : null
+					}
+				/>
+			);
+		case SceneEnum.PAUSE:
+			return <PauseScene game={game} />;
 		case SceneEnum.RANKING:
 			return <RankingScene game={game} />;
 		case SceneEnum.VICTORY:
@@ -83,9 +122,10 @@ function Scene({ game }: Props) {
  * La couleur de l'équipe active est une seule variable CSS, reprise par le bandeau, le chrono et la barre de points.
  * Toutes les tailles sont en em, calées sur la largeur de l'écran : une TV de salon et un téléphone lisent la même page
  */
-export function PlayerScreen({ game }: Props) {
+export function PlayerScreen({ game, onShowHome }: ScreenProps) {
 	const activeTeam = game.teams.find(({ id }) => id === game.activeTeamId);
 	const { hue } = useTunnelColor(activeTeam?.color ?? TunnelColorEnum.TEAL);
+	const received = useGameSignal(game.code);
 
 	return (
 		<div
@@ -97,10 +137,26 @@ export function PlayerScreen({ game }: Props) {
 				className={styles.stage}
 				aria-live="polite"
 			>
-				<Scene game={game} />
+				<Scene
+					game={game}
+					received={received}
+				/>
 			</div>
+			<SignalLayer
+				key={received?.receivedAtMs}
+				game={game}
+				received={received}
+			/>
 			<CornerCode code={game.code} />
 			<SoundButton />
+			<button
+				type="button"
+				className={styles.home}
+				onClick={onShowHome}
+			>
+				<House aria-hidden />
+				Accueil
+			</button>
 		</div>
 	);
 }

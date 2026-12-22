@@ -1,0 +1,52 @@
+.wrapper {
+  position: relative;
+}
+
+.toggle[data-alert] {
+  background: vars.$danger;
+  color: vars.$night;
+  animation: alert-pulse 1.2s ease-in-out infinite;
+}
+
+.panel {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.8rem);
+  right: 0;
+  width: min(32rem, 90vw);
+  margin: 0;
+  padding: 1.4rem 1.6rem;
+  border-radius: vars.$radius;
+  background: vars.$cardRaised;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 30%);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 0.5rem 0;
+  font-size: 1.5rem;
+
+  dt {
+    color: vars.$textMuted;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+  }
+}
+
+@keyframes alert-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle[data-alert] {
+    animation: none;
+  }
+}

@@ -1,29 +1,28 @@
-import { ConfirmDialog } from "@citadel/design-system/src/molecules/ConfirmDialog";
 import { GameActionEnum } from "@citadel/specs/src/projects/tunnel/enum/gameAction.enum";
+import { HostDialogEnum } from "@citadel/specs/src/projects/tunnel/enum/hostDialog.enum";
 import { gameLimits } from "@citadel/specs/src/projects/tunnel/helper/game/gameLimits";
 import { useState } from "react";
 
-import { usePlayAction } from "../../../../api/host/usePlayAction";
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
 import globalStyles from "../../../../globalStyles.module.scss";
+import { useHostIntent } from "../../intent/useHostIntent";
 import styles from "./adjustScoreForm.module.scss";
 
 type Props = { game: HostGameFm };
 
-type PendingAdjustment = {
-	teamId: number;
-	teamName: string;
-	points: number;
-	reason: string;
-};
+// « +3 points », « −1 point »
+function formatPoints(points: number): string {
+	const sign = points > 0 ? "+" : "−";
+	const size = Math.abs(points);
+	return `${sign}${size} point${size > 1 ? "s" : ""}`;
+}
 
-// Ajouter ou retirer des points à une équipe, avec un motif court (« jeu bonus », « fair-play »), après confirmation
+// Ajouter ou retirer des points à une équipe, avec un motif court (« jeu bonus », « fair-play »), après confirmation (reflétée à la TV)
 export function AdjustScoreForm({ game }: Props) {
-	const playAction = usePlayAction(game.id);
+	const { busy, confirm } = useHostIntent();
 	const [teamId, setTeamId] = useState(game.teams[0]?.id ?? 0);
 	const [points, setPoints] = useState("");
 	const [reason, setReason] = useState("");
-	const [pending, setPending] = useState<PendingAdjustment | null>(null);
 	const value = Math.round(Number(points));
 	const isValid =
 		points.trim() !== "" &&
@@ -37,14 +36,20 @@ export function AdjustScoreForm({ game }: Props) {
 			className={styles.form}
 			onSubmit={(event) => {
 				event.preventDefault();
-				const team = game.teams.find(({ id }) => id === teamId);
-				if (isValid && team !== undefined)
-					setPending({
+				if (!isValid) return;
+				confirm({
+					dialog: HostDialogEnum.ADJUST_SCORE,
+					action: {
+						type: GameActionEnum.ADJUST_SCORE,
 						teamId,
-						teamName: team.name,
 						points: value,
 						reason: reason.trim(),
-					});
+					},
+					teamId,
+					description: `${formatPoints(value)} · motif : ${reason.trim()}`,
+				});
+				setPoints("");
+				setReason("");
 			}}
 		>
 			<h3 className={styles.title}>Ajuster des points</h3>
@@ -90,33 +95,10 @@ export function AdjustScoreForm({ game }: Props) {
 			<button
 				type="submit"
 				className={`${globalStyles.button} ${globalStyles.buttonPrimary}`}
-				disabled={!isValid || playAction.isPending}
+				disabled={!isValid || busy}
 			>
 				Ajuster
 			</button>
-			<ConfirmDialog
-				open={pending !== null}
-				title={
-					pending === null
-						? ""
-						: `${pending.points > 0 ? "Ajouter" : "Retirer"} ${Math.abs(pending.points)} point${Math.abs(pending.points) > 1 ? "s" : ""} à ${pending.teamName} ?`
-				}
-				description={pending === null ? "" : `Motif : ${pending.reason}`}
-				confirmLabel="Ajuster"
-				onConfirm={() => {
-					if (pending !== null)
-						playAction.mutate({
-							type: GameActionEnum.ADJUST_SCORE,
-							teamId: pending.teamId,
-							points: pending.points,
-							reason: pending.reason,
-						});
-					setPending(null);
-					setPoints("");
-					setReason("");
-				}}
-				onCancel={() => setPending(null)}
-			/>
 		</form>
 	);
 }

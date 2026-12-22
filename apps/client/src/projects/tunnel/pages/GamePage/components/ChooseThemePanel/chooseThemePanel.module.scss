@@ -69,3 +69,21 @@
   color: vars.$pending;
   font-weight: 700;
 }
+
+.theme[aria-pressed="true"] {
+  border-color: vars.$teal;
+  box-shadow: 0 0 0 3px vars.$teal;
+}
+
+.hint {
+  margin: 0;
+  color: vars.$textMuted;
+  font-size: 1.4rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+}

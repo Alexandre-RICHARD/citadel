@@ -1,0 +1,25 @@
+.scene {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4em;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  color: vars.$pending;
+}
+
+.icon {
+  width: 3em;
+  height: 3em;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 3.4em;
+}

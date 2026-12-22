@@ -5,6 +5,7 @@ import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { moveItem } from "../../../../helper/game/moveItem";
 import { NewTeamForm } from "../NewTeamForm";
+import { RandomTeamsForm } from "../RandomTeamsForm";
 import { SetupSection } from "../SetupSection";
 import { TeamEditor } from "../TeamEditor";
 import styles from "./teamsSection.module.scss";
@@ -52,6 +53,10 @@ export function TeamsSection({ game }: Props) {
 				gameId={game.id}
 				teamCount={teams.length}
 				takenColors={colors}
+			/>
+			<RandomTeamsForm
+				gameId={game.id}
+				teamCount={teams.length}
 			/>
 		</SetupSection>
 	);

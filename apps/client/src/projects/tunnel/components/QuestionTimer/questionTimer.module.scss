@@ -41,3 +41,31 @@
   transform-origin: left center;
   transition: transform 0.2s linear;
 }
+
+// En pause : le chiffre clignote doucement, la salle voit que le temps est arrêté
+.pause {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+
+  [data-large] & {
+    width: clamp(3rem, 4vw, 7rem);
+    height: clamp(3rem, 4vw, 7rem);
+  }
+}
+
+[data-paused] .seconds {
+  animation: paused-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes paused-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-paused] .seconds {
+    animation: none;
+  }
+}

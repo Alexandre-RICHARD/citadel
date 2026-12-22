@@ -1,0 +1,42 @@
+.intent {
+  position: relative;
+  overflow: hidden;
+
+  // La seconde d'intention : un trait lumineux qui se remplit, la salle voit le même à la TV
+  &[data-pending]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 0.6rem;
+    background: currentcolor;
+    transform-origin: left center;
+    animation: intent-fill 1s linear forwards;
+  }
+
+  &[data-pending] {
+    outline: 4px solid vars.$text;
+    outline-offset: 3px;
+  }
+}
+
+.cancelHint {
+  font-size: 1.3rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+@keyframes intent-fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intent[data-pending]::after {
+    animation: none;
+  }
+}

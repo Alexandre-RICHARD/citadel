@@ -1,6 +1,7 @@
 // Environ 27 px sur une TV en 1920 de large (rien sous 26 px, le cahier des charges), le double en 4K ;
 // 16 px au moins sur un téléphone
 .screen {
+  position: relative;
   min-height: 100dvh;
   font-size: clamp(1.6rem, 1.4vw, 8rem);
   display: flex;
@@ -28,4 +29,27 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.1em;
+}
+
+// Vers l'accueil en navigation libre : discret, en haut à gauche, pour les téléphones qui suivent
+.home {
+  position: absolute;
+  top: 0.8em;
+  left: 0.8em;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.4em 0.8em;
+  border: 0;
+  border-radius: 999px;
+  background: vars.$sunken;
+  color: vars.$textMuted;
+  font: inherit;
+  font-size: 0.8em;
+  cursor: pointer;
+
+  svg {
+    width: 1.1em;
+    height: 1.1em;
+  }
 }

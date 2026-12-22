@@ -1,0 +1,87 @@
+// Le bouton touché : une pastille lumineuse en bas de l'écran, qui se remplit pendant la seconde d'intention
+.intent {
+  position: absolute;
+  left: 50%;
+  bottom: 2.4em;
+  transform: translateX(-50%);
+  padding: 0.5em 1.4em;
+  border-radius: 999px;
+  background: var(--active-team);
+  color: vars.$night;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 2em;
+  box-shadow: 0 0 1.2em var(--active-team);
+  animation: intent-pop 0.25s ease-out;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: vars.$overlay;
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+  max-width: 34em;
+  padding: 1.6em 2em;
+  border-radius: vars.$radius;
+  background: vars.$cardRaised;
+}
+
+.title {
+  margin: 0;
+  text-align: center;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 2em;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1em;
+}
+
+.button {
+  padding: 0.6em 1em;
+  border-radius: vars.$radius;
+  background: vars.$sunken;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.3em;
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+
+  &[data-touched] {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 0.15em vars.$text, 0 0 1em vars.$text;
+  }
+}
+
+.confirm {
+  background: vars.$teal;
+  color: vars.$onTeal;
+
+  &[data-destructive] {
+    background: vars.$danger;
+    color: vars.$night;
+  }
+}
+
+@keyframes intent-pop {
+  from {
+    transform: translateX(-50%) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intent {
+    animation: none;
+  }
+}

@@ -1,32 +1,26 @@
 import { GameActionEnum } from "@citadel/specs/src/projects/tunnel/enum/gameAction.enum";
+import { HostIntentEnum } from "@citadel/specs/src/projects/tunnel/enum/hostIntent.enum";
 import { VerdictEnum } from "@citadel/specs/src/projects/tunnel/enum/verdict.enum";
 import { Check, Sparkles, X } from "lucide-react";
 
-import { usePlayAction } from "../../../../api/host/usePlayAction";
+import { IntentButton } from "../IntentButton";
 import styles from "./judgeButtons.module.scss";
 
 type Props = {
-	gameId: number;
 	points: number;
 	// Un « Juste » vient d'être annulé après que la salle a lu la réponse : « Faux » n'a plus de sens
 	wrongForbidden: boolean;
 };
 
 // Les trois verdicts, en grand : « Faux » isolé à gauche, « Juste » à droite sous le pouce, « Bonus » au-dessus
-export function JudgeButtons({ gameId, points, wrongForbidden }: Props) {
-	const playAction = usePlayAction(gameId);
-
-	function judge(verdict: VerdictEnum) {
-		playAction.mutate({ type: GameActionEnum.JUDGE, verdict });
-	}
-
+export function JudgeButtons({ points, wrongForbidden }: Props) {
 	return (
 		<div className={styles.judge}>
-			<button
-				type="button"
+			<IntentButton
+				intent={HostIntentEnum.JUDGE_WRONG}
+				action={{ type: GameActionEnum.JUDGE, verdict: VerdictEnum.WRONG }}
 				className={`${styles.button} ${styles.wrong}`}
-				disabled={wrongForbidden || playAction.isPending}
-				onClick={() => judge(VerdictEnum.WRONG)}
+				disabled={wrongForbidden}
 			>
 				<X
 					size={36}
@@ -35,27 +29,27 @@ export function JudgeButtons({ gameId, points, wrongForbidden }: Props) {
 				/>
 				Faux
 				{wrongForbidden && (
-					<span className={styles.note}>La réponse a déjà été lue</span>
+					<span className={styles.note}>
+						La réponse a déjà été lue : annuler plutôt la question
+					</span>
 				)}
-			</button>
+			</IntentButton>
 			<div className={styles.right}>
-				<button
-					type="button"
+				<IntentButton
+					intent={HostIntentEnum.JUDGE_BONUS}
+					action={{ type: GameActionEnum.JUDGE, verdict: VerdictEnum.BONUS }}
 					className={`${styles.button} ${styles.bonus}`}
-					disabled={playAction.isPending}
-					onClick={() => judge(VerdictEnum.BONUS)}
 				>
 					<Sparkles
 						size={28}
 						aria-hidden
 					/>
 					Bonus · {points + 1} pts
-				</button>
-				<button
-					type="button"
+				</IntentButton>
+				<IntentButton
+					intent={HostIntentEnum.JUDGE_CORRECT}
+					action={{ type: GameActionEnum.JUDGE, verdict: VerdictEnum.CORRECT }}
 					className={`${styles.button} ${styles.correct}`}
-					disabled={playAction.isPending}
-					onClick={() => judge(VerdictEnum.CORRECT)}
 				>
 					<Check
 						size={36}
@@ -63,7 +57,7 @@ export function JudgeButtons({ gameId, points, wrongForbidden }: Props) {
 						aria-hidden
 					/>
 					Juste · {points} pt{points > 1 ? "s" : ""}
-				</button>
+				</IntentButton>
 			</div>
 		</div>
 	);

@@ -1,0 +1,29 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+
+  > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &[data-paused] > :first-child {
+    opacity: 0.5;
+  }
+}
+
+.state {
+  color: vars.$textMuted;
+  font-size: 1.3rem;
+  font-weight: 600;
+}

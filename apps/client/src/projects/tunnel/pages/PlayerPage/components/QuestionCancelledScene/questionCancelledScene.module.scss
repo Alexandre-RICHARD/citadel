@@ -1,0 +1,42 @@
+.scene {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.8em 0;
+  color: vars.$textMuted;
+}
+
+.icon {
+  width: 3em;
+  height: 3em;
+}
+
+.word {
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 3em;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  font-size: 1.4em;
+  font-weight: 700;
+  text-align: center;
+}

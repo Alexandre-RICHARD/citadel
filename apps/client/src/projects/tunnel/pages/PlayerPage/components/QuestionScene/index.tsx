@@ -52,9 +52,8 @@ export function QuestionScene({ game, scene }: Props) {
 			<p className={styles.statement}>{scene.statement}</p>
 			{scene.timer !== null && (
 				<QuestionTimer
-					key={scene.timer.endsAtMs}
-					endsAtMs={scene.timer.endsAtMs}
-					durationSeconds={scene.timer.durationSeconds}
+					key={`${scene.timer.endsAtMs}-${scene.timer.pausedRemainingMs ?? "run"}`}
+					timer={scene.timer}
 					hue="var(--active-team)"
 					withSound
 					large

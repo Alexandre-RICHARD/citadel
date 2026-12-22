@@ -1,9 +1,10 @@
 import { GameActionEnum } from "@citadel/specs/src/projects/tunnel/enum/gameAction.enum";
+import { HostDialogEnum } from "@citadel/specs/src/projects/tunnel/enum/hostDialog.enum";
+import { HostIntentEnum } from "@citadel/specs/src/projects/tunnel/enum/hostIntent.enum";
 import { TunnelColorEnum } from "@citadel/specs/src/projects/tunnel/enum/tunnelColor.enum";
 import { TurnPhaseEnum } from "@citadel/specs/src/projects/tunnel/enum/turnPhase.enum";
-import { Eye } from "lucide-react";
+import { Ban, Eye, SkipForward } from "lucide-react";
 
-import { usePlayAction } from "../../../../api/host/usePlayAction";
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
 import { Arches } from "../../../../components/Arches";
 import { Markdown } from "../../../../components/Markdown";
@@ -13,7 +14,10 @@ import globalStyles from "../../../../globalStyles.module.scss";
 import { difficultyLabels } from "../../../../helper/difficulty/difficultyLabels";
 import { formatAttempt } from "../../../../helper/game/formatAttempt";
 import { useTunnelColor } from "../../../../hooks/useTunnelColor";
+import { useHostIntent } from "../../intent/useHostIntent";
+import { IntentButton } from "../IntentButton";
 import { JudgeButtons } from "../JudgeButtons";
+import { TimerControls } from "../TimerControls";
 import styles from "./questionPanel.module.scss";
 
 type Props = { game: HostGameFm; play: NonNullable<HostGameFm["play"]> };
@@ -23,7 +27,7 @@ type Props = { game: HostGameFm; play: NonNullable<HostGameFm["play"]> };
  * fois affichée, le chrono tourne et les boutons de jugement apparaissent
  */
 export function QuestionPanel({ game, play }: Props) {
-	const playAction = usePlayAction(game.id);
+	const { busy, confirm } = useHostIntent();
 	const theme = game.themes.find(({ id }) => id === play.themeId);
 	const question = theme?.questions.find(({ id }) => id === play.questionId);
 	const activeTeam = game.teams.find(({ id }) => id === play.activeTeamId);
@@ -60,13 +64,15 @@ export function QuestionPanel({ game, play }: Props) {
 				/>
 			</div>
 
-			{isShown && game.settings.timerEnabled && play.shownAtMs !== null && (
-				<QuestionTimer
-					key={play.shownAtMs}
-					endsAtMs={play.shownAtMs + question.timerSeconds * 1000}
-					durationSeconds={question.timerSeconds}
-					hue={hue}
-				/>
+			{isShown && play.timer !== null && (
+				<div className={styles.timer}>
+					<QuestionTimer
+						key={`${play.timer.endsAtMs}-${play.timer.pausedRemainingMs ?? "run"}`}
+						timer={play.timer}
+						hue={hue}
+					/>
+					<TimerControls isPaused={play.timer.pausedRemainingMs !== null} />
+				</div>
 			)}
 
 			<div className={styles.card}>
@@ -90,26 +96,62 @@ export function QuestionPanel({ game, play }: Props) {
 
 			{isShown ? (
 				<JudgeButtons
-					gameId={game.id}
 					points={question.points}
 					wrongForbidden={play.wrongForbidden}
 				/>
 			) : (
-				<button
-					type="button"
+				<IntentButton
+					intent={HostIntentEnum.SHOW_QUESTION}
+					action={{ type: GameActionEnum.SHOW_QUESTION }}
 					className={`${globalStyles.button} ${globalStyles.buttonPrimary} ${styles.show}`}
-					disabled={playAction.isPending}
-					onClick={() =>
-						playAction.mutate({ type: GameActionEnum.SHOW_QUESTION })
-					}
 				>
 					<Eye
 						size={26}
 						aria-hidden
 					/>
 					Afficher la question
-				</button>
+				</IntentButton>
 			)}
+
+			<div className={styles.rare}>
+				{isShown && (
+					<button
+						type="button"
+						className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
+						disabled={busy}
+						onClick={() =>
+							confirm({
+								dialog: HostDialogEnum.CANCEL_QUESTION,
+								action: { type: GameActionEnum.CANCEL_QUESTION },
+							})
+						}
+					>
+						<Ban
+							size={18}
+							aria-hidden
+						/>
+						Annuler la question
+					</button>
+				)}
+				<button
+					type="button"
+					className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
+					disabled={busy}
+					onClick={() =>
+						confirm({
+							dialog: HostDialogEnum.PASS_TURN,
+							action: { type: GameActionEnum.PASS_TURN },
+							teamId: play.activeTeamId,
+						})
+					}
+				>
+					<SkipForward
+						size={18}
+						aria-hidden
+					/>
+					Passer le tour
+				</button>
+			</div>
 		</div>
 	);
 }

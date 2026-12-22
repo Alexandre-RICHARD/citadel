@@ -1,12 +1,12 @@
 import { GameActionEnum } from "@citadel/specs/src/projects/tunnel/enum/gameAction.enum";
 import { Undo2 } from "lucide-react";
 
-import { usePlayAction } from "../../../../api/host/usePlayAction";
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { undoLabels } from "../../../../helper/game/undoLabels";
 import { computeRemainingSeconds } from "../../../../helper/timer/computeRemainingSeconds";
 import { useNow } from "../../../../hooks/useNow";
+import { useHostIntent } from "../../intent/useHostIntent";
 import styles from "./undoButton.module.scss";
 
 type Props = { game: HostGameFm };
@@ -16,7 +16,7 @@ type Props = { game: HostGameFm };
  * dernier mot : passé le délai, il refuse, et la console se met à jour
  */
 export function UndoButton({ game }: Props) {
-	const playAction = usePlayAction(game.id);
+	const { busy, play } = useHostIntent();
 	const expiresAtMs = game.undoable?.expiresAtMs ?? 0;
 	const now = useNow(250, expiresAtMs);
 	const remaining = computeRemainingSeconds(expiresAtMs, now);
@@ -26,8 +26,8 @@ export function UndoButton({ game }: Props) {
 		<button
 			type="button"
 			className={`${globalStyles.button} ${styles.undo}`}
-			disabled={playAction.isPending}
-			onClick={() => playAction.mutate({ type: GameActionEnum.UNDO })}
+			disabled={busy}
+			onClick={() => play({ type: GameActionEnum.UNDO })}
 		>
 			<Undo2
 				size={20}

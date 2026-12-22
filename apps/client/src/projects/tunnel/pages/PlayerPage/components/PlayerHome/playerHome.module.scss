@@ -1,0 +1,115 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  width: min(64rem, 100%);
+  margin: 0 auto;
+  padding: 1.6rem 1.6rem 8rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-size: 2.4rem;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  padding: 0.4rem;
+  border-radius: vars.$radius;
+  background: vars.$sunken;
+}
+
+.tab {
+  padding: 1rem;
+  border: 0;
+  border-radius: vars.$radius;
+  background: transparent;
+  color: vars.$textMuted;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &[aria-selected="true"] {
+    background: vars.$card;
+    color: vars.$text;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.back {
+  align-self: flex-start;
+}
+
+.themeTitle {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  font-family: vars.$display;
+  font-size: 2rem;
+}
+
+.themes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.theme {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  width: 100%;
+  padding: 1.2rem 1.4rem;
+  border: 2px solid vars.$line;
+  border-radius: vars.$radius;
+  background: vars.$card;
+  color: vars.$text;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &[data-completed] {
+    opacity: 0.6;
+  }
+}
+
+.themeText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.themeName {
+  font-weight: 700;
+}
+
+.themeMeta {
+  color: vars.$textMuted;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+// Les règles de la TV, écrites en em : ramenées à la taille d'un téléphone
+.rules {
+  font-size: 1.4rem;
+}

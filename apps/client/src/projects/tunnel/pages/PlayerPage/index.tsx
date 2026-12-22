@@ -1,23 +1,52 @@
-import { Skeleton } from "@citadel/design-system/src/atoms/Skeleton";
-import { Suspense } from "react";
-import { Navigate, useParams } from "react-router";
+import { useEffect } from "react";
+import { Navigate, useParams, useSearchParams } from "react-router";
 
-import { QueryErrorBoundary } from "../../../../react/QueryErrorBoundary";
 import { usePublicGame } from "../../api/play/usePublicGame";
-import { tunnelErrorReasons } from "../../api/tunnelErrorReasons";
+import { joinedCode } from "../../helper/device/joinedCode";
+import { prefersHomeView } from "../../helper/device/prefersHomeView";
 import { useWakeLock } from "../../hooks/useWakeLock";
 import { TunnelPathEnum } from "../../routing/tunnelPath.enum";
+import { PlayerBoundary } from "./components/PlayerBoundary";
+import { PlayerHome } from "./components/PlayerHome";
 import { PlayerScreen } from "./components/PlayerScreen";
-import styles from "./playerPage.module.scss";
+import { PlayerViewEnum } from "./playerView.enum";
 
 type Props = { code: string };
 
 function PlayerZone({ code }: Props) {
 	const game = usePublicGame(code);
-	return <PlayerScreen game={game} />;
+	const [searchParams, setSearchParams] = useSearchParams();
+	const requested = searchParams.get("vue");
+	const view =
+		requested === PlayerViewEnum.HOME || requested === PlayerViewEnum.FOLLOW
+			? requested
+			: prefersHomeView()
+				? PlayerViewEnum.HOME
+				: PlayerViewEnum.FOLLOW;
+
+	useEffect(() => {
+		joinedCode.remember(code);
+	}, [code]);
+
+	if (view === PlayerViewEnum.HOME)
+		return (
+			<PlayerHome
+				game={game}
+				onFollow={() => setSearchParams({ vue: PlayerViewEnum.FOLLOW })}
+			/>
+		);
+	return (
+		<PlayerScreen
+			game={game}
+			onShowHome={() => setSearchParams({ vue: PlayerViewEnum.HOME })}
+		/>
+	);
 }
 
-// L'écran joueurs d'une partie, ouvert avec son code, sans compte. Après un rechargement, il revient à la même scène
+/**
+ * L'écran joueurs d'une partie, ouvert avec son code, sans compte. Une TV suit le présentateur ; un téléphone ouvre
+ * l'accueil en navigation libre. Après un rechargement, l'écran revient à la même scène
+ */
 export function PlayerPage() {
 	const code = useParams().code?.toUpperCase() ?? "";
 	useWakeLock();
@@ -30,21 +59,8 @@ export function PlayerPage() {
 		);
 
 	return (
-		<QueryErrorBoundary
-			actionLabel="ouvrir cette partie"
-			errorReasons={tunnelErrorReasons}
-		>
-			<Suspense
-				fallback={
-					<div className={styles.loading}>
-						<Skeleton label="Connexion à la partie…">
-							<div className={styles.placeholder} />
-						</Skeleton>
-					</div>
-				}
-			>
-				<PlayerZone code={code} />
-			</Suspense>
-		</QueryErrorBoundary>
+		<PlayerBoundary>
+			<PlayerZone code={code} />
+		</PlayerBoundary>
 	);
 }

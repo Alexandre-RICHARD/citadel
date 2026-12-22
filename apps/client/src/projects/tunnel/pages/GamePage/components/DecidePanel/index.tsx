@@ -1,18 +1,25 @@
 import { GameActionEnum } from "@citadel/specs/src/projects/tunnel/enum/gameAction.enum";
-import { ArrowRight, PiggyBank } from "lucide-react";
+import { HostDialogEnum } from "@citadel/specs/src/projects/tunnel/enum/hostDialog.enum";
+import { HostIntentEnum } from "@citadel/specs/src/projects/tunnel/enum/hostIntent.enum";
+import { ArrowRight, Ban, PiggyBank } from "lucide-react";
 
-import { usePlayAction } from "../../../../api/host/usePlayAction";
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
 import { Arches } from "../../../../components/Arches";
+import globalStyles from "../../../../globalStyles.module.scss";
 import { difficultyLabels } from "../../../../helper/difficulty/difficultyLabels";
 import { findCurrentQuestion } from "../../../../helper/game/findCurrentQuestion";
+import { useHostIntent } from "../../intent/useHostIntent";
+import { IntentButton } from "../IntentButton";
 import styles from "./decidePanel.module.scss";
 
 type Props = { game: HostGameFm; play: NonNullable<HostGameFm["play"]> };
 
-// L'équipe vient de réussir : elle continue (question suivante) ou s'arrête et encaisse la cagnotte
+/**
+ * L'équipe vient de réussir : elle continue (question suivante) ou s'arrête et encaisse la cagnotte. La question
+ * qu'elle vient de réussir peut encore être annulée si elle s'avère fausse ou contestée
+ */
 export function DecidePanel({ game, play }: Props) {
-	const playAction = usePlayAction(game.id);
+	const { busy, confirm } = useHostIntent();
 	const theme = game.themes.find(({ id }) => id === play.themeId);
 	if (theme === undefined) return null;
 	const next = findCurrentQuestion(theme.questions);
@@ -34,35 +41,48 @@ export function DecidePanel({ game, play }: Props) {
 				</p>
 			)}
 			<div className={styles.choices}>
-				<button
-					type="button"
+				<IntentButton
+					intent={HostIntentEnum.BANK_STREAK}
+					action={{ type: GameActionEnum.BANK_STREAK }}
 					className={`${styles.button} ${styles.bank}`}
-					disabled={playAction.isPending}
-					onClick={() =>
-						playAction.mutate({ type: GameActionEnum.BANK_STREAK })
-					}
 				>
 					<PiggyBank
 						size={32}
 						aria-hidden
 					/>
 					S’arrêter et encaisser {theme.pot}
-				</button>
-				<button
-					type="button"
+				</IntentButton>
+				<IntentButton
+					intent={HostIntentEnum.CONTINUE_STREAK}
+					action={{ type: GameActionEnum.CONTINUE_STREAK }}
 					className={`${styles.button} ${styles.continue}`}
-					disabled={playAction.isPending}
-					onClick={() =>
-						playAction.mutate({ type: GameActionEnum.CONTINUE_STREAK })
-					}
 				>
 					<ArrowRight
 						size={32}
 						aria-hidden
 					/>
 					Continuer
-				</button>
+				</IntentButton>
 			</div>
+			<button
+				type="button"
+				className={`${globalStyles.button} ${globalStyles.buttonGhost} ${styles.cancel}`}
+				disabled={busy}
+				onClick={() =>
+					confirm({
+						dialog: HostDialogEnum.CANCEL_QUESTION,
+						action: { type: GameActionEnum.CANCEL_QUESTION },
+						description:
+							"La question qui vient d’être réussie est retirée avec ses points, sans pénalité, et une question de réserve prend sa place.",
+					})
+				}
+			>
+				<Ban
+					size={18}
+					aria-hidden
+				/>
+				Annuler la question réussie
+			</button>
 		</div>
 	);
 }

@@ -1,28 +1,42 @@
-import { ConfirmDialog } from "@citadel/design-system/src/molecules/ConfirmDialog";
 import { GameActionEnum } from "@citadel/specs/src/projects/tunnel/enum/gameAction.enum";
 import { GameStatusEnum } from "@citadel/specs/src/projects/tunnel/enum/gameStatus.enum";
+import { HostDialogEnum } from "@citadel/specs/src/projects/tunnel/enum/hostDialog.enum";
 import { TurnPhaseEnum } from "@citadel/specs/src/projects/tunnel/enum/turnPhase.enum";
 import { Flag } from "lucide-react";
-import { useState } from "react";
 
-import { usePlayAction } from "../../../../api/host/usePlayAction";
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
 import { RankingList } from "../../../../components/RankingList";
 import globalStyles from "../../../../globalStyles.module.scss";
+import { useHostIntent } from "../../intent/useHostIntent";
 import { ActiveTeamBanner } from "../ActiveTeamBanner";
 import { AdjustScoreForm } from "../AdjustScoreForm";
 import { ChooseThemePanel } from "../ChooseThemePanel";
 import { ConsoleHeader } from "../ConsoleHeader";
 import { DecidePanel } from "../DecidePanel";
 import { EndPanel } from "../EndPanel";
+import { HostIntentProvider } from "../HostIntentProvider";
+import { PausedPanel } from "../PausedPanel";
 import { QuestionPanel } from "../QuestionPanel";
+import { ReplacementPanel } from "../ReplacementPanel";
+import { TeamPauseList } from "../TeamPauseList";
+import { TierPanel } from "../TierPanel";
 import styles from "./hostConsole.module.scss";
 
 type Props = { game: HostGameFm };
 
-// Le panneau du moment, selon la phase du tour
+// Le panneau du moment : un palier atteint ou une pause d'abord, sinon la phase du tour
 function PhasePanel({ game }: Props) {
 	const { play } = game;
+	const reachedTier = game.tiers?.reachedIndex ?? null;
+	if (game.status === GameStatusEnum.PAUSED)
+		return reachedTier === null ? (
+			<PausedPanel />
+		) : (
+			<TierPanel
+				game={game}
+				tierIndex={reachedTier}
+			/>
+		);
 	if (play === null || game.status !== GameStatusEnum.RUNNING)
 		return <EndPanel game={game} />;
 	switch (play.phase) {
@@ -43,28 +57,32 @@ function PhasePanel({ game }: Props) {
 					play={play}
 				/>
 			);
+		case TurnPhaseEnum.REPLACEMENT_CHOICE:
+			return (
+				<ReplacementPanel
+					game={game}
+					play={play}
+				/>
+			);
 		default:
 			return <EndPanel game={game} />;
 	}
 }
 
-/**
- * La console du présentateur, pensée pour une tablette à l'horizontale : le tour en cours au centre, le classement
- * et les actions rares sur le côté. Chaque appui attend la réponse du serveur, qui refuse un double appui
- */
-export function HostConsole({ game }: Props) {
-	const playAction = usePlayAction(game.id);
-	const [isConfirmingFinish, setIsConfirmingFinish] = useState(false);
+function ConsoleBody({ game }: Props) {
+	const { busy, confirm } = useHostIntent();
 	const activeTeam = game.teams.find(
 		({ id }) => id === game.play?.activeTeamId,
 	);
-	const isRunning = game.status === GameStatusEnum.RUNNING;
-	const canAdjust = isRunning || game.status === GameStatusEnum.FINISHED;
+	const isInProgress =
+		game.status === GameStatusEnum.RUNNING ||
+		game.status === GameStatusEnum.PAUSED;
+	const canAdjust = isInProgress || game.status === GameStatusEnum.FINISHED;
 
 	return (
 		<div className={styles.console}>
 			<ConsoleHeader game={game} />
-			{isRunning && activeTeam !== undefined && game.play !== null && (
+			{isInProgress && activeTeam !== undefined && game.play !== null && (
 				<ActiveTeamBanner
 					name={activeTeam.name}
 					color={activeTeam.color}
@@ -79,19 +97,30 @@ export function HostConsole({ game }: Props) {
 				<aside className={styles.side}>
 					<RankingList
 						teams={game.teams}
-						activeTeamId={isRunning ? (activeTeam?.id ?? null) : null}
+						activeTeamId={isInProgress ? (activeTeam?.id ?? null) : null}
 					/>
+					{isInProgress && (
+						<details className={globalStyles.card}>
+							<summary className={styles.summary}>Équipes en pause</summary>
+							<TeamPauseList game={game} />
+						</details>
+					)}
 					{canAdjust && (
 						<div className={globalStyles.card}>
 							<AdjustScoreForm game={game} />
 						</div>
 					)}
-					{isRunning && (
+					{isInProgress && (
 						<button
 							type="button"
 							className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
-							disabled={playAction.isPending}
-							onClick={() => setIsConfirmingFinish(true)}
+							disabled={busy}
+							onClick={() =>
+								confirm({
+									dialog: HostDialogEnum.FINISH_GAME,
+									action: { type: GameActionEnum.FINISH_GAME },
+								})
+							}
 						>
 							<Flag
 								size={18}
@@ -102,18 +131,19 @@ export function HostConsole({ game }: Props) {
 					)}
 				</aside>
 			</div>
-			<ConfirmDialog
-				open={isConfirmingFinish}
-				title="Terminer la partie ?"
-				description="Plus aucun tour ne se joue ; les points en suspens restent dans leur thème. La TV affiche le classement."
-				confirmLabel="Terminer"
-				destructive
-				onConfirm={() => {
-					setIsConfirmingFinish(false);
-					playAction.mutate({ type: GameActionEnum.FINISH_GAME });
-				}}
-				onCancel={() => setIsConfirmingFinish(false)}
-			/>
 		</div>
+	);
+}
+
+/**
+ * La console du présentateur, pensée pour une tablette à l'horizontale : le tour en cours au centre, le classement
+ * et les actions rares sur le côté. Chaque action importante s'annonce une seconde à la TV avant de partir, et le
+ * serveur refuse un double appui
+ */
+export function HostConsole({ game }: Props) {
+	return (
+		<HostIntentProvider game={game}>
+			<ConsoleBody game={game} />
+		</HostIntentProvider>
 	);
 }

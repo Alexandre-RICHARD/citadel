@@ -85,3 +85,23 @@
   min-height: 9rem;
   font-size: 2.2rem;
 }
+
+.timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+
+  > :first-child {
+    flex: 1 1 24rem;
+  }
+}
+
+// Les actions rares, loin des boutons de jugement
+.rare {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+}

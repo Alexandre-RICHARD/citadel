@@ -1,20 +1,23 @@
 import { GameActionEnum } from "@citadel/specs/src/projects/tunnel/enum/gameAction.enum";
 import { GameStatusEnum } from "@citadel/specs/src/projects/tunnel/enum/gameStatus.enum";
 import { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.enum";
+import { TurnPhaseEnum } from "@citadel/specs/src/projects/tunnel/enum/turnPhase.enum";
 import {
 	ArrowLeft,
 	BookOpen,
+	Coffee,
 	LayoutGrid,
 	MonitorPlay,
 	Trophy,
 } from "lucide-react";
 import { Link } from "react-router";
 
-import { usePlayAction } from "../../../../api/host/usePlayAction";
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { buildPlayPath } from "../../../../routing/buildPlayPath";
 import { TunnelPathEnum } from "../../../../routing/tunnelPath.enum";
+import { useHostIntent } from "../../intent/useHostIntent";
+import { InfoPanel } from "../InfoPanel";
 import { UndoButton } from "../UndoButton";
 import styles from "./consoleHeader.module.scss";
 
@@ -34,10 +37,15 @@ const SCENE_BUTTONS: {
 
 // Le haut de la console : retour, scènes affichables à la TV, écrans connectés, et le bouton Annuler
 export function ConsoleHeader({ game }: Props) {
-	const playAction = usePlayAction(game.id);
+	const { busy, play } = useHostIntent();
 	const canShowScenes =
 		game.status === GameStatusEnum.RUNNING ||
+		game.status === GameStatusEnum.PAUSED ||
 		game.status === GameStatusEnum.FINISHED;
+	// Une question affichée se joue jusqu'au bout : c'est alors le chrono qu'on arrête
+	const canPause =
+		game.status === GameStatusEnum.RUNNING &&
+		game.play?.phase !== TurnPhaseEnum.QUESTION_SHOWN;
 
 	return (
 		<header className={styles.header}>
@@ -71,6 +79,20 @@ export function ConsoleHeader({ game }: Props) {
 			</div>
 			<div className={styles.right}>
 				<UndoButton game={game} />
+				{canPause && (
+					<button
+						type="button"
+						className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
+						disabled={busy}
+						onClick={() => play({ type: GameActionEnum.PAUSE_GAME })}
+					>
+						<Coffee
+							size={18}
+							aria-hidden
+						/>
+						Pause
+					</button>
+				)}
 				{canShowScenes && (
 					<div
 						className={styles.scenes}
@@ -83,10 +105,8 @@ export function ConsoleHeader({ game }: Props) {
 								type="button"
 								className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
 								aria-pressed={game.scene === scene}
-								disabled={playAction.isPending}
-								onClick={() =>
-									playAction.mutate({ type: GameActionEnum.SHOW_SCENE, scene })
-								}
+								disabled={busy}
+								onClick={() => play({ type: GameActionEnum.SHOW_SCENE, scene })}
 							>
 								<Icon
 									size={18}
@@ -97,6 +117,7 @@ export function ConsoleHeader({ game }: Props) {
 						))}
 					</div>
 				)}
+				<InfoPanel game={game} />
 			</div>
 		</header>
 	);

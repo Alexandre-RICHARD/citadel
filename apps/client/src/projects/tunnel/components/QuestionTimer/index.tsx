@@ -1,7 +1,9 @@
+import { Pause } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import type { LocalTimerFm } from "../../api/model/localTimerFm.type";
 import { endOfTimeSound } from "../../helper/sound/endOfTimeSound";
-import { computeRemainingSeconds } from "../../helper/timer/computeRemainingSeconds";
+import { computeTimerView } from "../../helper/timer/computeTimerView";
 import { useNow } from "../../hooks/useNow";
 import styles from "./questionTimer.module.scss";
 
@@ -9,8 +11,7 @@ import styles from "./questionTimer.module.scss";
 const REFRESH_MS = 200;
 
 type Props = {
-	endsAtMs: number;
-	durationSeconds: number;
+	timer: LocalTimerFm;
 	// La teinte de l'équipe active
 	hue: string;
 	// Chaque écran joue lui-même le son de fin : la TV seulement, pas la tablette
@@ -20,41 +21,45 @@ type Props = {
 
 /**
  * Le chrono d'une question. La fin est une heure, pas un décompte reçu du serveur : la TV et la tablette tombent à
- * zéro en même temps, quel que soit le retard du réseau. Rien n'est automatique à zéro : le présentateur refuse les
- * réponses tardives
+ * zéro en même temps, quel que soit le retard du réseau. En pause, le temps restant reste figé. Rien n'est
+ * automatique à zéro : le présentateur refuse les réponses tardives. L'appelant le remonte (key) à chaque nouvelle
+ * heure de fin
  */
 export function QuestionTimer({
-	endsAtMs,
-	durationSeconds,
+	timer,
 	hue,
 	withSound = false,
 	large = false,
 }: Props) {
-	const now = useNow(REFRESH_MS, endsAtMs + REFRESH_MS);
-	const remaining = computeRemainingSeconds(endsAtMs, now);
-	const progress = Math.max(
-		0,
-		Math.min(1, (endsAtMs - now) / (durationSeconds * 1000)),
-	);
+	const isPaused = timer.pausedRemainingMs !== null;
+	const now = useNow(REFRESH_MS, isPaused ? 0 : timer.endsAtMs + REFRESH_MS);
+	const { remainingSeconds, progress } = computeTimerView(timer, now);
 
 	// Le son ne part qu'une fois, et jamais pour un chrono déjà fini à l'ouverture de la page. Un nouveau chrono
 	// remonte le composant (key) : ce verrou repart alors de zéro
-	const hasRungRef = useRef(remaining === 0);
+	const hasRungRef = useRef(remainingSeconds === 0);
 	useEffect(() => {
-		if (!withSound || remaining > 0 || hasRungRef.current) return;
+		if (!withSound || remainingSeconds > 0 || hasRungRef.current) return;
 		hasRungRef.current = true;
 		endOfTimeSound.play();
-	}, [remaining, withSound]);
+	}, [remainingSeconds, withSound]);
 
 	return (
 		<div
 			className={styles.timer}
 			data-large={large || undefined}
-			data-over={remaining === 0 || undefined}
+			data-over={remainingSeconds === 0 || undefined}
+			data-paused={isPaused || undefined}
 			role="timer"
-			aria-label={`${remaining} secondes restantes`}
+			aria-label={`${remainingSeconds} secondes restantes${isPaused ? ", en pause" : ""}`}
 		>
-			<span className={styles.seconds}>{remaining}</span>
+			{isPaused && (
+				<Pause
+					className={styles.pause}
+					aria-hidden
+				/>
+			)}
+			<span className={styles.seconds}>{remainingSeconds}</span>
 			<span className={styles.track}>
 				<span
 					className={styles.bar}
