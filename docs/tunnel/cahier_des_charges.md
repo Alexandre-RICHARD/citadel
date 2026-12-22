@@ -197,9 +197,9 @@ Les points possibles sont la somme des points des questions tirées, hors bonus.
 
 | Palier | Cible pour 300 points et 6 équipes | Bouton pour continuer | Bouton pour arrêter |
 | --- | --- | --- | --- |
-| 60 % | 30 | Continuer le quizz | Accepter la fin |
-| 80 % | 40 | Dévorer le quizz | On n’en peut plus |
-| 100 % | 50 | Nous sommes ACCROS au quizz | Pitié, qu’on nous sorte de là |
+| 60 % | 30 | Continuer le quiz | Accepter la fin |
+| 80 % | 40 | Dévorer le quiz | On n’en peut plus |
+| 100 % | 50 | Nous sommes ACCROS au quiz | Pitié, qu’on nous sorte de là |
 | 120 % | 60 | LA VICTOIRE SERA ÉCRASANTE | … ☠️ |
 
 ### Les règles des paliers

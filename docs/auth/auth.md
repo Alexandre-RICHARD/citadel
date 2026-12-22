@@ -93,10 +93,15 @@ CSRF : `SameSite=Lax`, mutations en `POST`/`PATCH`/`DELETE`, contrôle de l'en-t
 | `backlog_saga` | `user_id` obligatoire : une saga est toujours à son compte ; unicité `(user_id, name)` ; cascade |
 | `backlog_saga_collection` | `user_id` ; clé primaire `(user_id, collection_id)` ; cascade par le compte et par sa saga |
 | Tables TMDB (`backlog_movie`, `backlog_tv_show`, `backlog_tv_season`, `backlog_tv_episode`, `backlog_media_collection`) | Données communes, aucun lien |
+| `tunnel_theme` | `user_id` nullable : vide pour un thème public, inséré à la main ; unicité `(user_id, name)` ; cascade |
+| `tunnel_question`, `tunnel_game` | `user_id` obligatoire ; cascade. Une question peut être rangée dans un thème public |
+| `tunnel_team`, `tunnel_team_member`, `tunnel_game_theme`, `tunnel_game_question`, `tunnel_game_event` | Cascade par leur partie |
 
 Un jeu du backlog ne se range que dans une série IGDB ou une série de son propriétaire ; « Nouvelle série… » ne retrouve un nom que parmi celles-là. Un jeu en base (données IGDB) est à tous : celui du backlog d'un autre reste proposé par « Ajouter un jeu depuis la Citadel ».
 
 Les données du Backlog d'un utilisateur (suppression du compte ou du projet) sont supprimées par le serveur, dans une transaction, enfants d'abord : `backlog_user_game`, `backlog_user_version`, puis ses séries. `backlog_user_game.series_id` est en `RESTRICT` et son `CHECK` interdit `SET NULL` : l'ordre des cascades ne doit rien décider.
+
+Celles du Tunnel partent dans le même ordre, enfants d'abord : ses parties (et tout ce qui en dépend), ses questions, y compris celles rangées dans un thème public, puis ses thèmes privés. Les thèmes publics restent.
 
 ### 3.2 Tables de l'auth
 
@@ -197,13 +202,13 @@ Page `/auth/profile`, en cinq catégories qu'un menu à gauche propose (`SideNav
 ### 4.9 Suppression et export
 
 - **Suppression du compte** : mot de passe, plus un code de l'application d'authentification (ou un code de secours) si le compte en a une (`400` `SECOND_FACTOR_REQUIRED` sinon). Jamais le code par email : il demanderait un email de plus, et un compte qui n'a que ce facteur n'en doit pas, comme à la connexion par email. Immédiate et définitive, tout part par cascade ; email de confirmation. Les sauvegardes l'oublient en 3 mois au plus.
-- **Suppression des données d'un projet** : une case par projet, mot de passe ; le compte reste. `DELETE /auth/me/projects` vide en une fois les projets de sa liste (`game-death-counter`, `backlog`).
+- **Suppression des données d'un projet** : une case par projet, mot de passe ; le compte reste. `DELETE /auth/me/projects` vide en une fois les projets de sa liste (`game-death-counter`, `backlog`, `tunnel`).
 - **Export** : « Télécharger mes données » (`GET`, le cookie suffit) → un ZIP avec un CSV par table, toutes les lignes de l'utilisateur, sans aucun secret (ni hash, ni empreinte, ni secret TOTP). ZIP sans compression, fait sans bibliothèque.
 
 ### 4.10 Dans l'interface
 
 - **Homepage** : le bouton « Se connecter » du header mène à `/auth/login`. Connecté : icône + pseudo affiché (vers le profil) et bouton « Se déconnecter ».
-- **Backlog et Game Death Counter** : une petite icône de profil.
+- **Backlog, Game Death Counter et Le Tunnel** : une petite icône de profil.
 - Le projet `auth` n'apparaît ni dans la roue ni dans le pied de page.
 
 ### 4.11 Protection des endpoints et des projets

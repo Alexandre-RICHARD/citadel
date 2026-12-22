@@ -15,7 +15,8 @@ Tout ce qui reste à faire dans le dépôt, par grand sujet puis par thème, et 
 7. [Angers Irigo](#7-angers-irigo)
 8. [Tests end-to-end](#8-tests-end-to-end)
 9. [Satisfactory](#9-satisfactory)
-10. [À vérifier hors du dépôt](#10-à-vérifier-hors-du-dépôt)
+10. [Le Tunnel](#10-le-tunnel)
+11. [À vérifier hors du dépôt](#11-à-vérifier-hors-du-dépôt)
 
 ## 1. Général
 
@@ -313,7 +314,26 @@ Numéros d'origine gardés.
 
 - Endpoints écartés, faute de savoir quoi en suivre ni ce que ça apporterait : 1 getChatMessages, 18 getPipeJunctions, 20 getPump, 24 getPortal (même si on pourrait tenter de calculer la surface totale scannée), 25 getRadarTower, 26 getResourceSinkBuilding, 28 getHUBTerminal, 39 getStorageInv, 48 getSinkList, 60 getVehiclePaths, 62 getCreatures, 65 getMapMarkers, 68 getRecipes, 70 getTapes, 71 getUnlockItems, 75 getAll.
 
-## 10. À vérifier hors du dépôt
+## 10. Le Tunnel
+
+Les lots du [cahier des charges](../tunnel/cahier_des_charges.md#10-fonctionnalités), à finir dans l'ordre pour le 31 décembre : un lot terminé laisse un jeu qui fonctionne. Ce qui est déjà fait est dans [Le Tunnel, §1](../tunnel/tunnel.md#1-état).
+
+### 10.1 Lot 1
+
+- Parties : création (code, lien, QR code), options, choix des thèmes, tirage équilibré et sa réserve, partie de test ; menu « Mes parties » et « Rejoindre une partie ».
+- Équipes en mode classique (nom, couleur, membres) et ordre de passage, premier palier et lancement.
+- Moteur : journal d'événements, projection publique sans données interdites, flux SSE, actions de jeu non optimistes ([Le Tunnel, §2.3](../tunnel/tunnel.md#23-écritures)).
+- Jeu : choix du thème, affichage de la question, chrono avec son à zéro, Juste, Bonus, Faux, Continuer ou S'arrêter, encaissement automatique en fin de thème, annuler la dernière action pendant 10 secondes, ajustements, fin manuelle, classement, verrouillage.
+- Écrans : écran joueurs par code ou lien, scènes, retour au bon endroit après rechargement ; TV lisible depuis le salon, tablette du présentateur, couleur de l'équipe active, code permanent dans un coin.
+- Fiche de secours imprimable, dès le tirage.
+
+### 10.2 Lots 2 et 3
+
+- Lot 2 : tout le tableau du cahier, §10.
+- Lot 3 : tout le tableau du cahier, §10, sauf la saisie en série et les filtres de la page d'un thème, déjà faits.
+- Tests end-to-end du Tunnel, à la fin s'il reste du temps.
+
+## 11. À vérifier hors du dépôt
 
 Ce que le dépôt ne permet pas de savoir : réglages et actions sur le NAS, chez Brevo ou Cloudflare, dans Bitwarden. Une fois vérifié, le point est supprimé, ou devient une tâche dans sa section. Points relevés le 5 novembre 2026.
 

@@ -34,7 +34,7 @@ Deux composants portent des règles à retenir :
 
 - Un thème (`ThemeType`) est une liste de jetons : chaque clé devient une variable CSS préfixée par `--theme-` (`colorText` devient `var(--theme-colorText)`). Les jetons couvrent les fonds et surfaces, les bordures, les textes, les intentions (primaire, secondaire, accent, destructive : une teinte, sa version renforcée, son fond discret et le texte posé dessus), les polices, les arrondis et les coins coupés.
 - `ThemeProvider` pose les variables sur un élément. À la racine, il reçoit le thème complet ; imbriqué, seulement les valeurs à surcharger, le reste est hérité.
-- Chaque projet a son thème dans `theme/projectThemes/` : `citadelTheme` (la homepage et l'authentification), `gameDeathCounterTheme`, `backlogTheme`, `angersIrigoTheme`, `satisfactoryTheme`. Chacun existe en clair et en sombre, avec des valeurs partagées (polices, arrondis) et des couleurs par mode.
+- Chaque projet a son thème dans `theme/projectThemes/` : `citadelTheme` (la homepage et l'authentification), `gameDeathCounterTheme`, `backlogTheme`, `angersIrigoTheme`, `satisfactoryTheme`, `tunnelTheme`. Chacun existe en clair et en sombre, avec des valeurs partagées (polices, arrondis) et des couleurs par mode.
 - `useDocumentTheme` pose le thème du projet affiché sur `<html>` (portails, fond jusque dans les débordements). `resolveAmbianceTheme` en tire les ambiances de la homepage ([homepage, §2](../homepage/homepage.md#2-ambiances)).
 - Clair ou sombre : la préférence du système, sauf choix fait dans le projet, retenu dans le `localStorage` ([architecture, §5.2](../architecture/architecture.md#52-thème)).
 
@@ -42,7 +42,7 @@ Créer ou changer un thème : voir [architecture, §9.2](../architecture/archite
 
 ## 3. Polices et styles
 
-- Les polices sont hébergées dans `fonts/` (un woff2 latin par style), toutes déclarées dans `fonts.scss` : Chakra Petch, Cinzel, EB Garamond, Inter, JetBrains Mono, Nunito, Outfit, Overpass, Roboto, Unbounded. Le navigateur ne télécharge que celles qui s'affichent. Une nouvelle police s'ajoute ici, avec sa licence.
+- Les polices sont hébergées dans `fonts/` (un woff2 latin par style), toutes déclarées dans `fonts.scss` : Chakra Petch, Cinzel, EB Garamond, Figtree, Inter, JetBrains Mono, Nunito, Outfit, Overpass, Roboto, Unbounded. Le navigateur ne télécharge que celles qui s'affichent. Une nouvelle police s'ajoute ici, avec sa licence.
 - `styles/reset.scss` remet à zéro les styles du navigateur et coupe les animations et transitions si `prefers-reduced-motion` est actif.
 - `styles/global.scss` fixe `1 rem = 10 px` (`html { font-size: 62.5% }`), la police par défaut et le fond de la page, pris dans le thème.
 

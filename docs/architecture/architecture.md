@@ -50,7 +50,7 @@ Monorepo pnpm. Chaque projet du site (Game Death Counter, Backlog…) a le même
 
 - Code en anglais : types, champs, variables, valeurs des enums.
 - Commentaires en français. Ils disent pourquoi, et portent les règles métier délicates : le code fait référence. La doc de chaque projet en donne la vue d'ensemble et les décisions.
-- **Vouvoiement partout, sauf dans les emails** : le site, la console d'administration et les textes d'interface cités dans les docs vouvoient (« Votre profil », « Protégez votre compte »). Seuls les gabarits d'emails tutoient.
+- **Vouvoiement partout, sauf dans les emails** : le site, la console d'administration et les textes d'interface cités dans les docs vouvoient (« Votre profil », « Protégez votre compte »). Seuls les gabarits d'emails tutoient. Exception : l'interface du Tunnel, plus conviviale, parle à l'infinitif (« Afficher la question ») ; voir [Le Tunnel, §2.1](../tunnel/tunnel.md#21-ton-de-linterface).
 - Textes d'interface en français, écrits en dur, sans système de traduction. Seules les raisons d'erreur et les libellés de champs sont centralisés, en `Record<Enum, string>` pour être exhaustifs. Dans le JSX, apostrophe typographique (’) dans le texte visible (`react/no-unescaped-entities`).
 
 ### 2.2 Fichiers
@@ -327,7 +327,7 @@ Les mots du dépôt, dans l'ordre alphabétique. Ceux propres à un projet sont 
 | Parcours | Une suite d'étapes d'authentification qui s'étend sur plusieurs pages ou emails : inscription, connexion avec second facteur, mot de passe oublié… ([authentification, §4.1](../auth/auth.md#41-commun-à-tous-les-parcours)) |
 | Pré-prod | La copie de la prod, à la demande sur le NAS, où se répètent les déploiements et se teste la restauration ([infra, §1](../infra/infra.md#1-fonctionnement)) |
 | `prod:local` | Les images de prod lancées sur votre PC ([infra, §4](../infra/infra.md#4-commandes)) |
-| Projet | Une partie du site avec sa route, ses specs, son serveur et son front : Game Death Counter, Backlog, Angers Irigo, Satisfactory, Homepage, authentification |
+| Projet | Une partie du site avec sa route, ses specs, son serveur et son front : Game Death Counter, Backlog, Angers Irigo, Satisfactory, Le Tunnel, Homepage, authentification |
 | Specs | Le paquet `packages/specs` : le contrat entre le front et l'API (§3) |
 | TOS | Le système d'exploitation du NAS (TerraMaster OS) |
 | TOTP | Le code à 6 chiffres d'une application d'authentification, renouvelé toutes les 30 secondes |

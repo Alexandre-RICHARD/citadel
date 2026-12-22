@@ -44,7 +44,8 @@ La page tient dans l'écran, sans défilement global :
   - Game Death Counter : noir et braise, police à empattements, aucun arrondi, des braises qui montent (elles seules passent devant les blobs) ;
   - Backlog : violet et turquoise de son icône, police ronde, grands arrondis ;
   - Angers Irigo : anthracite et couleurs des lignes, police de signalétique, des bandes colorées qui glissent ;
-  - Satisfactory : cyan et orange industriels, police technique, angles coupés, une grille hexagonale.
+  - Satisfactory : cyan et orange industriels, police technique, angles coupés, une grille hexagonale ;
+  - Le Tunnel : bleu nuit et or des points en suspens, lettres rondes, des arches emboîtées qui viennent du fond comme un tunnel qu'on traverse.
 - Chaque ambiance existe en clair et en sombre. Intensité modérée ; `prefers-reduced-motion` coupe tout mouvement (lampe à lave figée, pas de fond de projet, simples fondus).
 - Le thème de chaque projet vit dans le design system ([architecture, §5.2](../architecture/architecture.md#52-thème)) : la homepage en tire ses ambiances (`resolveAmbianceTheme`), ajouter un projet ne la touche pas.
 
