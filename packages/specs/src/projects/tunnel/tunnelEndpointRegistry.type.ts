@@ -19,6 +19,7 @@ import type { CreateQuestion } from "./endpoint/questions/createQuestion/createQ
 import type { DeleteQuestion } from "./endpoint/questions/deleteQuestion/deleteQuestionEndpoint.interface.ts";
 import type { GetThemeQuestions } from "./endpoint/questions/getThemeQuestions/getThemeQuestionsEndpoint.interface.ts";
 import type { UpdateQuestion } from "./endpoint/questions/updateQuestion/updateQuestionEndpoint.interface.ts";
+import type { GetRecap } from "./endpoint/recap/getRecap/getRecapEndpoint.interface.ts";
 import type { DeleteTeam } from "./endpoint/teams/deleteTeam/deleteTeamEndpoint.interface.ts";
 import type { UpdateTeam } from "./endpoint/teams/updateTeam/updateTeamEndpoint.interface.ts";
 import type { CreateTheme } from "./endpoint/themes/createTheme/createThemeEndpoint.interface.ts";
@@ -41,6 +42,7 @@ export type TunnelEndpointRegistry =
 	| GetHostGame
 	| GetMyGames
 	| GetPublicGame
+	| GetRecap
 	| GetThemeQuestions
 	| ImportQuestions
 	| PlayAction

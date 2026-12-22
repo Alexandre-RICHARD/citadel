@@ -7,4 +7,6 @@ export enum HostDialogEnum {
 	ADJUST_SCORE = "adjust_score",
 	FINISH_GAME = "finish_game",
 	LOCK_RESULT = "lock_result",
+	START_FREE_PLAY = "start_free_play",
+	CLOSE_GAME = "close_game",
 }

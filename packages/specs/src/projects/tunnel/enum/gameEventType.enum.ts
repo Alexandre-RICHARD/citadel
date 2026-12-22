@@ -23,5 +23,7 @@ export enum GameEventTypeEnum {
 	SCENE_CHANGED = "scene_changed",
 	GAME_FINISHED = "game_finished",
 	RESULT_LOCKED = "result_locked",
+	FREE_PLAY_STARTED = "free_play_started",
+	GAME_CLOSED = "game_closed",
 	ACTION_UNDONE = "action_undone",
 }

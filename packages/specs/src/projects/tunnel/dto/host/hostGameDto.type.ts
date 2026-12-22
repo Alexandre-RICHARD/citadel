@@ -11,13 +11,15 @@ import type { UndoableActionDto } from "./undoableActionDto.type.ts";
 // lastSeq : le numéro du dernier événement, renvoyé avec chaque action de jeu (un double appui arrive périmé).
 // scene : ce qu'affiche la TV. viewerCount : les écrans joueurs connectés. serverNow : l'heure du serveur, d'où
 // l'écran déduit l'écart avec sa propre horloge pour le chrono. tiers : vide en brouillon. cheatAttemptCount : les
-// tentatives de triche depuis le démarrage du serveur (le « i » rougit quand il augmente)
+// tentatives de triche depuis le démarrage du serveur (le « i » rougit quand il augmente). freePlay : le hors
+// compétition a été ouvert (le statut reste « verrouillée » ; les scores restent ceux du verrouillage)
 export type HostGameDto = {
 	id: number;
 	name: string;
 	code: string;
 	recapToken: string;
 	status: GameStatusEnum;
+	freePlay: boolean;
 	settings: GameSettingsDto;
 	drawnAt: string | null;
 	startedAt: string | null;

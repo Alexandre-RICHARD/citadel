@@ -22,4 +22,6 @@ export enum GameActionEnum {
 	SHOW_SCENE = "show_scene",
 	FINISH_GAME = "finish_game",
 	LOCK_RESULT = "lock_result",
+	START_FREE_PLAY = "start_free_play",
+	CLOSE_GAME = "close_game",
 }

@@ -86,6 +86,8 @@ export const gameActionSchema = z.discriminatedUnion(
 		}),
 		z.object({ type: z.literal(GameActionEnum.FINISH_GAME) }),
 		z.object({ type: z.literal(GameActionEnum.LOCK_RESULT) }),
+		z.object({ type: z.literal(GameActionEnum.START_FREE_PLAY) }),
+		z.object({ type: z.literal(GameActionEnum.CLOSE_GAME) }),
 	],
 	{
 		message: `Type should be one of: ${Object.values(GameActionEnum).join(", ")}`,
