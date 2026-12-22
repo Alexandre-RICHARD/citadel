@@ -8,6 +8,17 @@ export const tunnelFieldLabels: Readonly<Record<string, string>> = {
 	answer: "la réponse",
 	explanation: "l'explication",
 	hostNote: "la note du présentateur",
+	// Une partie
+	timerEnabled: "le chrono",
+	maxQuestionsPerTheme: "le nombre de questions par thème",
+	excludeUsedQuestions: "l'exclusion des questions utilisées",
+	isTest: "la partie de test",
+	firstTierPercent: "le premier palier",
+	themeIds: "la liste des thèmes",
+	members: "les membres",
+	teamIds: "la liste des équipes",
+	points: "les points",
+	reason: "le motif",
 	// Le fichier d'import
 	format: "le format",
 	version: "la version",

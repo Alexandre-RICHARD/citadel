@@ -7,6 +7,11 @@ export const tunnelQueryKeys = {
 	themeList: () => [ROOT, "themeList"] as const,
 	themeQuestions: (themeId: number) =>
 		[ROOT, "themeQuestions", themeId] as const,
+	gameList: () => [ROOT, "gameList"] as const,
+	// Toute la partie vue par son présentateur, tenue à jour par son flux SSE
+	hostGame: (gameId: number) => [ROOT, "hostGame", gameId] as const,
+	// La projection publique d'une partie, pour l'écran joueurs
+	publicGame: (code: string) => [ROOT, "publicGame", code] as const,
 	// Une seule mutation à la fois par action et par élément
 	mutation: (action: string, id?: number) =>
 		id === undefined ? [ROOT, action] : [ROOT, action, id],

@@ -1,0 +1,77 @@
+import type { HostGameDto } from "@citadel/specs/src/projects/tunnel/dto/host/hostGameDto.type";
+import { GameEventTypeEnum } from "@citadel/specs/src/projects/tunnel/enum/gameEventType.enum";
+import { GameStatusEnum } from "@citadel/specs/src/projects/tunnel/enum/gameStatus.enum";
+import { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.enum";
+import { TurnPhaseEnum } from "@citadel/specs/src/projects/tunnel/enum/turnPhase.enum";
+import { describe, expect, it } from "vitest";
+
+import { fromHostGameDtoToHostGameFm } from "./fromHostGameDtoToHostGameFm";
+
+const SERVER_NOW = "2026-12-31T22:00:10.000Z";
+
+function buildGame(overrides: Partial<HostGameDto>): HostGameDto {
+	return {
+		id: 1,
+		name: "Nouvel an",
+		code: "ABCD2345",
+		recapToken: "x".repeat(24),
+		status: GameStatusEnum.RUNNING,
+		settings: {
+			timerEnabled: true,
+			maxQuestionsPerTheme: 10,
+			excludeUsedQuestions: true,
+			isTest: false,
+			firstTierPercent: 60,
+		},
+		drawnAt: SERVER_NOW,
+		themes: [],
+		teams: [],
+		play: null,
+		lastSeq: 3,
+		undoable: null,
+		scene: SceneEnum.BOARD,
+		viewerCount: 0,
+		serverNow: SERVER_NOW,
+		...overrides,
+	};
+}
+
+describe("fromHostGameDtoToHostGameFm.ts", () => {
+	describe("local times", () => {
+		it("SHOULD bring the question and undo times to the screen clock WHEN the clocks differ by 2 s", () => {
+			const game = buildGame({
+				play: {
+					phase: TurnPhaseEnum.QUESTION_SHOWN,
+					activeTeamId: 1,
+					themeId: 1,
+					questionId: 1,
+					shownAt: "2026-12-31T22:00:08.000Z",
+					wrongForbidden: false,
+					successCount: 0,
+					turnNumber: 1,
+				},
+				undoable: {
+					type: GameEventTypeEnum.THEME_CHOSEN,
+					expiresAt: "2026-12-31T22:00:15.000Z",
+				},
+			});
+			const receivedAtMs = Date.parse(SERVER_NOW) - 2000;
+
+			const fm = fromHostGameDtoToHostGameFm(game, receivedAtMs);
+
+			expect(fm.play?.shownAtMs).toBe(Date.parse("2026-12-31T22:00:06.000Z"));
+			expect(fm.undoable?.expiresAtMs).toBe(
+				Date.parse("2026-12-31T22:00:13.000Z"),
+			);
+		});
+
+		it("SHOULD keep play and undoable empty WHEN the game is a draft", () => {
+			const fm = fromHostGameDtoToHostGameFm(
+				buildGame({ status: GameStatusEnum.DRAFT }),
+			);
+
+			expect(fm.play).toBeNull();
+			expect(fm.undoable).toBeNull();
+		});
+	});
+});
