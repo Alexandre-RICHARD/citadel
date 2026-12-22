@@ -2,7 +2,7 @@ import type { PublicGameDto } from "@citadel/specs/src/projects/tunnel/dto/publi
 import { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.enum";
 
 import type { PublicGameFm } from "./publicGameFm.type";
-import { toLocalTime } from "./toLocalTime";
+import { toLocalTimer } from "./toLocalTimer";
 
 export function fromPublicGameDtoToPublicGameFm(
 	game: PublicGameDto,
@@ -17,14 +17,7 @@ export function fromPublicGameDtoToPublicGameFm(
 		scene: {
 			...question,
 			timer:
-				timer === null
-					? null
-					: {
-							durationSeconds: timer.durationSeconds,
-							endsAtMs:
-								toLocalTime(timer.shownAt, serverNow, receivedAtMs) +
-								timer.durationSeconds * 1000,
-						},
+				timer === null ? null : toLocalTimer(timer, serverNow, receivedAtMs),
 		},
 	};
 }

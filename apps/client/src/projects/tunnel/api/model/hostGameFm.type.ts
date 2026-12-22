@@ -1,6 +1,8 @@
 import type { HostGameDto } from "@citadel/specs/src/projects/tunnel/dto/host/hostGameDto.type";
 import type { GameEventTypeEnum } from "@citadel/specs/src/projects/tunnel/enum/gameEventType.enum";
 
+import type { LocalTimerFm } from "./localTimerFm.type";
+
 type HostPlay = NonNullable<HostGameDto["play"]>;
 
 /**
@@ -9,12 +11,9 @@ type HostPlay = NonNullable<HostGameDto["play"]>;
  */
 export type HostGameFm = Omit<
 	HostGameDto,
-	"play" | "undoable" | "serverNow"
+	"play" | "undoable" | "serverNow" | "startedAt"
 > & {
-	play:
-		| (Omit<HostPlay, "shownAt"> & {
-				shownAtMs: number | null;
-		  })
-		| null;
+	startedAtMs: number | null;
+	play: (Omit<HostPlay, "timer"> & { timer: LocalTimerFm | null }) | null;
 	undoable: { type: GameEventTypeEnum; expiresAtMs: number } | null;
 };

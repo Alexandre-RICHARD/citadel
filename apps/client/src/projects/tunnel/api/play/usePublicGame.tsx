@@ -4,6 +4,8 @@ import { HttpMethodEnum } from "@citadel/specs/src/specUtils/httpMethod.enum";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 
 import { fetchHandler } from "../../../../common/api/fetch/fetchHandler";
+import { deviceHeaders } from "../../helper/device/deviceHeaders";
+import { getDeviceId } from "../../helper/device/getDeviceId";
 import { useGameEventStream } from "../live/useGameEventStream";
 import { fromPublicGameDtoToPublicGameFm } from "../model/fromPublicGameDtoToPublicGameFm";
 import type { PublicGameFm } from "../model/publicGameFm.type";
@@ -11,18 +13,21 @@ import { tunnelQueryKeys } from "../tunnelQueryKeys";
 
 /**
  * La partie vue par un écran joueurs, par son code seul, tenue à jour par le flux SSE. Une partie clôturée ou
- * supprimée est relue, d'où une erreur « n'existe plus »
+ * supprimée est relue, d'où une erreur « n'existe plus » ; un flux refusé aussi (salle pleine), d'où le message
+ * adapté. L'appareil se présente par son identifiant : en-tête pour l'API, paramètre pour le flux
  */
 export function usePublicGame(code: string): PublicGameFm {
 	const queryClient = useQueryClient();
+	function reread() {
+		void queryClient.invalidateQueries({
+			queryKey: tunnelQueryKeys.publicGame(code),
+		});
+	}
 	useGameEventStream(
-		`${ApiPrefixEnum.TUNNEL}/play/${code}/stream`,
+		`${ApiPrefixEnum.TUNNEL}/play/${code}/stream?device=${encodeURIComponent(getDeviceId())}`,
 		tunnelQueryKeys.publicGame(code),
-		() => {
-			void queryClient.invalidateQueries({
-				queryKey: tunnelQueryKeys.publicGame(code),
-			});
-		},
+		reread,
+		{ signalQueryKey: tunnelQueryKeys.gameSignal(code), onRefused: reread },
 	);
 	return useSuspenseQuery({
 		queryKey: tunnelQueryKeys.publicGame(code),
@@ -35,7 +40,7 @@ export function usePublicGame(code: string): PublicGameFm {
 						protected: false,
 						pathParams: { code },
 					},
-					{ signal },
+					{ signal, headers: deviceHeaders() },
 				)
 			).data,
 		staleTime: Number.POSITIVE_INFINITY,

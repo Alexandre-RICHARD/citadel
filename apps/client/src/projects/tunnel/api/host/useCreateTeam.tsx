@@ -36,6 +36,7 @@ export function useCreateTeam(gameId: number) {
 						...team,
 						id: temporaryId,
 						playOrder: game.teams.length + 1,
+						isPaused: false,
 						score: 0,
 						adjustments: [],
 					},

@@ -17,6 +17,8 @@ type Options = {
 	urlDomain?: string;
 	// Fourni par TanStack Query pour interrompre une requête devenue inutile
 	signal?: AbortSignal;
+	// En-têtes propres à un projet (l'appareil d'un écran joueurs du Tunnel…)
+	headers?: Record<string, string>;
 };
 
 type ErrorBody = Pick<ApiError, "code" | "issues">;
@@ -40,7 +42,11 @@ async function readErrorBody(response: Response): Promise<ErrorBody> {
 
 export async function fetchHandler<Spec extends EndpointModel>(
 	request: Spec["request"],
-	{ urlDomain = API_BASE_URL, signal }: Options = {},
+	{
+		urlDomain = API_BASE_URL,
+		signal,
+		headers: extraHeaders = {},
+	}: Options = {},
 ): Promise<Spec["response"]> {
 	const urlWithPathParams = insertParamsInRequestUrl({
 		baseUrl: request.url,
@@ -55,7 +61,7 @@ export async function fetchHandler<Spec extends EndpointModel>(
 		request.body !== null;
 
 	// Sans corps, pas de Content-Type : un GET reste une requête simple, sans preflight CORS
-	const headers = new Headers();
+	const headers = new Headers(extraHeaders);
 	if (hasBody) headers.set("Content-Type", "application/json");
 
 	let response: Response;

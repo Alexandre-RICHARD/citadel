@@ -22,4 +22,7 @@ export const tunnelErrorReasons: Record<TunnelErrorCodeEnum, string> = {
 		"une autre action vient de passer, l'écran se met à jour",
 	[TunnelErrorCodeEnum.ACTION_NOT_ALLOWED]:
 		"cette action n'est plus possible à ce moment du jeu",
+	[TunnelErrorCodeEnum.JOIN_BLOCKED]:
+		"trop de codes erronés depuis cet appareil, réessayer dans quelques minutes",
+	[TunnelErrorCodeEnum.ROOM_FULL]: "la salle est pleine",
 };

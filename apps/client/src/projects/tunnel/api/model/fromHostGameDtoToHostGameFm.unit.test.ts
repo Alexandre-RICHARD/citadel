@@ -24,13 +24,16 @@ function buildGame(overrides: Partial<HostGameDto>): HostGameDto {
 			firstTierPercent: 60,
 		},
 		drawnAt: SERVER_NOW,
+		startedAt: "2026-12-31T21:00:10.000Z",
 		themes: [],
 		teams: [],
 		play: null,
+		tiers: null,
 		lastSeq: 3,
 		undoable: null,
 		scene: SceneEnum.BOARD,
 		viewerCount: 0,
+		cheatAttemptCount: 0,
 		serverNow: SERVER_NOW,
 		...overrides,
 	};
@@ -38,14 +41,18 @@ function buildGame(overrides: Partial<HostGameDto>): HostGameDto {
 
 describe("fromHostGameDtoToHostGameFm.ts", () => {
 	describe("local times", () => {
-		it("SHOULD bring the question and undo times to the screen clock WHEN the clocks differ by 2 s", () => {
+		it("SHOULD bring the timer, start and undo times to the screen clock WHEN the clocks differ by 2 s", () => {
 			const game = buildGame({
 				play: {
 					phase: TurnPhaseEnum.QUESTION_SHOWN,
 					activeTeamId: 1,
 					themeId: 1,
 					questionId: 1,
-					shownAt: "2026-12-31T22:00:08.000Z",
+					timer: {
+						endsAt: "2026-12-31T22:00:38.000Z",
+						durationSeconds: 30,
+						pausedRemainingMs: null,
+					},
 					wrongForbidden: false,
 					successCount: 0,
 					turnNumber: 1,
@@ -59,7 +66,10 @@ describe("fromHostGameDtoToHostGameFm.ts", () => {
 
 			const fm = fromHostGameDtoToHostGameFm(game, receivedAtMs);
 
-			expect(fm.play?.shownAtMs).toBe(Date.parse("2026-12-31T22:00:06.000Z"));
+			expect(fm.play?.timer?.endsAtMs).toBe(
+				Date.parse("2026-12-31T22:00:36.000Z"),
+			);
+			expect(fm.startedAtMs).toBe(Date.parse("2026-12-31T21:00:08.000Z"));
 			expect(fm.undoable?.expiresAtMs).toBe(
 				Date.parse("2026-12-31T22:00:13.000Z"),
 			);

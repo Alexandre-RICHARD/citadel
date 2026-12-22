@@ -1,13 +1,15 @@
 import type { PublicGameDto } from "@citadel/specs/src/projects/tunnel/dto/public/publicGameDto.type";
 import type { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.enum";
 
+import type { LocalTimerFm } from "./localTimerFm.type";
+
 type PublicScene = PublicGameDto["scene"];
 
 type QuestionScene = Extract<PublicScene, { type: SceneEnum.QUESTION }>;
 
-// La fin du chrono, ramenée à l'horloge de l'écran (en millisecondes)
+// Le chrono, ramené à l'horloge de l'écran
 type LocalQuestionScene = Omit<QuestionScene, "timer"> & {
-	timer: { endsAtMs: number; durationSeconds: number } | null;
+	timer: LocalTimerFm | null;
 };
 
 // La partie vue par un écran joueurs

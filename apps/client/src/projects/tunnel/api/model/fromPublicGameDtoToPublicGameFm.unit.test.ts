@@ -19,6 +19,7 @@ function buildGame(scene: PublicGameDto["scene"]): PublicGameDto {
 		themes: [],
 		teams: [],
 		activeTeamId: 1,
+		nextTier: { percent: 60, target: 12 },
 		scene,
 		serverNow: SERVER_NOW,
 	};
@@ -36,7 +37,11 @@ describe("fromPublicGameDtoToPublicGameFm.ts", () => {
 				points: 1,
 				pointsAtStake: 1,
 				statement: "?",
-				timer: { shownAt: "2026-12-31T22:00:05.000Z", durationSeconds: 20 },
+				timer: {
+					endsAt: "2026-12-31T22:00:25.000Z",
+					durationSeconds: 20,
+					pausedRemainingMs: null,
+				},
 			});
 
 			const fm = fromPublicGameDtoToPublicGameFm(game, Date.parse(SERVER_NOW));

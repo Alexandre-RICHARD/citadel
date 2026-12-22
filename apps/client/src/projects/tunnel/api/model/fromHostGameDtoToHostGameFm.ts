@@ -2,14 +2,19 @@ import type { HostGameDto } from "@citadel/specs/src/projects/tunnel/dto/host/ho
 
 import type { HostGameFm } from "./hostGameFm.type";
 import { toLocalTime } from "./toLocalTime";
+import { toLocalTimer } from "./toLocalTimer";
 
 export function fromHostGameDtoToHostGameFm(
 	game: HostGameDto,
 	receivedAtMs = Date.now(),
 ): HostGameFm {
-	const { serverNow, play, undoable, ...rest } = game;
+	const { serverNow, play, undoable, startedAt, ...rest } = game;
 	return {
 		...rest,
+		startedAtMs:
+			startedAt === null
+				? null
+				: toLocalTime(startedAt, serverNow, receivedAtMs),
 		play:
 			play === null
 				? null
@@ -21,10 +26,10 @@ export function fromHostGameDtoToHostGameFm(
 						wrongForbidden: play.wrongForbidden,
 						successCount: play.successCount,
 						turnNumber: play.turnNumber,
-						shownAtMs:
-							play.shownAt === null
+						timer:
+							play.timer === null
 								? null
-								: toLocalTime(play.shownAt, serverNow, receivedAtMs),
+								: toLocalTimer(play.timer, serverNow, receivedAtMs),
 					},
 		undoable:
 			undoable === null
