@@ -1,0 +1,51 @@
+.colorPicker {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 0.8rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: vars.$textMuted;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1.2rem;
+  cursor: pointer;
+
+  &:has(input:focus-visible) {
+    outline: 3px solid vars.$text;
+    outline-offset: 2px;
+  }
+
+  &[data-taken] {
+    cursor: not-allowed;
+    opacity: 0.25;
+  }
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}

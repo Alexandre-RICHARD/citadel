@@ -1,0 +1,94 @@
+.importPreviewPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: vars.$radius;
+  background: vars.$card;
+  overflow: hidden;
+  font-size: 1.5rem;
+
+  th,
+  td {
+    padding: 1rem 1.4rem;
+    text-align: left;
+    border-bottom: 2px solid vars.$lineSoft;
+  }
+
+  thead th {
+    color: vars.$textMuted;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody th {
+    font-weight: 700;
+  }
+
+  tr[data-unknown] {
+    color: vars.$danger;
+  }
+}
+
+.numberCell {
+  text-align: right !important;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  width: 7rem;
+}
+
+.levelHeader {
+  display: inline-flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.themeCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.total {
+  color: vars.$teal;
+}
+
+.errors {
+  padding: 1.6rem 2rem;
+  border: 2px solid vars.$danger;
+  border-radius: vars.$radius;
+  background: vars.$dangerSubtle;
+}
+
+.errorsTitle {
+  margin: 0 0 0.8rem;
+  color: vars.$danger;
+  font-weight: 800;
+  font-size: 1.5rem;
+}
+
+.errorList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 2rem;
+  list-style: disc;
+  font-size: 1.4rem;
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

@@ -1,0 +1,41 @@
+.questionForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  padding: 2rem;
+  border: 2px solid vars.$teal;
+  border-radius: vars.$radius;
+  background: vars.$card;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 700;
+  font-size: 1.8rem;
+}
+
+.optionalFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr));
+  gap: 1.6rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  > :first-child {
+    margin-right: auto;
+  }
+}

@@ -1,0 +1,106 @@
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 3.2rem;
+  padding: 2.4rem 0 1.2rem;
+
+  @media (width < 640px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.6rem;
+  }
+}
+
+// Les arches s'allument une à une, de la plus petite à la plus grande, comme à l'entrée du tunnel
+.heroArches path {
+  animation: lightUp 0.5s ease-out both;
+
+  @for $index from 1 through 4 {
+    &:nth-child(#{$index}) {
+      animation-delay: #{0.15 + $index * 0.18}s;
+    }
+  }
+}
+
+@keyframes lightUp {
+  from {
+    stroke: vars.$line;
+  }
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: clamp(3.6rem, 7vw, 6.4rem);
+  line-height: 1;
+}
+
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(30rem, 1fr));
+  gap: 1.6rem;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 2rem;
+  border: 2px solid transparent;
+  border-radius: vars.$radius;
+  background: vars.$card;
+  color: vars.$text;
+  text-decoration: none;
+
+  &:hover {
+    border-color: vars.$teal;
+  }
+
+  &:focus-visible {
+    outline: 3px solid vars.$teal;
+    outline-offset: 2px;
+  }
+}
+
+.entryIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.2rem;
+  height: 5.2rem;
+  flex-shrink: 0;
+  border-radius: 1.4rem;
+  background: vars.$tealSubtle;
+  color: vars.$teal;
+}
+
+.entryText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.entryTitle {
+  font-family: vars.$display;
+  font-weight: 700;
+  font-size: 1.8rem;
+}
+
+.entryDescription {
+  color: vars.$textMuted;
+  font-size: 1.4rem;
+  line-height: 1.4;
+}
+
+.entryChevron {
+  flex-shrink: 0;
+  color: vars.$textSubtle;
+}

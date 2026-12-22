@@ -1,0 +1,23 @@
+// Les valeurs viennent du thème du projet (design system, projectThemes/tunnelTheme.ts), en clair ou en sombre
+$night: var(--theme-colorBackground);
+$card: var(--theme-colorSurface);
+$cardRaised: var(--theme-colorSurfaceRaised);
+$sunken: var(--theme-colorSurfaceSunken);
+$line: var(--theme-colorBorder);
+$lineSoft: var(--theme-colorBorderSoft);
+$text: var(--theme-colorText);
+$textMuted: var(--theme-colorTextMuted);
+$textSubtle: var(--theme-colorTextSubtle);
+$teal: var(--theme-colorPrimaryHue);
+$tealStrong: var(--theme-colorPrimaryStrong);
+$tealSubtle: var(--theme-colorPrimarySubtle);
+$onTeal: var(--theme-colorPrimaryContent);
+// En suspens : l'or des points pas encore encaissés
+$pending: var(--theme-colorAccentHue);
+$pendingSubtle: var(--theme-colorAccentSubtle);
+$danger: var(--theme-colorDestructiveHue);
+$dangerStrong: var(--theme-colorDestructiveStrong);
+$dangerSubtle: var(--theme-colorDestructiveSubtle);
+$overlay: var(--theme-colorOverlay);
+$display: var(--theme-fontFamilySecondary);
+$radius: var(--theme-radiusL);

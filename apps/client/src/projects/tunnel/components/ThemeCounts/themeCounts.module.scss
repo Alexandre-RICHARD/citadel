@@ -1,0 +1,28 @@
+.themeCounts {
+  display: flex;
+  gap: 1.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.6rem;
+  border-radius: 0.8rem;
+  background: vars.$sunken;
+
+  &[data-empty] {
+    opacity: 0.45;
+  }
+}
+
+// Figtree plutôt qu'Unbounded pour les petits nombres : le 0 rond d'Unbounded se lirait comme un O
+.number {
+  font-weight: 800;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 1.4ch;
+}

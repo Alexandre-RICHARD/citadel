@@ -1,0 +1,44 @@
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.2rem 2rem;
+
+  @media (width < 420px) {
+    padding: 1rem 1.2rem;
+  }
+  border-bottom: 2px solid vars.$lineSoft;
+}
+
+.start,
+.end {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  color: vars.$text;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 3px solid vars.$teal;
+    outline-offset: 4px;
+    border-radius: 0.8rem;
+  }
+}
+
+.brandName {
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 2rem;
+  white-space: nowrap;
+
+  @media (width < 420px) {
+    font-size: 1.7rem;
+  }
+}

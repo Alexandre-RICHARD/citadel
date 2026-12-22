@@ -1,4 +1,5 @@
 import { TransitionEffectEnum } from "../transitionEffect.enum";
+import { createArchesPainter } from "./createArchesPainter";
 import { createFirePainter } from "./createFirePainter";
 import { createHexesPainter } from "./createHexesPainter";
 import { createHexPainter } from "./createHexPainter";
@@ -17,4 +18,5 @@ export const transitionPainters: Record<
 	[TransitionEffectEnum.Tiles]: createTilesPainter,
 	[TransitionEffectEnum.Tram]: createTramPainter,
 	[TransitionEffectEnum.Fire]: createFirePainter,
+	[TransitionEffectEnum.Arches]: createArchesPainter,
 };

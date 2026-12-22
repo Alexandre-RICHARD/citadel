@@ -1,0 +1,65 @@
+.difficultyPicker {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 0.8rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: vars.$textMuted;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.8rem;
+}
+
+.option {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.2rem;
+  border: 2px solid vars.$line;
+  border-radius: 1.4rem;
+  cursor: pointer;
+
+  > svg {
+    grid-row: span 2;
+  }
+
+  &[data-selected] {
+    border-color: vars.$teal;
+    background: vars.$tealSubtle;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 3px solid vars.$teal;
+    outline-offset: 2px;
+  }
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.name {
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.points {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: vars.$textMuted;
+}

@@ -1,0 +1,100 @@
+.formatGuide {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 2rem;
+
+  @media (width < 860px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  padding: 2rem;
+  border-radius: vars.$radius;
+  background: vars.$card;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 700;
+  font-size: 1.8rem;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding-left: 2rem;
+  list-style: disc;
+  color: vars.$textMuted;
+  font-size: 1.4rem;
+  line-height: 1.45;
+
+  code {
+    color: vars.$text;
+    font-weight: 600;
+  }
+}
+
+.exampleHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.example {
+  margin: 0;
+  padding: 1.4rem;
+  overflow-x: auto;
+  border-radius: 1.2rem;
+  background: vars.$sunken;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.themeIds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 40rem;
+  overflow-y: auto;
+}
+
+.themeId {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.themeName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.idValue {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 700;
+  color: vars.$teal;
+}

@@ -1,0 +1,12 @@
+.arches {
+  display: block;
+  flex-shrink: 0;
+}
+
+.lit {
+  stroke: vars.$teal;
+}
+
+.unlit {
+  stroke: vars.$line;
+}

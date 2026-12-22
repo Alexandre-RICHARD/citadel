@@ -5,4 +5,5 @@ export enum ProjectsEnum {
 	GameDeathCount = "gameDeathCounter",
 	Homepage = "homepage",
 	Satisfactory = "satisfactory",
+	Tunnel = "tunnel",
 }

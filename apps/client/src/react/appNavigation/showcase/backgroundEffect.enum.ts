@@ -8,4 +8,6 @@ export enum BackgroundEffectEnum {
 	Stripes = "stripes",
 	// Une grille hexagonale et ses cases qui s'allument
 	HexGrid = "hexGrid",
+	// Des arches emboîtées qui viennent du fond, comme un tunnel
+	Arches = "arches",
 }

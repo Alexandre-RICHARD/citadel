@@ -10,4 +10,6 @@ export enum TransitionEffectEnum {
 	Tram = "tram",
 	// Un rideau sombre qui monte, bordé de braises
 	Fire = "fire",
+	// Des arches emboîtées qui s'ouvrent l'une dans l'autre, comme l'entrée d'un tunnel
+	Arches = "arches",
 }

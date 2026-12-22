@@ -1,0 +1,75 @@
+.themeCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  padding: 1.8rem;
+  border: 2px solid transparent;
+  border-radius: vars.$radius;
+  background: vars.$card;
+
+  &:hover {
+    border-color: vars.$teal;
+  }
+
+  &:has(.name:focus-visible) {
+    outline: 3px solid vars.$teal;
+    outline-offset: 2px;
+  }
+}
+
+.editing {
+  grid-column: 1 / -1;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+}
+
+// Le lien couvre toute la carte ; les boutons passent par-dessus
+.name {
+  color: vars.$text;
+  font-family: vars.$display;
+  font-weight: 700;
+  font-size: 1.8rem;
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  outline: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.summary {
+  margin: 0;
+  color: vars.$textMuted;
+  font-size: 1.4rem;
+  font-weight: 500;
+}

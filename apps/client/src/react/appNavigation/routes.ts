@@ -78,6 +78,19 @@ const routes: Record<ProjectsEnum, RouteObject> = {
 		} satisfies RouteMeta,
 		index: true,
 	},
+	[ProjectsEnum.Tunnel]: {
+		path: `${projects[ProjectsEnum.Tunnel].path}/*`,
+		lazy: async () => {
+			const { Tunnel } = await projectLoaders[ProjectsEnum.Tunnel]();
+			return { Component: Tunnel };
+		},
+		handle: {
+			project: ProjectsEnum.Tunnel,
+			documentTitle: projects[ProjectsEnum.Tunnel].documentTitle,
+			favicon: projects[ProjectsEnum.Tunnel].favicon,
+			basePath: projects[ProjectsEnum.Tunnel].path,
+		} satisfies RouteMeta,
+	},
 	[ProjectsEnum.Auth]: {
 		path: `${projects[ProjectsEnum.Auth].path}/*`,
 		lazy: async () => {

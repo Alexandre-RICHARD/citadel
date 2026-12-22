@@ -3,6 +3,7 @@ import { backlogTheme } from "@citadel/design-system/src/theme/projectThemes/bac
 import { citadelTheme } from "@citadel/design-system/src/theme/projectThemes/citadelTheme";
 import { gameDeathCounterTheme } from "@citadel/design-system/src/theme/projectThemes/gameDeathCounterTheme";
 import { satisfactoryTheme } from "@citadel/design-system/src/theme/projectThemes/satisfactoryTheme";
+import { tunnelTheme } from "@citadel/design-system/src/theme/projectThemes/tunnelTheme";
 
 import type { ProjectDictionary } from "./projectDictionary.type";
 import { ProjectsEnum } from "./projects.enum";
@@ -10,6 +11,7 @@ import { angersIrigoShowcase } from "./showcase/angersIrigoShowcase";
 import { backlogShowcase } from "./showcase/backlogShowcase";
 import { gameDeathCounterShowcase } from "./showcase/gameDeathCounterShowcase";
 import { satisfactoryShowcase } from "./showcase/satisfactoryShowcase";
+import { tunnelShowcase } from "./showcase/tunnelShowcase";
 
 // La fiche de chaque projet. L'ordre est celui de la roue de la homepage
 export const projects: Record<ProjectsEnum, ProjectDictionary> = {
@@ -67,6 +69,19 @@ export const projects: Record<ProjectsEnum, ProjectDictionary> = {
 		illustration: "/favicon/angersIrigo.png",
 		theme: angersIrigoTheme,
 		showcase: angersIrigoShowcase,
+		requiresAccount: false,
+	},
+	[ProjectsEnum.Tunnel]: {
+		id: ProjectsEnum.Tunnel,
+		path: "/tunnel",
+		name: "Le Tunnel",
+		documentTitle: "Le Tunnel",
+		favicon: "/favicon/tunnel.ico",
+		illustration: "/favicon/tunnel.png",
+		theme: tunnelTheme,
+		showcase: tunnelShowcase,
+		// Mixte : la banque et les parties demandent un compte, regarder une partie avec son code non.
+		// Ses pages se gardent chacune, comme celles des comptes
 		requiresAccount: false,
 	},
 	// Les comptes, partagés par tous les projets : dans l'ambiance de la homepage, ni dans la roue ni dans le pied de page

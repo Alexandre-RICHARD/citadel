@@ -1,0 +1,49 @@
+.themeForm {
+  display: flex;
+  gap: 2rem;
+  padding: 2rem;
+  border: 2px solid vars.$teal;
+  border-radius: vars.$radius;
+  background: vars.$card;
+
+  @media (width < 640px) {
+    flex-direction: column;
+  }
+}
+
+.preview {
+  flex-shrink: 0;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+}
+
+.nameField {
+  flex: 1 1 24rem;
+}
+
+.iconField {
+  flex: 0 0 10rem;
+}
+
+.iconInput {
+  text-align: center;
+  font-size: 2.2rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}

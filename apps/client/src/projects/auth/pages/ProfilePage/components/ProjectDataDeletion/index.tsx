@@ -20,6 +20,10 @@ const PROJECT_OPTIONS: { value: UserDataProjectEnum; name: string }[] = [
 		value: UserDataProjectEnum.BACKLOG,
 		name: projects[ProjectsEnum.Backlog].name,
 	},
+	{
+		value: UserDataProjectEnum.TUNNEL,
+		name: projects[ProjectsEnum.Tunnel].name,
+	},
 ];
 
 const NAME_LIST_FORMAT = new Intl.ListFormat("fr-FR", { type: "conjunction" });

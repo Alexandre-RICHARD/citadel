@@ -1,0 +1,44 @@
+.markdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  overflow-wrap: anywhere;
+
+  p,
+  ul,
+  ol {
+    margin: 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.4em;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  strong {
+    color: vars.$text;
+    font-weight: 800;
+  }
+
+  a {
+    color: vars.$teal;
+  }
+
+  img {
+    max-width: min(100%, 48rem);
+    border-radius: 1.2rem;
+  }
+
+  code {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.9em;
+  }
+}

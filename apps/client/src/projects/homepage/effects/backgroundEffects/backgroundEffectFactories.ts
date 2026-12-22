@@ -1,5 +1,6 @@
 import { BackgroundEffectEnum } from "../../../../react/appNavigation/showcase/backgroundEffect.enum";
 import type { BackgroundEffect } from "./backgroundEffect.type";
+import { createArchesEffect } from "./createArchesEffect";
 import { createEmbersEffect } from "./createEmbersEffect";
 import { createHexGridEffect } from "./createHexGridEffect";
 import { createShapesEffect } from "./createShapesEffect";
@@ -13,4 +14,5 @@ export const backgroundEffectFactories: Record<
 	[BackgroundEffectEnum.Shapes]: createShapesEffect,
 	[BackgroundEffectEnum.Stripes]: createStripesEffect,
 	[BackgroundEffectEnum.HexGrid]: createHexGridEffect,
+	[BackgroundEffectEnum.Arches]: createArchesEffect,
 };

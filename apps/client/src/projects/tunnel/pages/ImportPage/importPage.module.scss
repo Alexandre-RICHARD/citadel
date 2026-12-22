@@ -1,0 +1,53 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.source {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sourceHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sourceTitle {
+  color: vars.$text;
+  font-family: vars.$display;
+  font-weight: 700;
+  font-size: 1.8rem;
+}
+
+// Le champ natif reste accessible au clavier, caché derrière son libellé en forme de bouton
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.text {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 1.3rem;
+  min-height: 20rem;
+}
+
+.success {
+  margin: 0;
+  padding: 1.4rem 1.8rem;
+  border-radius: vars.$radius;
+  background: vars.$tealSubtle;
+  color: vars.$text;
+  font-size: 1.5rem;
+  font-weight: 700;
+
+  a {
+    color: vars.$teal;
+  }
+}

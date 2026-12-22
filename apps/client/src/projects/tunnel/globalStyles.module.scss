@@ -1,0 +1,176 @@
+// Les briques communes aux pages du Tunnel : aplats, bords nets, ni ombre ni dégradé
+.page {
+  width: min(112rem, 100%);
+  margin: 0 auto;
+  padding: 2.4rem 2rem 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+}
+
+.pageTitle {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  line-height: 1.15;
+}
+
+.pageLead {
+  margin: 0;
+  color: vars.$textMuted;
+  font-size: 1.6rem;
+  line-height: 1.5;
+  max-width: 64ch;
+}
+
+.card {
+  background: vars.$card;
+  border-radius: vars.$radius;
+  padding: 2rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: vars.$textMuted;
+}
+
+.input {
+  width: 100%;
+  min-height: 4.4rem;
+  padding: 1rem 1.2rem;
+  border: 2px solid vars.$line;
+  border-radius: 1.2rem;
+  background: vars.$night;
+  color: vars.$text;
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 500;
+  outline: none;
+
+  &:focus-visible {
+    border-color: vars.$teal;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: vars.$danger;
+  }
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 8rem;
+  line-height: 1.4;
+}
+
+.inputError {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: vars.$danger;
+}
+
+.hint {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: vars.$textSubtle;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 4.4rem;
+  padding: 0 1.8rem;
+  border: 2px solid transparent;
+  border-radius: 1.4rem;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  &:focus-visible {
+    outline: 3px solid vars.$teal;
+    outline-offset: 2px;
+  }
+}
+
+.buttonPrimary {
+  background: vars.$teal;
+  color: vars.$onTeal;
+
+  &:hover:not(:disabled) {
+    background: vars.$tealStrong;
+  }
+}
+
+.buttonGhost {
+  background: transparent;
+  border-color: vars.$line;
+  color: vars.$text;
+
+  &:hover:not(:disabled) {
+    border-color: vars.$teal;
+  }
+}
+
+.buttonDanger {
+  background: transparent;
+  border-color: vars.$danger;
+  color: vars.$danger;
+
+  &:hover:not(:disabled) {
+    background: vars.$dangerSubtle;
+  }
+}
+
+// Élément créé de façon optimiste : visible tout de suite, mais grisé et inerte jusqu'à la réponse du serveur
+.temporary {
+  opacity: 0.55;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.8rem;
+  border-radius: 0.8rem;
+  background: vars.$sunken;
+  color: vars.$textMuted;
+  font-size: 1.2rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badgePending {
+  background: vars.$pendingSubtle;
+  color: vars.$pending;
+}
+
+.emptyState {
+  margin: 0;
+  padding: 3.2rem 2rem;
+  border: 2px dashed vars.$line;
+  border-radius: vars.$radius;
+  color: vars.$textMuted;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
