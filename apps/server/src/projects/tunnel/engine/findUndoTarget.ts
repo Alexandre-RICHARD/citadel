@@ -9,6 +9,12 @@ const UNDOABLE_TYPES = new Set<GameEventTypeEnum>([
 	GameEventTypeEnum.ANSWER_JUDGED,
 	GameEventTypeEnum.STREAK_CONTINUED,
 	GameEventTypeEnum.STREAK_BANKED,
+	GameEventTypeEnum.QUESTION_CANCELLED,
+	GameEventTypeEnum.TURN_WITHDRAWN,
+	GameEventTypeEnum.TURN_PASSED,
+	GameEventTypeEnum.TEAM_PAUSED,
+	GameEventTypeEnum.TEAM_RESUMED,
+	GameEventTypeEnum.TIER_CONTINUED,
 	GameEventTypeEnum.SCORE_ADJUSTED,
 	GameEventTypeEnum.GAME_FINISHED,
 ]);

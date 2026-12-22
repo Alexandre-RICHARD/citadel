@@ -1,6 +1,6 @@
 import { QuestionStateEnum } from "@citadel/specs/src/projects/tunnel/enum/questionState.enum.ts";
 
-import type { GameThemeBean } from "../bean/game/gameThemeBean.type.ts";
+import type { GameQuestionBean } from "../bean/game/gameQuestionBean.type.ts";
 import type { BankResult } from "./type/bankResult.type.ts";
 import type { QuestionProgress } from "./type/questionProgress.type.ts";
 
@@ -9,14 +9,14 @@ import type { QuestionProgress } from "./type/questionProgress.type.ts";
  * tels qu'ils ont été obtenus, bonus compris, même par une autre équipe. Modifie questions en place
  */
 export function bankTheme(
-	theme: GameThemeBean,
+	themeQuestions: readonly GameQuestionBean[],
 	questions: Map<number, QuestionProgress>,
 	teamId: number,
 ): BankResult {
 	let points = 0;
 	const stolenByTeam = new Map<number, number>();
 
-	for (const question of theme.questions) {
+	for (const question of themeQuestions) {
 		const progress = questions.get(question.id);
 		if (progress?.state !== QuestionStateEnum.PENDING) continue;
 

@@ -164,4 +164,90 @@ describe("decideAction.ts", () => {
 			);
 		});
 	});
+	describe("flow controls", () => {
+		it("SHOULD pick the replacement from the reserve WHEN the shown question is cancelled", () => {
+			const game = questionShown(
+				buildGameAggregate({
+					themes: [[1, 4]],
+					reserves: [[4, 1]],
+					teamCount: 2,
+				}),
+			);
+
+			expect(decide(game, { type: GameActionEnum.CANCEL_QUESTION })).toEqual({
+				type: GameEventTypeEnum.QUESTION_CANCELLED,
+				payload: {
+					teamId: 1,
+					themeId: 100,
+					questionId: 101,
+					replacementId: 152,
+				},
+			});
+		});
+
+		it("SHOULD refuse WHEN no question is on screen to be cancelled", () => {
+			expectNotAllowed(() =>
+				decide(startedGame(), { type: GameActionEnum.CANCEL_QUESTION }),
+			);
+		});
+
+		it("SHOULD refuse WHEN the active team is paused in the middle of its turn", () => {
+			expectNotAllowed(() =>
+				decide(questionShown(startedGame()), {
+					type: GameActionEnum.PAUSE_TEAM,
+					teamId: 1,
+				}),
+			);
+		});
+
+		it("SHOULD refuse WHEN pausing a team would leave no team to play", () => {
+			const game = playGameActions(
+				startedGame(),
+				[{ type: GameActionEnum.PAUSE_TEAM, teamId: 2 }],
+				NOW,
+			);
+
+			expectNotAllowed(() =>
+				decide(game, { type: GameActionEnum.PAUSE_TEAM, teamId: 1 }),
+			);
+		});
+
+		it("SHOULD refuse WHEN the timer is touched while the timer is disabled", () => {
+			const base = startedGame();
+			const game = questionShown({
+				...base,
+				game: {
+					...base.game,
+					settings: { ...base.game.settings, timerEnabled: false },
+				},
+			});
+
+			expectNotAllowed(() =>
+				decide(game, { type: GameActionEnum.PAUSE_TIMER }),
+			);
+		});
+
+		it("SHOULD refuse WHEN the game is paused while a question is on screen", () => {
+			expectNotAllowed(() =>
+				decide(questionShown(startedGame()), {
+					type: GameActionEnum.PAUSE_GAME,
+				}),
+			);
+		});
+
+		it("SHOULD refuse WHEN the host continues without any tier reached", () => {
+			expectNotAllowed(() =>
+				decide(startedGame(), { type: GameActionEnum.CONTINUE_TIER }),
+			);
+		});
+
+		it("SHOULD refuse the tier menu WHEN no tier is reached", () => {
+			expectNotAllowed(() =>
+				decide(startedGame(), {
+					type: GameActionEnum.SHOW_SCENE,
+					scene: SceneEnum.TIER_REACHED,
+				}),
+			);
+		});
+	});
 });

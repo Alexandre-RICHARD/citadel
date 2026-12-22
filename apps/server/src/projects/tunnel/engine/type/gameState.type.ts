@@ -2,12 +2,18 @@ import type { ScoreAdjustmentDto } from "@citadel/specs/src/projects/tunnel/dto/
 import type { GameStatusEnum } from "@citadel/specs/src/projects/tunnel/enum/gameStatus.enum.ts";
 import type { TurnPhaseEnum } from "@citadel/specs/src/projects/tunnel/enum/turnPhase.enum.ts";
 
+import type { GameQuestionBean } from "../../bean/game/gameQuestionBean.type.ts";
 import type { EngineScene } from "./engineScene.type.ts";
 import type { QuestionProgress } from "./questionProgress.type.ts";
+import type { QuestionTimer } from "./questionTimer.type.ts";
 
 // L'état d'une partie, recalculé en rejouant son journal. Rien de tout cela n'est stocké.
 // phase : vide en brouillon. turnThemeId et turnQuestionId : le thème choisi par l'équipe active et sa question en
-// cours. wrongForbidden : voir HostPlayDto. questions et adjustments : indexés par id de question et d'équipe
+// cours (pendant DECIDING, celle qui vient d'être jugée). wrongForbidden : voir HostPlayDto. questions et
+// adjustments : indexés par id de question et d'équipe. themeQuestions : les questions en jeu de chaque thème, dans
+// l'ordre ; une question annulée en sort, sa remplaçante prend sa place. reserves : ce qui reste de chaque réserve.
+// tierIndex : le prochain palier à atteindre ; reachedTier : le palier dont le menu est ouvert. pausedScene : la scène
+// à rétablir après une pause manuelle (vide hors pause manuelle)
 export type GameState = {
 	status: GameStatusEnum;
 	phase: TurnPhaseEnum | null;
@@ -15,11 +21,17 @@ export type GameState = {
 	turnNumber: number;
 	turnThemeId: number | null;
 	turnQuestionId: number | null;
-	shownAt: Date | null;
+	timer: QuestionTimer | null;
 	wrongForbidden: boolean;
 	successCount: number;
 	questions: Map<number, QuestionProgress>;
+	themeQuestions: Map<number, GameQuestionBean[]>;
+	reserves: Map<number, GameQuestionBean[]>;
 	adjustments: Map<number, ScoreAdjustmentDto[]>;
+	pausedTeamIds: Set<number>;
+	tierIndex: number;
+	reachedTier: number | null;
+	pausedScene: EngineScene | null;
 	scene: EngineScene;
 	winnerTeamIds: number[] | null;
 };

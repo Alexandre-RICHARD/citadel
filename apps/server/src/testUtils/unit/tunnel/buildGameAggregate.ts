@@ -9,17 +9,39 @@ type BuildOptions = {
 	status?: GameStatusEnum;
 	// Les niveaux des questions de chaque thème, dans l'ordre de jeu
 	themes: DifficultyEnum[][];
+	// Les niveaux des questions de réserve de chaque thème ; vide par défaut
+	reserves?: DifficultyEnum[][];
 	teamCount: number;
 };
+
+function buildQuestion(
+	id: number,
+	position: number | null,
+	difficulty: DifficultyEnum,
+) {
+	return {
+		id,
+		position,
+		difficulty,
+		points: difficultyRules[difficulty].points,
+		timerSeconds: difficultyRules[difficulty].timerSeconds,
+		statement: `Énoncé ${id}`,
+		answer: `Réponse ${id}`,
+		explanation: null,
+		hostNote: null,
+	};
+}
 
 const COLORS = Object.values(TunnelColorEnum);
 
 /**
- * Une partie en mémoire, déjà tirée. Ids lisibles : thème 100, 200… ; ses questions 101, 102… ; équipes 1, 2…
+ * Une partie en mémoire, déjà tirée. Ids lisibles : thème 100, 200… ; ses questions 101, 102… ; sa réserve 151,
+ * 152… ; équipes 1, 2…
  */
 export function buildGameAggregate({
 	status = GameStatusEnum.RUNNING,
 	themes,
+	reserves = [],
 	teamCount,
 }: BuildOptions): GameAggregateBean {
 	return {
@@ -50,19 +72,13 @@ export function buildGameAggregate({
 				icon: "🎬",
 				color: COLORS[themeIndex % COLORS.length] ?? TunnelColorEnum.TEAL,
 				position: themeIndex + 1,
-				reserveCount: 0,
+				reserve: (reserves[themeIndex] ?? []).map((difficulty, index) =>
+					buildQuestion(themeId + 51 + index, null, difficulty),
+				),
 				availableCount: difficulties.length,
-				questions: difficulties.map((difficulty, questionIndex) => ({
-					id: themeId + questionIndex + 1,
-					position: questionIndex + 1,
-					difficulty,
-					points: difficultyRules[difficulty].points,
-					timerSeconds: difficultyRules[difficulty].timerSeconds,
-					statement: `Énoncé ${themeId + questionIndex + 1}`,
-					answer: `Réponse ${themeId + questionIndex + 1}`,
-					explanation: null,
-					hostNote: null,
-				})),
+				questions: difficulties.map((difficulty, index) =>
+					buildQuestion(themeId + index + 1, index + 1, difficulty),
+				),
 			};
 		}),
 		teams: Array.from({ length: teamCount }, (_, teamIndex) => ({

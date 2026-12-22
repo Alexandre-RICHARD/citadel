@@ -1,11 +1,18 @@
 import type { GameTeamBean } from "../bean/game/gameTeamBean.type.ts";
 
-// L'équipe qui joue après celle-ci, dans l'ordre de passage et en boucle. teams : triées par ordre de passage
+/**
+ * L'équipe qui joue après celle-ci, dans l'ordre de passage et en boucle, en sautant les équipes en pause. teams :
+ * triées par ordre de passage. Vide si toutes sont en pause
+ */
 export function findNextTeamId(
-	teams: GameTeamBean[],
+	teams: readonly GameTeamBean[],
 	currentTeamId: number | null,
+	pausedTeamIds: ReadonlySet<number> = new Set(),
 ): number | null {
-	if (teams.length === 0) return null;
 	const currentIndex = teams.findIndex((team) => team.id === currentTeamId);
-	return teams[(currentIndex + 1) % teams.length]?.id ?? null;
+	for (let offset = 1; offset <= teams.length; offset += 1) {
+		const team = teams[(currentIndex + offset + teams.length) % teams.length];
+		if (team !== undefined && !pausedTeamIds.has(team.id)) return team.id;
+	}
+	return null;
 }

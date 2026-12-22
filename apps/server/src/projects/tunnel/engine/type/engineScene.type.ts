@@ -21,7 +21,6 @@ export type EngineScene =
 			themeId: number;
 			teamId: number;
 			questionId: number;
-			shownAt: Date;
 	  }
 	| {
 			type: SceneEnum.CORRECT_ANSWER;
@@ -34,6 +33,14 @@ export type EngineScene =
 			bank: BankResult | null;
 	  }
 	| { type: SceneEnum.WRONG_ANSWER; themeId: number; teamId: number }
+	| {
+			type: SceneEnum.QUESTION_CANCELLED;
+			themeId: number;
+			teamId: number;
+			nextQuestionId: number;
+	  }
+	| { type: SceneEnum.TIER_REACHED; tierIndex: number; teamId: number }
+	| { type: SceneEnum.PAUSE }
 	| {
 			type: SceneEnum.BANKED;
 			themeId: number;
