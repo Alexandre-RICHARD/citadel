@@ -1,9 +1,9 @@
 import type { DifficultyEnum } from "@citadel/specs/src/projects/tunnel/enum/difficulty.enum.ts";
 
-// Une question tirée dans une partie (position remplie) : la copie figée de la banque
+// Une question copiée dans une partie, figée : tirée (position remplie) ou en réserve (position vide)
 export type GameQuestionBean = {
 	id: number;
-	position: number;
+	position: number | null;
 	difficulty: DifficultyEnum;
 	points: number;
 	timerSeconds: number;

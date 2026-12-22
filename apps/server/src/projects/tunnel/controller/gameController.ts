@@ -1,6 +1,7 @@
 import type { CreateGame } from "@citadel/specs/src/projects/tunnel/endpoint/games/createGame/createGameEndpoint.interface.ts";
 import type { DeleteGame } from "@citadel/specs/src/projects/tunnel/endpoint/games/deleteGame/deleteGameEndpoint.interface.ts";
 import type { DrawGame } from "@citadel/specs/src/projects/tunnel/endpoint/games/drawGame/drawGameEndpoint.interface.ts";
+import type { DuplicateGame } from "@citadel/specs/src/projects/tunnel/endpoint/games/duplicateGame/duplicateGameEndpoint.interface.ts";
 import type { GetHostGame } from "@citadel/specs/src/projects/tunnel/endpoint/games/getHostGame/getHostGameEndpoint.interface.ts";
 import type { GetMyGames } from "@citadel/specs/src/projects/tunnel/endpoint/games/getMyGames/getMyGamesEndpoint.interface.ts";
 import type { SetGameThemes } from "@citadel/specs/src/projects/tunnel/endpoint/games/setGameThemes/setGameThemesEndpoint.interface.ts";
@@ -45,6 +46,15 @@ export const gameController = {
 						request.params.id,
 						request.body,
 					),
+				),
+	),
+
+	duplicate: protectedRequestHandler<DuplicateGame>(
+		async (request, response, session) =>
+			response
+				.status(HttpStatutCodeSuccessEnum.CREATED)
+				.json(
+					await gameService.duplicateGame(session.userId, request.params.id),
 				),
 	),
 

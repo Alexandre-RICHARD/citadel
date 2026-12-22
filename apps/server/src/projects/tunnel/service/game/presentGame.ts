@@ -1,6 +1,7 @@
 import type { HostGameDto } from "@citadel/specs/src/projects/tunnel/dto/host/hostGameDto.type.ts";
 
 import { replayGame } from "../../engine/replayGame.ts";
+import { cheatAttemptRegistry } from "../../live/cheatAttemptRegistry.ts";
 import { gameBroadcaster } from "../../live/gameBroadcaster.ts";
 import { fromGameRowToGameBean } from "../../mapper/beanEntity/game/fromGameRowToGameBean.ts";
 import { buildHostGameDto } from "../../projection/buildHostGameDto.ts";
@@ -23,5 +24,6 @@ export async function presentGame(gameId: number): Promise<HostGameDto> {
 		state,
 		new Date(),
 		gameBroadcaster.countPlayerScreens(gameId),
+		cheatAttemptRegistry.count(gameId),
 	);
 }

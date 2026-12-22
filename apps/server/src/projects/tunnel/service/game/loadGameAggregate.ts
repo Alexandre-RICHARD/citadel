@@ -44,24 +44,21 @@ export async function loadGameAggregate(
 			const themeQuestions = questions.filter(
 				(question) => question.gameThemeId === theme.id,
 			);
-			const drawn: GameQuestionBean[] = [];
-			for (const question of themeQuestions)
-				if (question.position !== null)
-					drawn.push({
-						id: question.id,
-						position: question.position,
-						difficulty: question.difficulty,
-						points: question.points,
-						timerSeconds: question.timerSeconds,
-						statement: question.statement,
-						answer: question.answer,
-						explanation: question.explanation,
-						hostNote: question.hostNote,
-					});
+			const copies: GameQuestionBean[] = themeQuestions.map((question) => ({
+				id: question.id,
+				position: question.position,
+				difficulty: question.difficulty,
+				points: question.points,
+				timerSeconds: question.timerSeconds,
+				statement: question.statement,
+				answer: question.answer,
+				explanation: question.explanation,
+				hostNote: question.hostNote,
+			}));
 			return {
 				...theme,
-				questions: drawn,
-				reserveCount: themeQuestions.length - drawn.length,
+				questions: copies.filter(({ position }) => position !== null),
+				reserve: copies.filter(({ position }) => position === null),
 				availableCount:
 					theme.sourceThemeId === null
 						? 0

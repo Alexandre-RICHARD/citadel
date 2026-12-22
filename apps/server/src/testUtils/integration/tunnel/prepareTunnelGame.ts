@@ -11,6 +11,8 @@ type PrepareOptions = {
 	// Les niveaux des questions du thème, créées dans la banque du compte
 	difficulties?: DifficultyEnum[];
 	teamCount?: number;
+	// Les questions tirées par thème ; les autres forment la réserve
+	maxQuestionsPerTheme?: number;
 	draw?: boolean;
 	start?: boolean;
 };
@@ -32,6 +34,7 @@ export async function prepareTunnelGame(
 	{
 		difficulties = [1, 2, 3],
 		teamCount = 2,
+		maxQuestionsPerTheme,
 		draw = true,
 		start = false,
 	}: PrepareOptions = {},
@@ -62,6 +65,13 @@ export async function prepareTunnelGame(
 			.put(`${ApiPrefixEnum.TUNNEL}/games/${gameId}/themes`)
 			.send({ themeIds: [themeId] })
 	).body as HostGameDto;
+
+	if (maxQuestionsPerTheme !== undefined)
+		game = (
+			await agent
+				.put(`${ApiPrefixEnum.TUNNEL}/games/${gameId}`)
+				.send({ ...game.settings, name: game.name, maxQuestionsPerTheme })
+		).body as HostGameDto;
 
 	if (draw)
 		game = (await agent.post(`${ApiPrefixEnum.TUNNEL}/games/${gameId}/draw`))

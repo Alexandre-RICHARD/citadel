@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 
 import { requestSessions } from "../../../common/routing/requestSessions.ts";
 import { logError } from "../../../error/logError.ts";
+import { readPlayerClient } from "../helper/readPlayerClient.ts";
 import { gameBroadcaster } from "../live/gameBroadcaster.ts";
 import { openEventStream } from "../live/openEventStream.ts";
 import { presentGame } from "../service/game/presentGame.ts";
@@ -19,8 +20,14 @@ function streamGame(
 	response: Response,
 	gameId: number,
 	kind: ScreenKind,
+	deviceKey: string,
 ): void {
-	const unsubscribe = gameBroadcaster.subscribe(gameId, kind, response);
+	const unsubscribe = gameBroadcaster.subscribe(
+		gameId,
+		kind,
+		deviceKey,
+		response,
+	);
 	openEventStream(request, response, () => {
 		unsubscribe();
 		if (gameBroadcaster.hasScreens(gameId))
@@ -44,7 +51,8 @@ export const streamController = {
 				throw new Error("Host stream reached without a session");
 			const gameId = Number(request.params.id);
 			await requireOwnedGame(session.userId, gameId);
-			streamGame(request, response, gameId, "host");
+			// La tablette ne compte pas parmi les vingt appareils joueurs
+			streamGame(request, response, gameId, "host", "host");
 		} catch (error) {
 			next(error);
 		}
@@ -52,10 +60,12 @@ export const streamController = {
 
 	player: async (request: Request, response: Response, next: NextFunction) => {
 		try {
-			const gameId = await playService.requireGameIdByCode(
+			const client = readPlayerClient(request);
+			const gameId = await playService.admitPlayer(
 				String(request.params.code),
+				client,
 			);
-			streamGame(request, response, gameId, "player");
+			streamGame(request, response, gameId, "player", client.deviceKey);
 		} catch (error) {
 			next(error);
 		}

@@ -1,4 +1,5 @@
 import type { CreateTeam } from "@citadel/specs/src/projects/tunnel/endpoint/games/createTeam/createTeamEndpoint.interface.ts";
+import type { RandomizeTeams } from "@citadel/specs/src/projects/tunnel/endpoint/games/randomizeTeams/randomizeTeamsEndpoint.interface.ts";
 import type { SetTeamOrder } from "@citadel/specs/src/projects/tunnel/endpoint/games/setTeamOrder/setTeamOrderEndpoint.interface.ts";
 import type { DeleteTeam } from "@citadel/specs/src/projects/tunnel/endpoint/teams/deleteTeam/deleteTeamEndpoint.interface.ts";
 import type { UpdateTeam } from "@citadel/specs/src/projects/tunnel/endpoint/teams/updateTeam/updateTeamEndpoint.interface.ts";
@@ -17,6 +18,20 @@ export const teamController = {
 						session.userId,
 						request.params.id,
 						request.body,
+					),
+				),
+	),
+
+	randomize: protectedRequestHandler<RandomizeTeams>(
+		async (request, response, session) =>
+			response
+				.status(HttpStatutCodeSuccessEnum.SUCCESS)
+				.json(
+					await teamService.randomizeTeams(
+						session.userId,
+						request.params.id,
+						request.body.players,
+						request.body.teamCount,
 					),
 				),
 	),

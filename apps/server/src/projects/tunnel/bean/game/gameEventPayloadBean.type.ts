@@ -30,6 +30,43 @@ export type GameEventPayloadBean =
 			payload: { teamId: number; themeId: number };
 	  }
 	| {
+			type: GameEventTypeEnum.QUESTION_CANCELLED;
+			payload: {
+				teamId: number;
+				themeId: number;
+				questionId: number;
+				replacementId: number | null;
+			};
+	  }
+	| {
+			type: GameEventTypeEnum.TURN_WITHDRAWN;
+			payload: { teamId: number; themeId: number };
+	  }
+	| {
+			type: GameEventTypeEnum.TURN_PASSED;
+			payload: { teamId: number };
+	  }
+	| {
+			type: GameEventTypeEnum.TEAM_PAUSED | GameEventTypeEnum.TEAM_RESUMED;
+			payload: { teamId: number };
+	  }
+	| {
+			type:
+				| GameEventTypeEnum.TIMER_PAUSED
+				| GameEventTypeEnum.TIMER_RESUMED
+				| GameEventTypeEnum.GAME_PAUSED
+				| GameEventTypeEnum.GAME_RESUMED;
+			payload: Record<string, never>;
+	  }
+	| {
+			type: GameEventTypeEnum.TIMER_EXTENDED;
+			payload: { seconds: number };
+	  }
+	| {
+			type: GameEventTypeEnum.TIER_CONTINUED;
+			payload: { tierIndex: number };
+	  }
+	| {
 			type: GameEventTypeEnum.SCORE_ADJUSTED;
 			payload: { teamId: number; points: number; reason: string };
 	  }

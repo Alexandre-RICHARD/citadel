@@ -1,5 +1,6 @@
 import type { HostGameDto } from "@citadel/specs/src/projects/tunnel/dto/host/hostGameDto.type.ts";
 import { TunnelErrorCodeEnum } from "@citadel/specs/src/projects/tunnel/error/tunnelErrorCode.enum.ts";
+import { findFreeColor } from "@citadel/specs/src/projects/tunnel/helper/game/findFreeColor.ts";
 import { gameLimits } from "@citadel/specs/src/projects/tunnel/helper/game/gameLimits.ts";
 
 import { runInTransaction } from "../../../common/database/runInTransaction.ts";
@@ -7,6 +8,8 @@ import { ConflictError } from "../../../error/ConflictError.ts";
 import { NotFoundError } from "../../../error/NotFoundError.ts";
 import type { TeamFieldsBean } from "../bean/game/teamFieldsBean.type.ts";
 import type { GameTeamRow } from "../dbType/game/gameTeamRow.type.ts";
+import { distributePlayers } from "../draw/distributePlayers.ts";
+import { deleteGameTeamsQuery } from "../query/team/deleteGameTeamsQuery.ts";
 import { deleteTeamQuery } from "../query/team/deleteTeamQuery.ts";
 import { getGameTeamsQuery } from "../query/team/getGameTeamsQuery.ts";
 import { getTeamGameIdQuery } from "../query/team/getTeamGameIdQuery.ts";
@@ -63,6 +66,40 @@ class TeamService {
 				transaction,
 			);
 			await replaceTeamMembersQuery(teamId, team.members, transaction);
+		});
+		return presentGame(gameId);
+	}
+
+	/**
+	 * Remplace toutes les équipes par une répartition au hasard des joueurs. Chaque équipe reçoit un nom provisoire
+	 * (« Équipe 1 ») et la prochaine couleur libre, modifiables ensuite. Relançable tant que la partie est en brouillon
+	 */
+	async randomizeTeams(
+		userId: number,
+		gameId: number,
+		players: string[],
+		teamCount: number,
+	): Promise<HostGameDto> {
+		await requireDraftGame(userId, gameId);
+		const memberLists = distributePlayers(players, teamCount);
+
+		await runInTransaction("Failed to randomize teams", async (transaction) => {
+			await deleteGameTeamsQuery(gameId, transaction);
+			const takenColors: TeamFieldsBean["color"][] = [];
+			for (const [index, members] of memberLists.entries()) {
+				const color = findFreeColor(takenColors);
+				if (color === null) throw new Error("No free team color left");
+				takenColors.push(color);
+				// eslint-disable-next-line no-await-in-loop -- une transaction n'a qu'une connexion : les équipes passent une à une
+				const teamId = await insertTeamQuery(
+					gameId,
+					{ name: `Équipe ${index + 1}`, color, members },
+					index + 1,
+					transaction,
+				);
+				// eslint-disable-next-line no-await-in-loop -- même transaction, même connexion
+				await replaceTeamMembersQuery(teamId, members, transaction);
+			}
 		});
 		return presentGame(gameId);
 	}

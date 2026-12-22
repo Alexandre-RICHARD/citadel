@@ -13,8 +13,18 @@ import { findCurrentQuestionId } from "../engine/findCurrentQuestionId.ts";
 import { isThemeCompleted } from "../engine/isThemeCompleted.ts";
 import type { BankResult } from "../engine/type/bankResult.type.ts";
 import type { GameState } from "../engine/type/gameState.type.ts";
+import { buildQuestionTimerDto } from "./buildQuestionTimerDto.ts";
+import { buildTierStatusDto } from "./buildTierStatusDto.ts";
 import { findGameQuestion } from "./findGameQuestion.ts";
-import { findGameTheme } from "./findGameTheme.ts";
+
+// L'ordre en jeu d'un thème : une question annulée en sort, sa remplaçante prend sa place
+function liveQuestions(state: GameState, themeId: number) {
+	return state.themeQuestions.get(themeId) ?? [];
+}
+
+function computeLivePot(state: GameState, themeId: number): number {
+	return computeThemePot(liveQuestions(state, themeId), state.questions);
+}
 
 function buildPublicTheme(
 	aggregate: GameAggregateBean,
@@ -22,11 +32,12 @@ function buildPublicTheme(
 	theme: GameThemeBean,
 ): PublicThemeDto {
 	const isDrawn = aggregate.game.drawnAt !== null;
+	const themeQuestions = liveQuestions(state, theme.id);
 	let validatedPoints = 0;
 	let remainingPoints = 0;
 	let remainingCount = 0;
 
-	const questions = theme.questions.map((question) => {
+	const questions = themeQuestions.map((question) => {
 		const progress = state.questions.get(question.id);
 		const isValidated = progress?.state === QuestionStateEnum.VALIDATED;
 		if (isValidated) validatedPoints += progress.pointsAwarded ?? 0;
@@ -45,7 +56,10 @@ function buildPublicTheme(
 		};
 	});
 
-	const currentQuestionId = findCurrentQuestionId(theme, state.questions);
+	const currentQuestionId = findCurrentQuestionId(
+		themeQuestions,
+		state.questions,
+	);
 	const currentAttempts =
 		currentQuestionId === null
 			? 0
@@ -57,16 +71,18 @@ function buildPublicTheme(
 		icon: theme.icon,
 		color: theme.color,
 		questionCount: isDrawn
-			? theme.questions.length
+			? themeQuestions.length
 			: Math.min(
 					theme.availableCount,
 					aggregate.game.settings.maxQuestionsPerTheme,
 				),
 		remainingCount,
 		validatedPoints,
-		pot: computeThemePot(theme, state.questions),
+		pot: computeThemePot(themeQuestions, state.questions),
 		remainingPoints,
-		isCompleted: isThemeCompleted(theme, state.questions),
+		isCompleted:
+			state.status !== GameStatusEnum.DRAFT &&
+			isThemeCompleted(themeQuestions, state.questions),
 		currentAttempt: currentAttempts + 1,
 		questions,
 	};
@@ -90,18 +106,12 @@ function buildPublicScene(
 				teamId: scene.teamId,
 				difficulty: question.difficulty,
 				attempt: (state.questions.get(question.id)?.attemptCount ?? 0) + 1,
-				pot: computeThemePot(
-					findGameTheme(aggregate, scene.themeId),
-					state.questions,
-				),
+				pot: computeLivePot(state, scene.themeId),
 			};
 		}
 		case SceneEnum.QUESTION: {
 			const question = findGameQuestion(aggregate, scene.questionId);
-			const pot = computeThemePot(
-				findGameTheme(aggregate, scene.themeId),
-				state.questions,
-			);
+			const pot = computeLivePot(state, scene.themeId);
 			return {
 				type: scene.type,
 				themeId: scene.themeId,
@@ -111,12 +121,10 @@ function buildPublicScene(
 				points: question.points,
 				pointsAtStake: pot + question.points,
 				statement: question.statement,
-				timer: aggregate.game.settings.timerEnabled
-					? {
-							shownAt: scene.shownAt.toISOString(),
-							durationSeconds: question.timerSeconds,
-						}
-					: null,
+				timer:
+					aggregate.game.settings.timerEnabled && state.timer !== null
+						? buildQuestionTimerDto(state.timer)
+						: null,
 			};
 		}
 		case SceneEnum.CORRECT_ANSWER: {
@@ -130,10 +138,7 @@ function buildPublicScene(
 				statement: question.statement,
 				answer: question.answer,
 				explanation: question.explanation,
-				pot: computeThemePot(
-					findGameTheme(aggregate, scene.themeId),
-					state.questions,
-				),
+				pot: computeLivePot(state, scene.themeId),
 				nextDifficulty:
 					scene.nextQuestionId === null
 						? null
@@ -147,16 +152,42 @@ function buildPublicScene(
 		case SceneEnum.WRONG_ANSWER:
 			return {
 				...scene,
-				pot: computeThemePot(
-					findGameTheme(aggregate, scene.themeId),
-					state.questions,
-				),
+				pot: computeLivePot(state, scene.themeId),
 			};
+		case SceneEnum.QUESTION_CANCELLED:
+			return {
+				type: scene.type,
+				themeId: scene.themeId,
+				teamId: scene.teamId,
+				pot: computeLivePot(state, scene.themeId),
+				nextDifficulty: findGameQuestion(aggregate, scene.nextQuestionId)
+					.difficulty,
+				canBank: state.successCount > 0,
+			};
+		case SceneEnum.TIER_REACHED: {
+			const tiers = buildTierStatusDto(aggregate, state);
+			return {
+				...scene,
+				percent: tiers?.percents[scene.tierIndex] ?? 0,
+				target: tiers?.targets[scene.tierIndex] ?? 0,
+			};
+		}
 		case SceneEnum.BANKED:
 			return { ...scene, bank: toPublicBank(state, scene.teamId, scene.bank) };
 		default:
 			return scene;
 	}
+}
+
+function findNextTier(
+	aggregate: GameAggregateBean,
+	state: GameState,
+): PublicGameDto["nextTier"] {
+	const tiers = buildTierStatusDto(aggregate, state);
+	const percent = tiers?.percents[state.tierIndex];
+	const target = tiers?.targets[state.tierIndex];
+	if (percent === undefined || target === undefined) return null;
+	return { percent, target };
 }
 
 /**
@@ -181,11 +212,13 @@ export function buildPublicGameDto(
 		),
 		teams: aggregate.teams.map((team) => ({
 			...team,
+			isPaused: state.pausedTeamIds.has(team.id),
 			score: computeTeamScore(state, team.id),
 			adjustments: state.adjustments.get(team.id) ?? [],
 		})),
 		activeTeamId:
 			state.status === GameStatusEnum.RUNNING ? state.activeTeamId : null,
+		nextTier: findNextTier(aggregate, state),
 		scene: buildPublicScene(aggregate, state),
 		serverNow: now.toISOString(),
 	};

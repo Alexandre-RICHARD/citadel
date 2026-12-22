@@ -1,3 +1,4 @@
+import type { GameSignalDto } from "@citadel/specs/src/projects/tunnel/dto/game/gameSignalDto.type.ts";
 import type { Response } from "express";
 
 import { logError } from "../../../error/logError.ts";
@@ -6,10 +7,12 @@ import { replayGame } from "../engine/replayGame.ts";
 import type { GameState } from "../engine/type/gameState.type.ts";
 import { buildHostGameDto } from "../projection/buildHostGameDto.ts";
 import { buildPublicGameDto } from "../projection/buildPublicGameDto.ts";
+import { cheatAttemptRegistry } from "./cheatAttemptRegistry.ts";
 
 type ScreenKind = "host" | "player";
 
-type Screen = { kind: ScreenKind; response: Response };
+// deviceKey : l'appareil derrière l'écran, pour compter les appareils et non les onglets
+type Screen = { kind: ScreenKind; deviceKey: string; response: Response };
 
 // Un message toutes les 15 s : un proxy ne coupe pas une connexion silencieuse, et une écriture qui échoue révèle un
 // écran parti sans prévenir
@@ -26,8 +29,13 @@ class GameBroadcaster {
 	private heartbeat: NodeJS.Timeout | null = null;
 
 	// Renvoie la fonction qui désabonne l'écran
-	subscribe(gameId: number, kind: ScreenKind, response: Response): () => void {
-		const screen: Screen = { kind, response };
+	subscribe(
+		gameId: number,
+		kind: ScreenKind,
+		deviceKey: string,
+		response: Response,
+	): () => void {
+		const screen: Screen = { kind, deviceKey, response };
 		const screens = this.screensByGame.get(gameId) ?? new Set<Screen>();
 		screens.add(screen);
 		this.screensByGame.set(gameId, screens);
@@ -45,6 +53,15 @@ class GameBroadcaster {
 		for (const screen of this.screensByGame.get(gameId) ?? [])
 			if (screen.kind === "player") count += 1;
 		return count;
+	}
+
+	// Les appareils joueurs distincts (TV comprise) : deux onglets d'un même téléphone comptent pour un
+	countPlayerDevices(gameId: number): number {
+		return this.playerDeviceKeys(gameId).size;
+	}
+
+	hasPlayerDevice(gameId: number, deviceKey: string): boolean {
+		return this.playerDeviceKeys(gameId).has(deviceKey);
 	}
 
 	hasScreens(gameId: number): boolean {
@@ -70,6 +87,7 @@ class GameBroadcaster {
 						state,
 						now,
 						this.countPlayerScreens(aggregate.game.id),
+						cheatAttemptRegistry.count(aggregate.game.id),
 					),
 				);
 				this.write(screen, "state", hostMessage);
@@ -80,6 +98,13 @@ class GameBroadcaster {
 				this.write(screen, "state", playerMessage);
 			}
 		}
+	}
+
+	// Un message éphémère : relayé tel quel à tous les écrans de la partie, sans rien enregistrer
+	relaySignal(gameId: number, signal: GameSignalDto): void {
+		const message = JSON.stringify(signal);
+		for (const screen of this.screensByGame.get(gameId) ?? [])
+			this.write(screen, "signal", message);
 	}
 
 	// La partie a été supprimée ou clôturée : chaque écran est prévenu, puis la connexion fermée
@@ -98,6 +123,13 @@ class GameBroadcaster {
 				screen.response.end();
 		this.screensByGame.clear();
 		this.stopHeartbeat();
+	}
+
+	private playerDeviceKeys(gameId: number): Set<string> {
+		const deviceKeys = new Set<string>();
+		for (const screen of this.screensByGame.get(gameId) ?? [])
+			if (screen.kind === "player") deviceKeys.add(screen.deviceKey);
+		return deviceKeys;
 	}
 
 	private write(screen: Screen, event: string, data: string): void {

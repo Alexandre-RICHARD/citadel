@@ -6,6 +6,7 @@ import { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.enum.ts
 import { TunnelErrorCodeEnum } from "@citadel/specs/src/projects/tunnel/error/tunnelErrorCode.enum.ts";
 import { difficultyRules } from "@citadel/specs/src/projects/tunnel/helper/difficulty/difficultyRules.ts";
 import { gameLimits } from "@citadel/specs/src/projects/tunnel/helper/game/gameLimits.ts";
+import { SqlColumnMaxLengthEnum } from "@citadel/specs/src/specUtils/schemaValidator/string/sqlColumnMaxLength.enum.ts";
 
 import { runInTransaction } from "../../../common/database/runInTransaction.ts";
 import { ConflictError } from "../../../error/ConflictError.ts";
@@ -28,7 +29,10 @@ import { refreshGameThemeCopiesQuery } from "../query/game/refreshGameThemeCopie
 import { replaceGameThemesQuery } from "../query/game/replaceGameThemesQuery.ts";
 import { updateGameSettingsQuery } from "../query/game/updateGameSettingsQuery.ts";
 import { updateGameStatusQuery } from "../query/game/updateGameStatusQuery.ts";
+import { getGameTeamMembersQuery } from "../query/team/getGameTeamMembersQuery.ts";
 import { getGameTeamsQuery } from "../query/team/getGameTeamsQuery.ts";
+import { insertTeamQuery } from "../query/team/insertTeamQuery.ts";
+import { replaceTeamMembersQuery } from "../query/team/replaceTeamMembersQuery.ts";
 import { getVisibleThemeIdsQuery } from "../query/theme/getVisibleThemeIdsQuery.ts";
 import { generateGameSecrets } from "./game/generateGameSecrets.ts";
 import { presentGame } from "./game/presentGame.ts";
@@ -37,6 +41,8 @@ import { requireOwnedGame } from "./game/requireOwnedGame.ts";
 
 // Un code tiré deux fois de suite parmi 850 milliards : n'arrive jamais, mais ne doit pas boucler
 const MAX_CODE_ATTEMPTS = 5;
+
+const GAME_NAME_MAX_LENGTH = SqlColumnMaxLengthEnum.VARCHAR_100;
 
 class GameService {
 	async getMyGames(userId: number): Promise<GameSummaryDto[]> {
@@ -76,6 +82,59 @@ class GameService {
 			};
 		}
 		throw new Error("Could not draw a free game code");
+	}
+
+	/**
+	 * Une nouvelle partie en brouillon, copiée d'une autre : nom, options, thèmes et équipes, sans tirage ni journal.
+	 * Un thème supprimé de la banque, ou devenu privé à un autre compte, n'est pas repris
+	 */
+	async duplicateGame(userId: number, gameId: number): Promise<GameSummaryDto> {
+		const source = await requireOwnedGame(userId, gameId);
+		const [themes, teams, members] = await Promise.all([
+			getGameThemesQuery(gameId),
+			getGameTeamsQuery(gameId),
+			getGameTeamMembersQuery(gameId),
+		]);
+		const sourceThemeIds = themes.flatMap(({ sourceThemeId }) =>
+			sourceThemeId === null ? [] : [sourceThemeId],
+		);
+		const visibleThemeIds = new Set(
+			await getVisibleThemeIdsQuery(userId, sourceThemeIds),
+		);
+		const name = `${source.name} (copie)`.slice(0, GAME_NAME_MAX_LENGTH);
+
+		const created = await this.createGame(userId, name);
+		await runInTransaction("Failed to duplicate game", async (transaction) => {
+			await updateGameSettingsQuery(
+				created.id,
+				{ ...source.settings, name },
+				transaction,
+			);
+			await replaceGameThemesQuery(
+				created.id,
+				sourceThemeIds.filter((id) => visibleThemeIds.has(id)),
+				transaction,
+			);
+			for (const team of teams) {
+				const teamMembers = members
+					.filter(({ teamId }) => teamId === team.id)
+					.map((member) => member.name);
+				// eslint-disable-next-line no-await-in-loop -- une transaction n'a qu'une connexion : les équipes passent une à une
+				const teamId = await insertTeamQuery(
+					created.id,
+					{ name: team.name, color: team.color, members: teamMembers },
+					team.playOrder,
+					transaction,
+				);
+				// eslint-disable-next-line no-await-in-loop -- même transaction, même connexion
+				await replaceTeamMembersQuery(teamId, teamMembers, transaction);
+			}
+		});
+		return {
+			...created,
+			themeCount: visibleThemeIds.size,
+			teamCount: teams.length,
+		};
 	}
 
 	async getHostGame(userId: number, gameId: number): Promise<HostGameDto> {

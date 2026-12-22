@@ -3,9 +3,14 @@ import { createTeamBodySchema } from "@citadel/specs/src/projects/tunnel/endpoin
 import { createTeamPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/createTeam/createTeamPathParamSchema.ts";
 import { deleteGamePathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/deleteGame/deleteGamePathParamSchema.ts";
 import { drawGamePathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/drawGame/drawGamePathParamSchema.ts";
+import { duplicateGamePathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/duplicateGame/duplicateGamePathParamSchema.ts";
 import { getHostGamePathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/getHostGame/getHostGamePathParamSchema.ts";
 import { playActionBodySchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/playAction/playActionBodySchema.ts";
 import { playActionPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/playAction/playActionPathParamSchema.ts";
+import { randomizeTeamsBodySchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/randomizeTeams/randomizeTeamsBodySchema.ts";
+import { randomizeTeamsPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/randomizeTeams/randomizeTeamsPathParamSchema.ts";
+import { sendGameSignalBodySchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/sendGameSignal/sendGameSignalBodySchema.ts";
+import { sendGameSignalPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/sendGameSignal/sendGameSignalPathParamSchema.ts";
 import { setGameThemesBodySchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/setGameThemes/setGameThemesBodySchema.ts";
 import { setGameThemesPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/setGameThemes/setGameThemesPathParamSchema.ts";
 import { setTeamOrderBodySchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/setTeamOrder/setTeamOrderBodySchema.ts";
@@ -15,6 +20,7 @@ import { updateGameSettingsBodySchema } from "@citadel/specs/src/projects/tunnel
 import { updateGameSettingsPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/games/updateGameSettings/updateGameSettingsPathParamSchema.ts";
 import { importQuestionsBodySchema } from "@citadel/specs/src/projects/tunnel/endpoint/imports/importQuestions/importQuestionsBodySchema.ts";
 import { getPublicGamePathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/play/getPublicGame/getPublicGamePathParamSchema.ts";
+import { reportCheatAttemptPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/play/reportCheatAttempt/reportCheatAttemptPathParamSchema.ts";
 import { createQuestionBodySchema } from "@citadel/specs/src/projects/tunnel/endpoint/questions/createQuestion/createQuestionBodySchema.ts";
 import { createQuestionPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/questions/createQuestion/createQuestionPathParamSchema.ts";
 import { deleteQuestionPathParamSchema } from "@citadel/specs/src/projects/tunnel/endpoint/questions/deleteQuestion/deleteQuestionPathParamSchema.ts";
@@ -134,6 +140,12 @@ typedRouter.PUT(
 	}),
 );
 
+typedRouter.POST(
+	`${ApiPrefixEnum.TUNNEL}/games/:id/duplicate`,
+	gameController.duplicate,
+	requestValidator({ params: duplicateGamePathParamSchema }),
+);
+
 typedRouter.DELETE(
 	`${ApiPrefixEnum.TUNNEL}/games/:id`,
 	gameController.delete,
@@ -164,6 +176,15 @@ typedRouter.POST(
 	}),
 );
 
+typedRouter.POST(
+	`${ApiPrefixEnum.TUNNEL}/games/:id/teams/random`,
+	teamController.randomize,
+	requestValidator({
+		params: randomizeTeamsPathParamSchema,
+		body: randomizeTeamsBodySchema,
+	}),
+);
+
 typedRouter.PUT(
 	`${ApiPrefixEnum.TUNNEL}/games/:id/team-order`,
 	teamController.setOrder,
@@ -185,6 +206,15 @@ typedRouter.POST(
 	requestValidator({
 		params: playActionPathParamSchema,
 		body: playActionBodySchema,
+	}),
+);
+
+typedRouter.POST(
+	`${ApiPrefixEnum.TUNNEL}/games/:id/signal`,
+	playController.sendSignal,
+	requestValidator({
+		params: sendGameSignalPathParamSchema,
+		body: sendGameSignalBodySchema,
 	}),
 );
 
@@ -217,6 +247,12 @@ typedRouter.GET(
 	`${ApiPrefixEnum.TUNNEL}/play/:code`,
 	playController.getPublicGame,
 	requestValidator({ params: getPublicGamePathParamSchema }),
+);
+
+typedRouter.POST(
+	`${ApiPrefixEnum.TUNNEL}/play/:code/cheat-attempts`,
+	playController.reportCheatAttempt,
+	requestValidator({ params: reportCheatAttemptPathParamSchema }),
 );
 
 expressRouter.get(

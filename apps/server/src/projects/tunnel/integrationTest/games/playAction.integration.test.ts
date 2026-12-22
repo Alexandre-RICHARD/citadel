@@ -133,6 +133,34 @@ describe("playAction", () => {
 				scene: SceneEnum.VICTORY,
 			});
 		});
+
+		it("SHOULD put a reserve question in place of the cancelled one WHEN the host cancels the shown question", async () => {
+			// Arrange
+			const { gameId, game } = await prepareTunnelGame(host, {
+				difficulties: [1, 1, 2],
+				maxQuestionsPerTheme: 2,
+				start: true,
+			});
+			const theme = game.themes[0];
+			const cancelledId = theme?.questions[0]?.id;
+
+			// Act
+			const after = await play(gameId, game, [
+				{ type: GameActionEnum.CHOOSE_THEME, gameThemeId: theme?.id ?? 0 },
+				{ type: GameActionEnum.SHOW_QUESTION },
+				{ type: GameActionEnum.CANCEL_QUESTION },
+			]);
+
+			// Assert
+			expect(theme?.reserveCount).toBe(1);
+			expect(after.play?.phase).toBe(TurnPhaseEnum.REPLACEMENT_CHOICE);
+			expect(after.scene).toBe(SceneEnum.QUESTION_CANCELLED);
+			expect(after.themes[0]?.reserveCount).toBe(0);
+			expect(after.themes[0]?.questions.map(({ id }) => id)).not.toContain(
+				cancelledId,
+			);
+			expect(after.themes[0]?.questions).toHaveLength(2);
+		});
 	});
 
 	describe("409 Conflict", () => {

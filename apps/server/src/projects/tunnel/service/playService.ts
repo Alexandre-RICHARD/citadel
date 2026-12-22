@@ -1,15 +1,22 @@
+import type { GameSignalDto } from "@citadel/specs/src/projects/tunnel/dto/game/gameSignalDto.type.ts";
 import type { HostGameDto } from "@citadel/specs/src/projects/tunnel/dto/host/hostGameDto.type.ts";
 import type { PublicGameDto } from "@citadel/specs/src/projects/tunnel/dto/public/publicGameDto.type.ts";
 import { GameEventTypeEnum } from "@citadel/specs/src/projects/tunnel/enum/gameEventType.enum.ts";
 import { TunnelErrorCodeEnum } from "@citadel/specs/src/projects/tunnel/error/tunnelErrorCode.enum.ts";
+import { gameLimits } from "@citadel/specs/src/projects/tunnel/helper/game/gameLimits.ts";
 
 import { runInTransaction } from "../../../common/database/runInTransaction.ts";
 import { ConflictError } from "../../../error/ConflictError.ts";
 import { NotFoundError } from "../../../error/NotFoundError.ts";
+import { ServiceUnavailableError } from "../../../error/ServiceUnavailableError.ts";
 import type { GameActionBean } from "../bean/game/gameActionBean.type.ts";
 import type { GameAggregateBean } from "../bean/game/gameAggregateBean.type.ts";
+import type { PlayerClientBean } from "../bean/play/playerClientBean.type.ts";
 import { decideAction } from "../engine/decideAction.ts";
 import { replayGame } from "../engine/replayGame.ts";
+import { cheatAttemptRegistry } from "../live/cheatAttemptRegistry.ts";
+import { gameBroadcaster } from "../live/gameBroadcaster.ts";
+import { joinGuard } from "../live/joinGuard.ts";
 import { runExclusivePerGame } from "../live/runExclusivePerGame.ts";
 import { fromGameRowToGameBean } from "../mapper/beanEntity/game/fromGameRowToGameBean.ts";
 import { buildPublicGameDto } from "../projection/buildPublicGameDto.ts";
@@ -40,6 +47,9 @@ function withEvent(
 		events: [...events, { ...event, seq, createdAt: now, undoneAt: null }],
 	};
 }
+
+// Une place se libère quand un écran se ferme : l'écran refusé réessaie quelques secondes plus tard
+const ROOM_FULL_RETRY_MS = 5000;
 
 function gameNotFound(): NotFoundError {
 	return new NotFoundError(TunnelErrorCodeEnum.GAME_NOT_FOUND, "No such game");
@@ -94,9 +104,22 @@ class PlayService {
 		return presentGame(gameId);
 	}
 
+	// Un message éphémère du présentateur (bouton touché, thème survolé, fenêtre ouverte) : relayé, jamais enregistré
+	async sendSignal(
+		userId: number,
+		gameId: number,
+		signal: GameSignalDto,
+	): Promise<void> {
+		await requireOwnedGame(userId, gameId);
+		gameBroadcaster.relaySignal(gameId, signal);
+	}
+
 	// Pour l'écran joueurs : par le code seul, sans compte
-	async getPublicGame(code: string): Promise<PublicGameDto> {
-		const gameId = await this.requireGameIdByCode(code);
+	async getPublicGame(
+		code: string,
+		client: PlayerClientBean,
+	): Promise<PublicGameDto> {
+		const gameId = await this.admitPlayer(code, client);
 		const row = await getGameByIdQuery(gameId);
 		if (row === null) throw gameNotFound();
 
@@ -104,9 +127,41 @@ class PlayService {
 		return buildPublicGameDto(aggregate, replayGame(aggregate), new Date());
 	}
 
-	async requireGameIdByCode(code: string): Promise<number> {
+	// Une page interdite ouverte par un joueur : le « i » du présentateur rougit
+	async reportCheatAttempt(
+		code: string,
+		client: PlayerClientBean,
+	): Promise<void> {
+		const gameId = await this.admitPlayer(code, client);
+		cheatAttemptRegistry.record(gameId);
+		await presentGame(gameId);
+	}
+
+	/**
+	 * La partie d'un code, pour un appareil joueur. Un appareil qui l'a déjà rejointe passe toujours ; sinon, un
+	 * appareil bloqué pour trop de codes erronés est refusé (429), même avec le bon code, et un code erroné compte
+	 * contre lui. Enfin, au-delà de vingt appareils, la salle est pleine (503) : l'écran réessaiera
+	 */
+	async admitPlayer(code: string, client: PlayerClientBean): Promise<number> {
 		const gameId = await getGameIdByCodeQuery(code);
-		if (gameId === null) throw gameNotFound();
+		const now = Date.now();
+		if (gameId === null || !joinGuard.hasJoined(client.deviceKey, gameId)) {
+			joinGuard.assertNotBlocked(client.deviceKey, client.ip, now);
+			if (gameId === null) {
+				joinGuard.recordFailure(client.deviceKey, client.ip, now);
+				throw gameNotFound();
+			}
+		}
+		if (
+			!gameBroadcaster.hasPlayerDevice(gameId, client.deviceKey) &&
+			gameBroadcaster.countPlayerDevices(gameId) >= gameLimits.maxDevices
+		)
+			throw new ServiceUnavailableError(
+				TunnelErrorCodeEnum.ROOM_FULL,
+				`Game ${gameId} already has ${gameLimits.maxDevices} devices`,
+				ROOM_FULL_RETRY_MS,
+			);
+		joinGuard.recordJoin(client.deviceKey, gameId);
 		return gameId;
 	}
 }
