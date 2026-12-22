@@ -1,6 +1,7 @@
 import type { Server } from "node:http";
 
 import { sequelize } from "../configuration/sequelize.ts";
+import { gameBroadcaster } from "../projects/tunnel/live/gameBroadcaster.ts";
 
 // Docker laisse 10 s après SIGTERM avant de tuer le processus : on abandonne juste avant
 const SHUTDOWN_TIMEOUT_MS = 9000;
@@ -20,6 +21,8 @@ export function shutdownGracefully(
 		process.exit(1);
 	}, SHUTDOWN_TIMEOUT_MS).unref();
 
+	// Les flux SSE du Tunnel ne se terminent jamais d'eux-mêmes : ils sont fermés, et les écrans se reconnecteront
+	gameBroadcaster.closeAll();
 	server.close(() => {
 		backgroundTasksStopped
 			.then(async () => sequelize.close())
