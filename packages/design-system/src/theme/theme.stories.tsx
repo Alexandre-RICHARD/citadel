@@ -8,6 +8,7 @@ import { backlogTheme } from "./projectThemes/backlogTheme";
 import { citadelTheme } from "./projectThemes/citadelTheme";
 import { gameDeathCounterTheme } from "./projectThemes/gameDeathCounterTheme";
 import { satisfactoryTheme } from "./projectThemes/satisfactoryTheme";
+import { tunnelTheme } from "./projectThemes/tunnelTheme";
 import { resolveTheme } from "./resolveTheme";
 import type { ThemeType } from "./theme.type";
 import type { ThemeDefinitionType } from "./themeDefinition.type";
@@ -153,6 +154,7 @@ const projectThemes: [string, ThemeDefinitionType][] = [
 	["Backlog", backlogTheme],
 	["Angers Irigo", angersIrigoTheme],
 	["Satisfactory", satisfactoryTheme],
+	["Le Tunnel", tunnelTheme],
 ];
 
 const decorationTokens = [
