@@ -3,7 +3,9 @@ import { useMemo } from "react";
 
 import { useGetCollectibles } from "../../api/useGetCollectibles/useGetCollectibles";
 import { useGetPlayerPose } from "../../api/useGetPlayerPose/useGetPlayerPose";
+import type { CollectibleCategoryEnum } from "../../enums/collectibleCategory.enum";
 import { getNearestCollectibles } from "../../helper/exploration/getNearestCollectibles";
+import { sanitizeHiddenCategories } from "../../helper/exploration/sanitizeHiddenCategories";
 import { sanitizeIgnoredCollectibles } from "../../helper/exploration/sanitizeIgnoredCollectibles";
 import { sanitizeRefreshDelays } from "../../helper/exploration/sanitizeRefreshDelays";
 import type { Collectible } from "../../type/collectible.type";
@@ -15,6 +17,7 @@ import { RefreshSettings } from "./RefreshSettings";
 
 const IGNORED_STORAGE_KEY = "citadel:satisfactory:ignoredCollectibles";
 const DELAYS_STORAGE_KEY = "citadel:satisfactory:explorationDelays";
+const HIDDEN_CATEGORIES_STORAGE_KEY = "citadel:satisfactory:hiddenCategories";
 
 export function Exploration() {
 	const [delays, setDelays] = useLocalStorage(
@@ -22,7 +25,14 @@ export function Exploration() {
 		sanitizeRefreshDelays,
 	);
 	const { pose, isError, isPending } = useGetPlayerPose(delays.player);
-	const collectibles = useGetCollectibles(delays.collectibles);
+	const [hiddenCategories, setHiddenCategories] = useLocalStorage(
+		HIDDEN_CATEGORIES_STORAGE_KEY,
+		sanitizeHiddenCategories,
+	);
+	const collectibles = useGetCollectibles(
+		delays.collectibles,
+		hiddenCategories,
+	);
 	const [ignored, setIgnored] = useLocalStorage(
 		IGNORED_STORAGE_KEY,
 		sanitizeIgnoredCollectibles,
@@ -52,10 +62,22 @@ export function Exploration() {
 		setIgnored([...ignored, { id, name }]);
 	}
 
+	function toggleCategory(category: CollectibleCategoryEnum): void {
+		setHiddenCategories(
+			hiddenCategories.includes(category)
+				? hiddenCategories.filter((hidden) => hidden !== category)
+				: [...hiddenCategories, category],
+		);
+	}
+
 	return (
 		<div className={styles.exploration}>
 			<header className={styles.header}>
-				<CategoryCounts collectibles={around} />
+				<CategoryCounts
+					collectibles={around}
+					hiddenCategories={hiddenCategories}
+					onToggle={toggleCategory}
+				/>
 				<div className={styles.actions}>
 					{lastIgnored ? (
 						<div className={styles.ignored}>

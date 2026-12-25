@@ -25,15 +25,35 @@
   padding: 0;
   list-style: none;
 
-  li {
+  button {
     display: flex;
     gap: 0.5rem;
     align-items: center;
+    padding: 0.2rem 0.4rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--theme-colorText);
+    font: inherit;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+    cursor: pointer;
 
     &[data-empty="true"] {
       opacity: 0.35;
+    }
+
+    &[aria-pressed="false"] {
+      opacity: 0.35;
+      filter: grayscale(1);
+      text-decoration: line-through;
+    }
+
+    &:hover {
+      border-color: var(--theme-colorPrimaryHue);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--theme-colorPrimaryHue);
     }
   }
 

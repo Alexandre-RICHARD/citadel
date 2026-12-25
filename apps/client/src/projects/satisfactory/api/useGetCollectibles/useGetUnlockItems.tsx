@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fetchHandler } from "../../../../common/api/fetch/fetchHandler";
 
-export function useGetUnlockItems(refreshDelay: number) {
+export function useGetUnlockItems(refreshDelay: number, isEnabled: boolean) {
 	return useQuery<GetUnlockItems["response"], GetUnlockItems["error"]>({
 		queryKey: ["getUnlockItems"],
 		queryFn: async () => {
@@ -17,6 +17,7 @@ export function useGetUnlockItems(refreshDelay: number) {
 				{ urlDomain: "http://localhost:8080" },
 			);
 		},
+		enabled: isEnabled,
 		refetchInterval: refreshDelay,
 	});
 }

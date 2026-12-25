@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fetchHandler } from "../../../../common/api/fetch/fetchHandler";
 
-export function useGetItemPickups(refreshDelay: number) {
+export function useGetItemPickups(refreshDelay: number, isEnabled: boolean) {
 	return useQuery<GetItemPickups["response"], GetItemPickups["error"]>({
 		queryKey: ["getItemPickups"],
 		queryFn: async () => {
@@ -17,6 +17,7 @@ export function useGetItemPickups(refreshDelay: number) {
 				{ urlDomain: "http://localhost:8080" },
 			);
 		},
+		enabled: isEnabled,
 		refetchInterval: refreshDelay,
 	});
 }

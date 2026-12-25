@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fetchHandler } from "../../../../common/api/fetch/fetchHandler";
 
-export function useGetDropPods(refreshDelay: number) {
+export function useGetDropPods(refreshDelay: number, isEnabled: boolean) {
 	return useQuery<GetDropPods["response"], GetDropPods["error"]>({
 		queryKey: ["getDropPod"],
 		queryFn: async () => {
@@ -17,6 +17,7 @@ export function useGetDropPods(refreshDelay: number) {
 				{ urlDomain: "http://localhost:8080" },
 			);
 		},
+		enabled: isEnabled,
 		refetchInterval: refreshDelay,
 	});
 }

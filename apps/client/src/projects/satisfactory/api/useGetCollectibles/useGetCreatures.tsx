@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fetchHandler } from "../../../../common/api/fetch/fetchHandler";
 
-export function useGetCreatures(refreshDelay: number) {
+export function useGetCreatures(refreshDelay: number, isEnabled: boolean) {
 	return useQuery<GetCreatures["response"], GetCreatures["error"]>({
 		queryKey: ["getCreatures"],
 		queryFn: async () => {
@@ -17,6 +17,7 @@ export function useGetCreatures(refreshDelay: number) {
 				{ urlDomain: "http://localhost:8080" },
 			);
 		},
+		enabled: isEnabled,
 		refetchInterval: refreshDelay,
 	});
 }
