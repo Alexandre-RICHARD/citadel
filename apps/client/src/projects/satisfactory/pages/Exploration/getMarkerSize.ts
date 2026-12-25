@@ -1,13 +1,14 @@
 import { interpolate } from "@citadel/common/src/universal/number/interpolate";
 
 import type { Collectible } from "../../type/collectible.type";
-import { EXPLORATION_LIMITS } from "./explorationLimits";
 
 const NEAR_ICON_SIZE = 76;
 const FAR_ICON_SIZE = 40;
 const EDGE_ICON_SIZE = 30;
 const LABEL_HEIGHT = 42;
 const DETAIL_HEIGHT = 16;
+// En mètres : au-delà, les icônes gardent la plus petite taille
+const FAR_ICON_DISTANCE = 1000;
 
 // En pixels. Au bord de l'écran, tous les objets ont la même petite taille
 export function getMarkerSize(
@@ -25,7 +26,7 @@ export function getMarkerSize(
 	const iconSize = interpolate(
 		NEAR_ICON_SIZE,
 		FAR_ICON_SIZE,
-		Math.min(1, distance / EXPLORATION_LIMITS.maxDistance),
+		Math.min(1, distance / FAR_ICON_DISTANCE),
 	);
 	return {
 		iconSize,

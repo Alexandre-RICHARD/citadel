@@ -28,7 +28,6 @@ function getNearestIds(
 		collectibles,
 		ignoredIds: new Set(ignoredIds),
 		from: { x: 0, y: 0, z: 0 },
-		maxDistance: 1000,
 		maxPerCategory: 2,
 	}).map(({ id }) => id);
 }
@@ -59,8 +58,10 @@ describe("getNearestCollectibles.ts", () => {
 			expect(getNearestIds(SLUGS, ["near"])).toStrictEqual(["middle", "far"]);
 		});
 
-		it("SHOULD leave out WHEN it is too far away", () => {
-			expect(getNearestIds([buildCollectible("lost", 1001)])).toStrictEqual([]);
+		it("SHOULD keep WHEN it is more than 1 km away", () => {
+			expect(getNearestIds([buildCollectible("far", 5000)])).toStrictEqual([
+				"far",
+			]);
 		});
 	});
 });

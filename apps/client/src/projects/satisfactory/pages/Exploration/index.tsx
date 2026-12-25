@@ -35,7 +35,6 @@ export function Exploration() {
 			collectibles,
 			ignoredIds: new Set(ignored.map(({ id }) => id)),
 			from: pose.location,
-			maxDistance: EXPLORATION_LIMITS.maxDistance,
 		};
 		return {
 			around: getNearestCollectibles({

@@ -12,7 +12,6 @@ import type { Collectible } from "../../type/collectible.type";
 import type { Pose } from "../../type/pose.type";
 import { CollectibleButton } from "./CollectibleButton";
 import styles from "./exploration.module.scss";
-import { EXPLORATION_LIMITS } from "./explorationLimits";
 import { getMarkerSize } from "./getMarkerSize";
 import { Ground } from "./Ground";
 import { useElementSize } from "./useElementSize";
@@ -33,14 +32,11 @@ function getMarkerStyle(
 	{ centerX, top }: Marker,
 	iconSize: number,
 	distance: number,
+	zIndex: number,
 ): CSSProperties {
 	return {
 		"transform": `translate(-50%, 0) translate(${centerX}px, ${top}px)`,
-		// Le plus proche passe devant
-		"zIndex": Math.max(
-			1,
-			Math.round(EXPLORATION_LIMITS.maxDistance - distance),
-		),
+		zIndex,
 		"--icon-size": `${iconSize}px`,
 		"--distance-opacity": getDistanceOpacity(distance),
 	} as CSSProperties;
@@ -55,10 +51,14 @@ export function ExplorationView({
 	const pose = useSmoothedPose(playerPose, refreshDelay);
 	const { ref, size } = useElementSize();
 	const camera: Camera = { pose, ...size };
+	const distances = collectibles.map(({ location }) =>
+		getDistance(pose.location, location),
+	);
+	const sortedDistances = distances.toSorted((first, second) => first - second);
 
 	const locatedCollectibles = collectibles
-		.map((collectible) => {
-			const distance = getDistance(pose.location, collectible.location);
+		.map((collectible, index) => {
+			const distance = distances[index] ?? 0;
 			const viewLocation = locateInView(collectible.location, camera);
 			const { iconSize, width, height } = getMarkerSize(
 				collectible,
@@ -68,6 +68,8 @@ export function ExplorationView({
 			return {
 				collectible,
 				distance,
+				// Le plus proche passe devant
+				zIndex: collectibles.length - sortedDistances.indexOf(distance),
 				viewLocation,
 				iconSize,
 				marker: {
@@ -125,7 +127,7 @@ export function ExplorationView({
 					</p>
 					{locatedCollectibles.map(
 						(
-							{ collectible, distance, viewLocation, iconSize, marker },
+							{ collectible, distance, zIndex, viewLocation, iconSize, marker },
 							index,
 						) => (
 							<CollectibleButton
@@ -139,6 +141,7 @@ export function ExplorationView({
 									markers[index] ?? marker,
 									iconSize,
 									distance,
+									zIndex,
 								)}
 							/>
 						),

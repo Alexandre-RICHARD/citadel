@@ -7,7 +7,6 @@ type Args = {
 	collectibles: readonly Collectible[];
 	ignoredIds: ReadonlySet<string>;
 	from: Location;
-	maxDistance: number;
 	maxPerCategory: number;
 };
 
@@ -16,7 +15,6 @@ export function getNearestCollectibles({
 	collectibles,
 	ignoredIds,
 	from,
-	maxDistance,
 	maxPerCategory,
 }: Args): Collectible[] {
 	const countByCategory = new Map<CollectibleCategoryEnum, number>();
@@ -27,7 +25,6 @@ export function getNearestCollectibles({
 			collectible,
 			distance: getDistance(from, collectible.location),
 		}))
-		.filter(({ distance }) => distance <= maxDistance)
 		.toSorted((first, second) => first.distance - second.distance)
 		.filter(({ collectible: { category } }) => {
 			const count = countByCategory.get(category) ?? 0;
