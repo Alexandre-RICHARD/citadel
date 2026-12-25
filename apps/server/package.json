@@ -19,7 +19,7 @@
     "@citadel/common": "workspace:*",
     "@citadel/specs": "workspace:*",
     "express": "catalog:",
-    "mariadb": "^3.5.5",
+    "mariadb": "^3.5.6",
     "sequelize": "6.37.8",
     "zod": "catalog:"
   },
