@@ -58,16 +58,25 @@ describe("buildPublicGameDto.ts", () => {
 			expect(serialized).not.toContain("Réponse 101");
 		});
 
-		it("SHOULD hide a pending question WHEN its correct-answer scene is over", () => {
-			const { serialized } = project([
+		it("SHOULD keep a pending question readable but hide the failed one WHEN the streak ends on a mistake", () => {
+			const { dto, serialized } = project([
 				choose,
 				show,
 				{ type: GameActionEnum.JUDGE, verdict: VerdictEnum.CORRECT },
 				{ type: GameActionEnum.CONTINUE_STREAK },
+				show,
+				{ type: GameActionEnum.JUDGE, verdict: VerdictEnum.WRONG },
 			]);
 
-			expect(serialized).not.toContain("Énoncé 101");
-			expect(serialized).not.toContain("Réponse 101");
+			expect(dto.themes[0]?.questions[0]).toMatchObject({
+				statement: "Énoncé 101",
+				answer: "Réponse 101",
+				answeredByTeamId: 1,
+				validatedByTeamId: null,
+			});
+			expect(serialized).not.toContain("Énoncé 102");
+			expect(serialized).not.toContain("Réponse 102");
+			expect(serialized).not.toContain("questionId");
 		});
 
 		it("SHOULD reveal a question for good WHEN it is validated", () => {

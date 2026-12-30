@@ -1,10 +1,10 @@
-import { QuestionStateEnum } from "@citadel/specs/src/projects/tunnel/enum/questionState.enum";
 import { isGameCode } from "@citadel/specs/src/projects/tunnel/helper/gameCode/isGameCode.ts";
 import { ArrowLeft } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router";
 
 import { usePublicGame } from "../../api/play/usePublicGame";
 import { Markdown } from "../../components/Markdown";
+import { QuestionStatus } from "../../components/QuestionStatus";
 import { ThemeTile } from "../../components/ThemeTile";
 import globalStyles from "../../globalStyles.module.scss";
 import { buildPlayPath } from "../../routing/buildPlayPath";
@@ -20,10 +20,10 @@ function QuestionZone({ code, themeId, number }: Props) {
 	const game = usePublicGame(code);
 	const theme = game.themes.find(({ id }) => id === themeId);
 	const question = theme?.questions[number - 1];
-	// Une question pas encore validée ne se relit pas : l'adresse a été tapée à la main
+	// Le serveur ne dévoile que les questions réussies : pour une autre, l'adresse a été tapée à la main
 	if (
 		theme === undefined ||
-		question?.state !== QuestionStateEnum.VALIDATED ||
+		question === undefined ||
 		question.statement === null
 	)
 		return <TriedPage code={code} />;
@@ -48,6 +48,10 @@ function QuestionZone({ code, themeId, number }: Props) {
 				/>
 				{theme.name} · question {number}
 			</h1>
+			<QuestionStatus
+				teams={game.teams}
+				question={question}
+			/>
 			<p className={styles.label}>Énoncé</p>
 			<p className={styles.statement}>{question.statement}</p>
 			<p className={styles.label}>Réponse</p>
@@ -62,7 +66,7 @@ function QuestionZone({ code, themeId, number }: Props) {
 	);
 }
 
-// Une question validée, relue depuis l'accueil de la partie sur un téléphone
+// Une question réussie, relue depuis l'accueil de la partie sur un téléphone
 export function PlayerQuestionPage() {
 	const params = useParams();
 	const code = params.code?.toUpperCase() ?? "";

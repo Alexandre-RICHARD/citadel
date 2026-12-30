@@ -40,19 +40,22 @@ function buildPublicTheme(
 	const questions = themeQuestions.map((question) => {
 		const progress = state.questions.get(question.id);
 		const isValidated = progress?.state === QuestionStateEnum.VALIDATED;
+		const isAnswered =
+			isValidated || progress?.state === QuestionStateEnum.PENDING;
 		if (isValidated) validatedPoints += progress.pointsAwarded ?? 0;
 		else remainingCount += 1;
 		if (progress?.state === QuestionStateEnum.TO_PLAY)
 			remainingPoints += question.points;
 
-		// Seule une question validée se dévoile : énoncé, réponse et points
+		// Une question réussie se dévoile, même en suspens : la salle a déjà lu sa réponse. Une question ratée reste secrète
 		return {
 			state: progress?.state ?? QuestionStateEnum.TO_PLAY,
+			answeredByTeamId: isAnswered ? progress.answeredByTeamId : null,
 			validatedByTeamId: isValidated ? progress.validatedByTeamId : null,
 			pointsAwarded: isValidated ? progress.pointsAwarded : null,
-			statement: isValidated ? question.statement : null,
-			answer: isValidated ? question.answer : null,
-			explanation: isValidated ? question.explanation : null,
+			statement: isAnswered ? question.statement : null,
+			answer: isAnswered ? question.answer : null,
+			explanation: isAnswered ? question.explanation : null,
 		};
 	});
 

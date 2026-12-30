@@ -25,7 +25,7 @@ async function bankEasyQuestion(host: Page, themeName: string): Promise<void> {
 }
 
 test.describe("Le Tunnel", () => {
-	test("T7 : sur le téléphone d'un joueur : code faux puis bon, navigation libre tenue à jour en direct, relecture d'une question validée, suivi du présentateur, et « Bien essayé » signalé au présentateur", async ({
+	test("T7 : sur le téléphone d'un joueur : code faux puis bon, navigation libre tenue à jour en direct, relecture d'une question validée ou en suspens, suivi du présentateur, et « Bien essayé » signalé au présentateur", async ({
 		page: host,
 		browser,
 	}) => {
@@ -88,8 +88,24 @@ test.describe("Le Tunnel", () => {
 			await phone.getByRole("link", { name: "Retour à l’accueil" }).click();
 		});
 
+		await test.step("Une question réussie mais pas encore encaissée se relit déjà", async () => {
+			await chooseTheme(host, espace.name);
+			await showQuestion(host);
+			await judgeAnswer(host, "Juste");
+			await phone.getByRole("button", { name: /Espace/ }).click();
+			await phone.getByRole("link", { name: /en suspens/ }).click();
+			await expect(phone.getByText(seededAnswer(espace.name, 1))).toBeVisible();
+			await expect(
+				phone.getByText("Points pas encore encaissés"),
+			).toBeVisible();
+			await expect(phone.getByText("Les Bleus")).toBeVisible();
+			await phone.getByRole("link", { name: "Retour à l’accueil" }).click();
+			await host
+				.getByRole("button", { name: "S’arrêter et encaisser 1" })
+				.click();
+		});
+
 		await test.step("Les Bleus encaissent dans Espace : le téléphone le montre sans recharger, classement compris", async () => {
-			await bankEasyQuestion(host, espace.name);
 			await phone.getByRole("button", { name: /Espace/ }).click();
 			await expect(
 				phone.getByRole("link", { name: /Les Bleus · 1 pt/ }),

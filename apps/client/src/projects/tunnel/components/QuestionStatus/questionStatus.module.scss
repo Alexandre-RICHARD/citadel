@@ -1,0 +1,46 @@
+.status {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.4rem;
+  border: 3px solid vars.$teal;
+  border-radius: vars.$radius;
+  background: vars.$card;
+
+  &[data-state="pending"] {
+    border-style: dashed;
+    border-color: vars.$pending;
+    background: vars.$pendingSubtle;
+  }
+}
+
+.icon {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  color: vars.$teal;
+
+  [data-state="pending"] & {
+    color: vars.$pending;
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.line {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}

@@ -22,7 +22,10 @@ type RowProps = {
 };
 
 function QuestionRow({ game, theme, question, number, isCurrent }: RowProps) {
-	const team = game.teams.find(({ id }) => id === question.validatedByTeamId);
+	const team = game.teams.find(
+		({ id }) =>
+			id === (question.validatedByTeamId ?? question.answeredByTeamId),
+	);
 	const { hue } = useTunnelColor(team?.color ?? TunnelColorEnum.SLATE);
 
 	if (question.state === QuestionStateEnum.VALIDATED)
@@ -50,16 +53,21 @@ function QuestionRow({ game, theme, question, number, isCurrent }: RowProps) {
 
 	if (question.state === QuestionStateEnum.PENDING)
 		return (
-			<li
-				className={styles.row}
-				data-state="pending"
-			>
-				<Hourglass
-					className={styles.icon}
-					aria-hidden
-				/>
-				<span className={styles.label}>Question {number}</span>
-				<span className={styles.meta}>en suspens</span>
+			<li>
+				<Link
+					to={buildPlayQuestionPath(game.code, theme.id, number)}
+					className={styles.row}
+					data-state="pending"
+				>
+					<Hourglass
+						className={styles.icon}
+						aria-hidden
+					/>
+					<span className={styles.label}>Question {number}</span>
+					<span className={styles.meta}>
+						{team?.name ?? "Équipe"} · en suspens
+					</span>
+				</Link>
 			</li>
 		);
 
@@ -85,8 +93,8 @@ function QuestionRow({ game, theme, question, number, isCurrent }: RowProps) {
 }
 
 /**
- * Les questions d'un thème, sur l'accueil : l'état se lit à l'icône et au texte, la couleur vient en renfort. Seule
- * une question validée s'ouvre, pour relire son énoncé, sa réponse et son explication
+ * Les questions d'un thème, sur l'accueil : l'état se lit à l'icône et au texte, la couleur vient en renfort. Une
+ * question réussie, en suspens ou validée, s'ouvre pour relire son énoncé, sa réponse et son explication
  */
 export function HomeThemeQuestions({ game, theme }: Props) {
 	const currentIndex = theme.questions.findIndex(

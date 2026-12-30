@@ -395,7 +395,7 @@ L'écran joueurs n'affiche pas « la page du présentateur » : il affiche une *
 Dans l'accueil, un clic sur un thème montre ses questions. L'état se lit à l’icône et au texte, la couleur vient en renfort :
 
 - **validée** : une coche, à la couleur de l'équipe qui a encaissé ; cliquable pour relire l'énoncé, la réponse et l'explication ;
-- **en suspens** : un sablier et un contour ambré en pointillés ; non cliquable ;
+- **en suspens** : un sablier et un contour ambré en pointillés ; cliquable, comme une question validée : la salle a déjà lu sa réponse ; l'équipe qui l'a réussie est nommée ;
 - **à jouer** : en gris, non cliquable. La question en cours porte un badge « 2e tentative », « 3e tentative », etc. si elle a déjà été ratée.
 
 ### Le présentateur joue à vue
@@ -521,12 +521,12 @@ Les joueurs seront des informaticiens curieux : tout ce qui arrive dans leur nav
 
 | Donnée | Quand elle est envoyée |
 | --- | --- |
-| Énoncé d'une question | Pendant la scène « Question » et la scène « Bonne réponse », puis en permanence une fois la question validée |
-| Énoncé d'une question ratée ou en suspens, hors de ces scènes | Jamais : les joueurs doivent s’en souvenir |
+| Énoncé d'une question | Pendant la scène « Question » et la scène « Bonne réponse », puis en permanence une fois la question réussie (en suspens ou validée) |
+| Énoncé d'une question ratée, hors de ces scènes | Jamais : les joueurs doivent s’en souvenir |
 | Niveau et numéro de tentative de la question en cours | Au choix du thème et au moment de décider de continuer |
 | Niveaux des autres questions d'un thème | Jamais : la répartition reste un mystère |
 | Nombre de questions restantes d'un thème | Toujours |
-| Réponse et explication | Pendant la scène « Bonne réponse », puis en permanence une fois la question validée |
+| Réponse et explication | Pendant la scène « Bonne réponse », puis en permanence une fois la question réussie (en suspens ou validée) |
 | Réponse d'une question ratée | Jamais pendant la compétition |
 | Questions annulées, notes privées, identifiants de la banque | Jamais |
 
