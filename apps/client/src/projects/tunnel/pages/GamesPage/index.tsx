@@ -48,7 +48,7 @@ export function GamesPage() {
 							className={globalStyles.input}
 							value={name}
 							maxLength={100}
-							placeholder="Nouvel an 2026"
+							placeholder="Soirée quiz"
 							onChange={(event) => setName(event.target.value)}
 						/>
 					</label>

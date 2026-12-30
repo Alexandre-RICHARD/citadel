@@ -39,6 +39,7 @@ export function BankedScene({ game, scene }: Props) {
 										<TeamChip
 											name={victim.name}
 											color={victim.color}
+											dotLast
 										/>
 									</li>
 								)

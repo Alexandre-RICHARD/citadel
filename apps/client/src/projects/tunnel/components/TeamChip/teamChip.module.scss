@@ -5,6 +5,10 @@
   font-weight: 700;
   min-width: 0;
   overflow-wrap: anywhere;
+
+  &[data-dot-last] {
+    flex-direction: row-reverse;
+  }
 }
 
 .dot {
