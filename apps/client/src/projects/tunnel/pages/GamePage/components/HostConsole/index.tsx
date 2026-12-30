@@ -20,11 +20,12 @@ import { QuestionPanel } from "../QuestionPanel";
 import { ReplacementPanel } from "../ReplacementPanel";
 import { TeamPauseList } from "../TeamPauseList";
 import { TierPanel } from "../TierPanel";
+import { TurnEndPanel } from "../TurnEndPanel";
 import styles from "./hostConsole.module.scss";
 
 type Props = { game: HostGameFm };
 
-// Le panneau du moment : un palier atteint ou une pause d'abord, sinon la phase du tour
+// Le panneau du moment : un palier atteint ou une pause d'abord, puis le résultat d'un tour fini, sinon la phase du tour
 function PhasePanel({ game }: Props) {
 	const { play } = game;
 	const reachedTier = game.tiers?.reachedIndex ?? null;
@@ -35,6 +36,13 @@ function PhasePanel({ game }: Props) {
 			<TierPanel
 				game={game}
 				tierIndex={reachedTier}
+			/>
+		);
+	if (game.turnEnd !== null)
+		return (
+			<TurnEndPanel
+				game={game}
+				turnEnd={game.turnEnd}
 			/>
 		);
 	if (play === null || game.status !== GameStatusEnum.RUNNING)
@@ -71,8 +79,10 @@ function PhasePanel({ game }: Props) {
 
 function ConsoleBody({ game }: Props) {
 	const { busy, confirm } = useHostIntent();
+	const { turnEnd } = game;
+	// Le tour suivant est déjà prêt, mais la console reste sur l'équipe dont la salle regarde le résultat
 	const activeTeam = game.teams.find(
-		({ id }) => id === game.play?.activeTeamId,
+		({ id }) => id === (turnEnd?.teamId ?? game.play?.activeTeamId),
 	);
 	const isInProgress =
 		game.status === GameStatusEnum.RUNNING ||
@@ -93,7 +103,7 @@ function ConsoleBody({ game }: Props) {
 				<ActiveTeamBanner
 					name={activeTeam.name}
 					color={activeTeam.color}
-					turnNumber={game.play.turnNumber}
+					turnNumber={game.play.turnNumber - (turnEnd === null ? 0 : 1)}
 					successCount={game.play.successCount}
 				/>
 			)}

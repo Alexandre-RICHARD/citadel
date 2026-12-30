@@ -4,6 +4,7 @@ import { openPlayerScreen } from "../../helpers/navigation/openPlayerScreen.ts";
 import { chooseTheme } from "../../helpers/tunnel/chooseTheme.ts";
 import { confirmDialog } from "../../helpers/tunnel/confirmDialog.ts";
 import { judgeAnswer } from "../../helpers/tunnel/judgeAnswer.ts";
+import { moveOn } from "../../helpers/tunnel/moveOn.ts";
 import { prepareTunnelGame } from "../../helpers/tunnel/prepareTunnelGame.ts";
 import { seededStatement } from "../../helpers/tunnel/seededStatement.ts";
 import { seedTunnelBank } from "../../helpers/tunnel/seedTunnelBank.ts";
@@ -73,16 +74,16 @@ test.describe("Le Tunnel", () => {
 			await host.getByRole("button", { name: "Annuler le jugement" }).click();
 			await expect(host.getByRole("button", { name: /^Faux/ })).toBeVisible();
 			await judgeAnswer(host, "Faux");
-			await expect(
-				host.getByRole("heading", { name: "Choisir le thème de l’équipe" }),
-			).toBeVisible();
-			await expect(
-				host.getByRole("listitem").filter({ hasText: cinema.name }),
-			).toContainText("cagnotte 1");
+			await expect(host.getByRole("heading", { name: "Faux" })).toBeVisible();
 			await expect(tv.getByText("Faux", { exact: true })).toBeVisible();
 			await expect(
 				tv.getByText("La cagnotte de Cinéma reste en jeu"),
 			).toBeVisible();
+			await moveOn(host);
+			await expect(
+				host.getByRole("listitem").filter({ hasText: cinema.name }),
+			).toContainText("cagnotte 1");
+			await expect(tv.getByText("choisit un thème")).toBeVisible();
 		});
 
 		await test.step("Les Bleus reprennent Cinéma, un bonus, et encaissent la cagnotte des Rouges : vol de points à la TV", async () => {
@@ -95,6 +96,7 @@ test.describe("Le Tunnel", () => {
 				.getByRole("button", { name: "S’arrêter et encaisser 4" })
 				.click();
 			await expect(tv.getByText("Vol de points")).toBeVisible();
+			await moveOn(host);
 		});
 
 		await test.step("Les Rouges encaissent 1 point dans Espace, puis la partie se termine : classement à la TV", async () => {
@@ -104,9 +106,7 @@ test.describe("Le Tunnel", () => {
 			await host
 				.getByRole("button", { name: "S’arrêter et encaisser 1" })
 				.click();
-			await expect(
-				host.getByRole("heading", { name: "Choisir le thème de l’équipe" }),
-			).toBeVisible();
+			await moveOn(host);
 			await host.getByRole("button", { name: "Terminer la partie" }).click();
 			await confirmDialog(host, "Terminer");
 			await expect(

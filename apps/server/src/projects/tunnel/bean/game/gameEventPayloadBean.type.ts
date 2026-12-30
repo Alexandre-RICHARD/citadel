@@ -72,7 +72,7 @@ export type GameEventPayloadBean =
 	  }
 	| {
 			type: GameEventTypeEnum.SCENE_CHANGED;
-			payload: { scene: SceneEnum };
+			payload: { scene: SceneEnum | null };
 	  }
 	| {
 			type: GameEventTypeEnum.GAME_FINISHED;

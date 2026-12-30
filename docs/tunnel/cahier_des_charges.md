@@ -165,7 +165,7 @@ Le présentateur peut annuler la question affichée si elle est fausse, mal form
 + Cagnotte remise en jeu → Tour suivant
 + Encaisser la cagnotte → Tour suivant
 
-Un tour se termine toujours par « Tour suivant » : sur une erreur, la cagnotte reste dans le thème ; sur un arrêt ou la fin du thème, elle est encaissée.
+Un tour se termine toujours par « Tour suivant » : sur une erreur, la cagnotte reste dans le thème ; sur un arrêt ou la fin du thème, elle est encaissée. Le résultat du tour reste affiché, sur la console comme à la TV, jusqu'à ce que le présentateur touche « Passer à la suite ».
 
 ### Exemple complet
 
@@ -756,7 +756,7 @@ tunnel_game_event
 | `team_paused`, `team_resumed` | équipe | Retire ou remet l'équipe dans la rotation |
 | `score_adjusted` | équipe, points, motif | Ajoute ou retire des points |
 | `timer_paused`, `timer_resumed`, `timer_extended` | secondes | Agit sur le chrono |
-| `scene_changed` | scène | Change l'écran « suivre » sans toucher au jeu |
+| `scene_changed` | scène (vide : retour à la scène du jeu recouverte) | Change l'écran « suivre » sans toucher au jeu |
 | `tier_continued` | palier refusé | Passe la cible au palier suivant |
 | `game_paused`, `game_resumed` | motif (manuel ou palier) | Change le statut |
 | `game_finished` | motif (palier, manuel, questions épuisées) | Arrête les tours, ouvre les ajustements |

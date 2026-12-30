@@ -508,6 +508,145 @@ describe("replayGame.ts", () => {
 		});
 	});
 
+	describe("covered scene", () => {
+		function showScene(
+			scene:
+				| SceneEnum.RULES
+				| SceneEnum.RANKING
+				| SceneEnum.BOARD
+				| SceneEnum.TIER_REACHED
+				| null,
+		): GameActionBean {
+			return { type: GameActionEnum.SHOW_SCENE, scene };
+		}
+		const questionScene = {
+			type: SceneEnum.QUESTION,
+			themeId: THEME_A,
+			teamId: RED,
+			questionId: 101,
+		};
+
+		it("SHOULD bring the question back WHEN the host leaves the rules and the ranking", () => {
+			const state = replayGame(
+				playGameActions(buildExampleGame(), [
+					choose(THEME_A),
+					show,
+					showScene(SceneEnum.RULES),
+					showScene(SceneEnum.RANKING),
+					showScene(null),
+				]),
+			);
+
+			expect(state.scene).toEqual(questionScene);
+			expect(state.coveredScene).toBeNull();
+		});
+
+		it("SHOULD forget the covered question WHEN the game moves on", () => {
+			const state = replayGame(
+				playGameActions(buildExampleGame(), [
+					choose(THEME_A),
+					show,
+					showScene(SceneEnum.RULES),
+					judge(VerdictEnum.CORRECT),
+				]),
+			);
+
+			expect(state.scene.type).toBe(SceneEnum.CORRECT_ANSWER);
+			expect(state.coveredScene).toBeNull();
+		});
+
+		it("SHOULD keep the result to go back to WHEN the rules cover a finished turn", () => {
+			const state = replayGame(
+				playGameActions(buildExampleGame(), [
+					choose(THEME_A),
+					show,
+					judge(VerdictEnum.WRONG),
+					showScene(SceneEnum.RULES),
+				]),
+			);
+
+			expect(state.coveredScene?.type).toBe(SceneEnum.WRONG_ANSWER);
+		});
+
+		it("SHOULD move on for good WHEN the board follows the rules after a finished turn", () => {
+			const state = replayGame(
+				playGameActions(buildExampleGame(), [
+					choose(THEME_A),
+					show,
+					judge(VerdictEnum.WRONG),
+					showScene(SceneEnum.RULES),
+					showScene(SceneEnum.BOARD),
+				]),
+			);
+
+			expect(state.scene.type).toBe(SceneEnum.BOARD);
+			expect(state.coveredScene).toBeNull();
+		});
+
+		it("SHOULD keep the question to go back to WHEN points are adjusted while it is shown", () => {
+			const state = replayGame(
+				playGameActions(buildExampleGame(), [
+					choose(THEME_A),
+					show,
+					{
+						type: GameActionEnum.ADJUST_SCORE,
+						teamId: RED,
+						points: -1,
+						reason: "Test",
+					},
+				]),
+			);
+
+			expect(state.scene.type).toBe(SceneEnum.RANKING);
+			expect(state.coveredScene?.type).toBe(SceneEnum.QUESTION);
+		});
+
+		it("SHOULD bring the question back after the tier WHEN an adjustment reaches it while the question is shown", () => {
+			const state = replayGame(
+				playGameActions(buildExampleGame(), [
+					choose(THEME_A),
+					show,
+					{
+						type: GameActionEnum.ADJUST_SCORE,
+						teamId: RED,
+						points: 50,
+						reason: "Test",
+					},
+					showScene(SceneEnum.TIER_REACHED),
+					{ type: GameActionEnum.CONTINUE_TIER },
+				]),
+			);
+
+			expect(state.scene.type).toBe(SceneEnum.QUESTION);
+		});
+
+		it("SHOULD keep nothing to go back to WHEN the board follows a finished turn", () => {
+			const state = replayGame(
+				playGameActions(buildExampleGame(), [
+					choose(THEME_A),
+					show,
+					judge(VerdictEnum.WRONG),
+					showScene(SceneEnum.BOARD),
+				]),
+			);
+
+			expect(state.coveredScene).toBeNull();
+		});
+
+		it("SHOULD resume on the game scene WHEN the game was paused over the rules", () => {
+			const state = replayGame(
+				playGameActions(buildExampleGame(), [
+					choose(THEME_A),
+					showScene(SceneEnum.RULES),
+					{ type: GameActionEnum.PAUSE_GAME },
+					{ type: GameActionEnum.RESUME_GAME },
+				]),
+			);
+
+			expect(state.scene.type).toBe(SceneEnum.THEME_CHOSEN);
+		});
+	});
+
 	describe("tiers and pauses", () => {
 		const showTier: GameActionBean = {
 			type: GameActionEnum.SHOW_SCENE,

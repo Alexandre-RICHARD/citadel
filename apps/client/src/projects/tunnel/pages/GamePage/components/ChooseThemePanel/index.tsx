@@ -2,6 +2,7 @@ import { GameActionEnum } from "@citadel/specs/src/projects/tunnel/enum/gameActi
 import { GameSignalEnum } from "@citadel/specs/src/projects/tunnel/enum/gameSignal.enum";
 import { HostDialogEnum } from "@citadel/specs/src/projects/tunnel/enum/hostDialog.enum";
 import { QuestionStateEnum } from "@citadel/specs/src/projects/tunnel/enum/questionState.enum";
+import { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.enum";
 import { Check, SkipForward } from "lucide-react";
 import { useState } from "react";
 
@@ -38,6 +39,9 @@ export function ChooseThemePanel({ game }: Props) {
 		}
 		setHoveredId(gameThemeId);
 		sendSignal({ type: GameSignalEnum.HOVER, gameThemeId });
+		// Le classement ou les règles sont restés à la TV : le plateau revient, pour que le thème touché s'y voie
+		if (game.scene !== SceneEnum.BOARD)
+			play({ type: GameActionEnum.SHOW_SCENE, scene: SceneEnum.BOARD });
 	}
 
 	return (

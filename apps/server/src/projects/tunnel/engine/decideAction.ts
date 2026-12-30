@@ -204,7 +204,7 @@ function decideTimer(
 
 function decideShowScene(
 	state: GameState,
-	scene: SceneEnum,
+	scene: SceneEnum | null,
 ): GameEventPayloadBean {
 	const isDraft = state.status === GameStatusEnum.DRAFT;
 	if (scene === SceneEnum.LOBBY && !isDraft)
@@ -213,6 +213,8 @@ function decideShowScene(
 		throw notAllowed("The board and the ranking need a started game");
 	if (scene === SceneEnum.TIER_REACHED && state.reachedTier === null)
 		throw notAllowed("No tier reached");
+	if (scene === null && state.coveredScene === null)
+		throw notAllowed("No game scene to go back to");
 	return { type: GameEventTypeEnum.SCENE_CHANGED, payload: { scene } };
 }
 

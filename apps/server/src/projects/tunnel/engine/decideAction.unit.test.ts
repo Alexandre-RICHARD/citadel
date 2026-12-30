@@ -241,6 +241,15 @@ describe("decideAction.ts", () => {
 			);
 		});
 
+		it("SHOULD refuse to go back to the game WHEN no scene covers it", () => {
+			expectNotAllowed(() =>
+				decide(questionShown(startedGame()), {
+					type: GameActionEnum.SHOW_SCENE,
+					scene: null,
+				}),
+			);
+		});
+
 		it("SHOULD refuse the tier menu WHEN no tier is reached", () => {
 			expectNotAllowed(() =>
 				decide(startedGame(), {

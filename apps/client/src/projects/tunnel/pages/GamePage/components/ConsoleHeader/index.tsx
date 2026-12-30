@@ -9,6 +9,7 @@ import {
 	LayoutGrid,
 	MonitorPlay,
 	Trophy,
+	Undo2,
 } from "lucide-react";
 import { Link } from "react-router";
 
@@ -99,6 +100,22 @@ export function ConsoleHeader({ game }: Props) {
 						role="group"
 						aria-label="Scène affichée à la TV"
 					>
+						{game.isPlaySceneCovered && (
+							<button
+								type="button"
+								className={`${globalStyles.button} ${globalStyles.buttonPrimary}`}
+								disabled={busy}
+								onClick={() =>
+									play({ type: GameActionEnum.SHOW_SCENE, scene: null })
+								}
+							>
+								<Undo2
+									size={18}
+									aria-hidden
+								/>
+								Revenir au jeu
+							</button>
+						)}
 						{SCENE_BUTTONS.map(({ scene, label, icon: Icon }) => (
 							<button
 								key={scene}

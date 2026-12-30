@@ -33,6 +33,8 @@ function buildGame(overrides: Partial<HostGameDto>): HostGameDto {
 		lastSeq: 3,
 		undoable: null,
 		scene: SceneEnum.BOARD,
+		isPlaySceneCovered: false,
+		turnEnd: null,
 		viewerCount: 0,
 		cheatAttemptCount: 0,
 		serverNow: SERVER_NOW,

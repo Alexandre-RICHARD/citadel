@@ -19,6 +19,7 @@ const SHOWABLE_SCENES = [
 	SceneEnum.TIER_REACHED,
 ] as const;
 
+// scene null : revenir à la scène du jeu, que les règles, le plateau ou le classement recouvrent.
 // Une action de jeu. L'équipe et la question visées se déduisent de l'état de la partie, jamais du corps : seul ce
 // qui est un vrai choix du présentateur (thème, verdict, ajustement, scène) y figure
 export const gameActionSchema = z.discriminatedUnion(
@@ -80,9 +81,11 @@ export const gameActionSchema = z.discriminatedUnion(
 		}),
 		z.object({
 			type: z.literal(GameActionEnum.SHOW_SCENE),
-			scene: z.enum(SHOWABLE_SCENES, {
-				message: `Scene should be one of: ${SHOWABLE_SCENES.join(", ")}`,
-			}),
+			scene: z
+				.enum(SHOWABLE_SCENES, {
+					message: `Scene should be one of: ${SHOWABLE_SCENES.join(", ")}`,
+				})
+				.nullable(),
 		}),
 		z.object({ type: z.literal(GameActionEnum.FINISH_GAME) }),
 		z.object({ type: z.literal(GameActionEnum.LOCK_RESULT) }),

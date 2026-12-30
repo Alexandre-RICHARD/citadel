@@ -4,6 +4,7 @@ import { openInNewTab } from "../../helpers/navigation/openInNewTab.ts";
 import { openPlayerScreen } from "../../helpers/navigation/openPlayerScreen.ts";
 import { chooseTheme } from "../../helpers/tunnel/chooseTheme.ts";
 import { judgeAnswer } from "../../helpers/tunnel/judgeAnswer.ts";
+import { moveOn } from "../../helpers/tunnel/moveOn.ts";
 import { prepareTunnelGame } from "../../helpers/tunnel/prepareTunnelGame.ts";
 import { seededAnswer } from "../../helpers/tunnel/seededAnswer.ts";
 import { seededStatement } from "../../helpers/tunnel/seededStatement.ts";
@@ -20,9 +21,7 @@ async function bankEasyQuestion(host: Page, themeName: string): Promise<void> {
 	await showQuestion(host);
 	await judgeAnswer(host, "Juste");
 	await host.getByRole("button", { name: "S’arrêter et encaisser 1" }).click();
-	await expect(
-		host.getByRole("heading", { name: "Choisir le thème de l’équipe" }),
-	).toBeVisible();
+	await moveOn(host);
 }
 
 test.describe("Le Tunnel", () => {

@@ -5,7 +5,9 @@ import { chooseTheme } from "../../helpers/tunnel/chooseTheme.ts";
 import { confirmDialog } from "../../helpers/tunnel/confirmDialog.ts";
 import { expectTurnOf } from "../../helpers/tunnel/expectTurnOf.ts";
 import { judgeAnswer } from "../../helpers/tunnel/judgeAnswer.ts";
+import { moveOn } from "../../helpers/tunnel/moveOn.ts";
 import { prepareTunnelGame } from "../../helpers/tunnel/prepareTunnelGame.ts";
+import { seededStatement } from "../../helpers/tunnel/seededStatement.ts";
 import { seedTunnelBank } from "../../helpers/tunnel/seedTunnelBank.ts";
 import { showQuestion } from "../../helpers/tunnel/showQuestion.ts";
 import { createConnectedAccount } from "../../steps/createConnectedAccount.ts";
@@ -90,6 +92,7 @@ test.describe("Le Tunnel", () => {
 			await host
 				.getByRole("button", { name: /^Se retirer et encaisser \d/ })
 				.click();
+			await moveOn(host);
 			await expectTurnOf(host, "Les Bleus");
 		});
 
@@ -150,6 +153,17 @@ test.describe("Le Tunnel", () => {
 			).toBeVisible();
 			await scenes.getByRole("button", { name: "Plateau" }).click();
 			await expectTurnOf(host, "Les Bleus");
+		});
+
+		await test.step("Les règles montrées pendant une question : « Revenir au jeu » la rend à la TV", async () => {
+			await chooseTheme(host, espace.name);
+			await showQuestion(host);
+			const statement = tv.getByText(seededStatement(espace.name, 1));
+			await expect(statement).toBeVisible();
+			await host.getByRole("button", { name: "Règles" }).click();
+			await expect(statement).toHaveCount(0);
+			await host.getByRole("button", { name: "Revenir au jeu" }).click();
+			await expect(statement).toBeVisible();
 		});
 
 		await test.step("Le panneau d'infos : tour, écrans connectés, aucune tentative de triche", async () => {

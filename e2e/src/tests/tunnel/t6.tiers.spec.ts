@@ -4,6 +4,7 @@ import { openPlayerScreen } from "../../helpers/navigation/openPlayerScreen.ts";
 import { chooseTheme } from "../../helpers/tunnel/chooseTheme.ts";
 import { expectTurnOf } from "../../helpers/tunnel/expectTurnOf.ts";
 import { judgeAnswer } from "../../helpers/tunnel/judgeAnswer.ts";
+import { moveOn } from "../../helpers/tunnel/moveOn.ts";
 import { prepareTunnelGame } from "../../helpers/tunnel/prepareTunnelGame.ts";
 import { seedTunnelBank } from "../../helpers/tunnel/seedTunnelBank.ts";
 import { showQuestion } from "../../helpers/tunnel/showQuestion.ts";
@@ -88,6 +89,7 @@ test.describe("Le Tunnel", () => {
 			await host
 				.getByRole("button", { name: "S’arrêter et encaisser 3" })
 				.click();
+			await moveOn(host);
 			await expectTurnOf(host, "Les Rouges");
 
 			await chooseTheme(host, cinema.name);
@@ -95,6 +97,7 @@ test.describe("Le Tunnel", () => {
 			await showQuestion(host);
 			await judgeAnswer(host, "Faux");
 			await expect(tv.getByText("Faux", { exact: true })).toBeVisible();
+			await moveOn(host);
 		});
 
 		await test.step("Les Bleus réussissent l'extrême avec un bonus : Cinéma terminé, la cagnotte s’encaisse seule : 9 points, deuxième palier (cible 6)", async () => {

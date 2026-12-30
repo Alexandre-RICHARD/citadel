@@ -11,6 +11,7 @@ import { isThemeCompleted } from "../engine/isThemeCompleted.ts";
 import type { GameState } from "../engine/type/gameState.type.ts";
 import { buildQuestionTimerDto } from "./buildQuestionTimerDto.ts";
 import { buildTierStatusDto } from "./buildTierStatusDto.ts";
+import { buildTurnEndDto } from "./buildTurnEndDto.ts";
 
 // Toute la partie pour son présentateur : réponses, notes privées et réserve comprises
 export function buildHostGameDto(
@@ -97,6 +98,8 @@ export function buildHostGameDto(
 						).toISOString(),
 					},
 		scene: state.scene.type,
+		isPlaySceneCovered: state.coveredScene !== null,
+		turnEnd: buildTurnEndDto(state),
 		viewerCount,
 		cheatAttemptCount,
 		serverNow: now.toISOString(),

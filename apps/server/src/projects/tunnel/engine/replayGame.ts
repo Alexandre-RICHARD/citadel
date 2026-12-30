@@ -15,8 +15,28 @@ import { findNextTeamId } from "./findNextTeamId.ts";
 import { findReachedTier } from "./findReachedTier.ts";
 import { findWinnerTeamIds } from "./findWinnerTeamIds.ts";
 import { isThemeCompleted } from "./isThemeCompleted.ts";
+import { isTurnEndScene } from "./isTurnEndScene.ts";
 import type { GameState } from "./type/gameState.type.ts";
 import type { QuestionProgress } from "./type/questionProgress.type.ts";
+
+// Les scènes que le présentateur montre par-dessus le jeu, sans le faire avancer
+const COVERING_SCENES = new Set([
+	SceneEnum.RULES,
+	SceneEnum.BOARD,
+	SceneEnum.RANKING,
+]);
+
+// Celles du jeu, que le présentateur retrouve après avoir montré autre chose
+const RESUMABLE_SCENES = new Set([
+	SceneEnum.THEME_CHOSEN,
+	SceneEnum.QUESTION,
+	SceneEnum.CORRECT_ANSWER,
+	SceneEnum.WRONG_ANSWER,
+	SceneEnum.BANKED,
+	SceneEnum.QUESTION_CANCELLED,
+	SceneEnum.TIER_REACHED,
+	SceneEnum.PAUSE,
+]);
 
 type EventOf<Type extends GameEventTypeEnum> = Extract<
 	GameEventBean,
@@ -63,6 +83,7 @@ function createInitialState(aggregate: GameAggregateBean): GameState {
 		tierIndex: 0,
 		reachedTier: null,
 		pausedScene: null,
+		coveredScene: null,
 		scene: { type: isDraft ? SceneEnum.LOBBY : SceneEnum.BOARD },
 		winnerTeamIds: null,
 		freePlay: false,
@@ -79,6 +100,18 @@ class GameReplay {
 	}
 
 	apply(event: GameEventBean): void {
+		const previousScene = this.state.scene;
+		this.applyEvent(event);
+		// Le jeu a avancé : la scène recouverte n'est plus d'actualité. Un ajustement montre le classement sans avancer
+		if (
+			event.type !== GameEventTypeEnum.SCENE_CHANGED &&
+			event.type !== GameEventTypeEnum.SCORE_ADJUSTED &&
+			this.state.scene !== previousScene
+		)
+			this.state.coveredScene = null;
+	}
+
+	private applyEvent(event: GameEventBean): void {
 		switch (event.type) {
 			case GameEventTypeEnum.THEME_CHOSEN:
 				this.state.turnThemeId = event.payload.themeId;
@@ -133,10 +166,11 @@ class GameReplay {
 				this.state.tierIndex = event.payload.tierIndex + 1;
 				this.state.reachedTier = null;
 				this.state.status = GameStatusEnum.RUNNING;
-				this.state.scene = { type: SceneEnum.BOARD };
+				this.state.scene = this.state.pausedScene ?? { type: SceneEnum.BOARD };
+				this.state.pausedScene = null;
 				return;
 			case GameEventTypeEnum.GAME_PAUSED:
-				this.state.pausedScene = this.state.scene;
+				this.state.pausedScene = this.state.coveredScene ?? this.state.scene;
 				this.state.status = GameStatusEnum.PAUSED;
 				this.state.scene = { type: SceneEnum.PAUSE };
 				return;
@@ -151,8 +185,8 @@ class GameReplay {
 					...(this.state.adjustments.get(teamId) ?? []),
 					{ points, reason },
 				]);
-				this.state.scene = { type: SceneEnum.RANKING };
-				this.checkTier();
+				this.changeScene(SceneEnum.RANKING);
+				this.checkTierDuringTurn();
 				return;
 			}
 			case GameEventTypeEnum.SCENE_CHANGED:
@@ -445,7 +479,41 @@ class GameReplay {
 		this.state.status = GameStatusEnum.PAUSED;
 	}
 
-	private changeScene(scene: SceneEnum): void {
+	// Un ajustement peut atteindre un palier en plein tour : la question interrompue revient après le menu
+	private checkTierDuringTurn(): void {
+		const { coveredScene, reachedTier } = this.state;
+		this.checkTier();
+		if (
+			this.state.reachedTier !== reachedTier &&
+			coveredScene !== null &&
+			!isTurnEndScene(coveredScene)
+		)
+			this.state.pausedScene = coveredScene;
+	}
+
+	// Après le résultat d'un tour : le plateau, pour le tour suivant, ou le classement si la partie est finie
+	private isMovingOn(scene: SceneEnum): boolean {
+		return (
+			isTurnEndScene(this.state.coveredScene ?? this.state.scene) &&
+			scene ===
+				(this.state.phase === TurnPhaseEnum.OVER
+					? SceneEnum.RANKING
+					: SceneEnum.BOARD)
+		);
+	}
+
+	private changeScene(scene: SceneEnum | null): void {
+		if (scene === null) {
+			this.state.scene = this.state.coveredScene ?? this.state.scene;
+			this.state.coveredScene = null;
+			return;
+		}
+		if (!COVERING_SCENES.has(scene) || this.isMovingOn(scene))
+			this.state.coveredScene = null;
+		else if (!COVERING_SCENES.has(this.state.scene.type))
+			this.state.coveredScene = RESUMABLE_SCENES.has(this.state.scene.type)
+				? this.state.scene
+				: null;
 		if (scene === SceneEnum.TIER_REACHED) {
 			this.state.scene = {
 				type: SceneEnum.TIER_REACHED,
