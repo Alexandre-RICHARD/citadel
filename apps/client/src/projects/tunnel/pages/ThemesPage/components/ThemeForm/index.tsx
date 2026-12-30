@@ -6,6 +6,7 @@ import type { z } from "zod";
 import { checkInput } from "../../../../../../common/validation/checkInput";
 import { tunnelFieldLabels } from "../../../../api/tunnelFieldLabels";
 import { ColorPicker } from "../../../../components/ColorPicker";
+import { EmojiPicker } from "../../../../components/EmojiPicker";
 import { ThemeTile } from "../../../../components/ThemeTile";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { useFormShortcuts } from "../../../../hooks/useFormShortcuts";
@@ -29,17 +30,12 @@ export function ThemeForm({
 	onCancel,
 }: Props) {
 	const nameId = useId();
-	const iconId = useId();
+	const [isPicking, setIsPicking] = useState(false);
 	const nameRef = useRef<HTMLInputElement>(null);
 	const [values, setValues] = useState(initialValues);
 	const check = checkInput(createThemeBodySchema, values, tunnelFieldLabels);
 	const nameCheck = checkInput(
 		createThemeBodySchema.pick({ name: true }),
-		values,
-		tunnelFieldLabels,
-	);
-	const iconCheck = checkInput(
-		createThemeBodySchema.pick({ icon: true }),
 		values,
 		tunnelFieldLabels,
 	);
@@ -50,7 +46,11 @@ export function ThemeForm({
 		if (check.isValid && !isPending) onSubmit(check.data);
 	}
 
-	useFormShortcuts({ onEscape: onCancel, onSubmit: submit });
+	// Échap ferme d'abord le sélecteur d'emoji, puis le formulaire
+	useFormShortcuts({
+		onEscape: isPicking ? () => setIsPicking(false) : onCancel,
+		onSubmit: submit,
+	});
 
 	return (
 		<form
@@ -62,7 +62,7 @@ export function ThemeForm({
 		>
 			<div className={styles.preview}>
 				<ThemeTile
-					icon={iconCheck.isValid ? iconCheck.data.icon : ""}
+					icon={values.icon}
 					color={values.color}
 					size={6.4}
 				/>
@@ -95,39 +95,36 @@ export function ThemeForm({
 							</p>
 						)}
 					</div>
-					<div className={`${globalStyles.field} ${styles.iconField}`}>
-						<label htmlFor={iconId}>
-							Emoji
-							<RequiredMark />
-						</label>
-						<input
-							id={iconId}
-							className={`${globalStyles.input} ${styles.iconInput}`}
-							value={values.icon}
-							onChange={(event) =>
-								setValues({ ...values, icon: event.target.value })
-							}
-							aria-invalid={!iconCheck.isValid && values.icon.trim() !== ""}
-							aria-describedby={`${iconId}-hint`}
-							required
-						/>
+					<div className={globalStyles.field}>
+						Emoji
+						<div className={styles.iconActions}>
+							<button
+								type="button"
+								className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
+								aria-expanded={isPicking}
+								onClick={() => setIsPicking(!isPicking)}
+							>
+								{values.icon === "" ? "Choisir un emoji" : "Changer d’emoji"}
+							</button>
+							{values.icon !== "" && (
+								<button
+									type="button"
+									className={`${globalStyles.button} ${globalStyles.buttonGhost}`}
+									onClick={() => setValues({ ...values, icon: "" })}
+								>
+									Retirer
+								</button>
+							)}
+						</div>
 					</div>
 				</div>
-				{!iconCheck.isValid && values.icon.trim() !== "" ? (
-					<p
-						id={`${iconId}-hint`}
-						className={globalStyles.inputError}
-					>
-						Un seul emoji, sans texte autour.
-					</p>
-				) : (
-					<p
-						id={`${iconId}-hint`}
-						className={globalStyles.hint}
-					>
-						Un seul emoji. Sous Windows, Win + point ouvre le clavier d’emojis ;
-						sur Mac, Ctrl + Cmd + Espace.
-					</p>
+				{isPicking && (
+					<EmojiPicker
+						onPick={(icon) => {
+							setValues({ ...values, icon });
+							setIsPicking(false);
+						}}
+					/>
 				)}
 				<ColorPicker
 					label="Couleur"

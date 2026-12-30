@@ -28,6 +28,8 @@ L'interface du Tunnel, plus conviviale que le reste du site, parle à l'infiniti
 
 ### 2.2 Emoji d'un thème
 
+Il est facultatif (chaîne vide en base) et se choisit dans un sélecteur maison (`components/EmojiPicker`), sur les noms français du paquet `emoji-picker-element-data`. La bibliothèque `emoji-picker-element` a été écartée : sa balise `<style>` est bloquée par la Content-Security-Policy.
+
 L'emoji d'un thème est une donnée saisie et rangée en base, comme un nom : la règle « aucun emoji dans l'interface » ([architecture, §5.1](../architecture/architecture.md#51-composants)) vise le texte écrit dans le code, et l'interface n'en écrit aucun elle-même. Le serveur n'accepte qu'un seul graphème pictographique (drapeaux et séquences composées compris), contrôlé par `isSingleEmoji` dans les specs.
 
 ### 2.3 Écritures

@@ -17,18 +17,15 @@ test.describe("Le Tunnel", () => {
 		await createConnectedAccount(page, "banque");
 		await openTunnelMenu(page);
 
-		await test.step("Créer un thème : l'emoji est contrôlé, puis le thème apparaît avec son identifiant", async () => {
+		await test.step("Créer un thème : l'emoji se choisit dans le sélecteur, puis le thème apparaît avec son identifiant", async () => {
 			await page.getByRole("link", { name: /Thèmes et questions/ }).click();
 			await page.getByRole("button", { name: "Créer un thème" }).click();
 			await page.getByLabel("Nom").fill("Musique");
-			await page.getByLabel("Emoji").fill("note");
-			await expect(
-				page.getByText("Un seul emoji, sans texte autour."),
-			).toBeVisible();
-			await expect(
-				page.getByRole("button", { name: "Créer le thème" }),
-			).toBeDisabled();
-			await page.getByLabel("Emoji").fill("🎵");
+			await page.getByRole("button", { name: "Choisir un emoji" }).click();
+			await page.getByLabel("Chercher un emoji").fill("note de musique");
+			await page
+				.getByRole("button", { name: "note de musique", exact: true })
+				.click();
 			await page.getByLabel("Violet").check();
 			await page.getByRole("button", { name: "Créer le thème" }).click();
 			await expect(page.getByRole("link", { name: "Musique" })).toBeVisible();

@@ -30,7 +30,7 @@ Ces mots ont un sens précis dans tout le document et dans le code. Les trois é
 
 | Terme | Définition simple |
 | --- | --- |
-| **Thème** | Un sujet de questions, avec un nom, un emoji et une couleur. Un thème créé par un utilisateur est privé. Les thèmes publics n’appartiennent à personne et sont fixes : chacun peut y ranger ses propres questions. |
+| **Thème** | Un sujet de questions, avec un nom, un emoji facultatif et une couleur. Un thème créé par un utilisateur est privé. Les thèmes publics n’appartiennent à personne et sont fixes : chacun peut y ranger ses propres questions. |
 | **Question** | Un énoncé, une réponse, une explication facultative et un niveau. Elle appartient à son auteur et reste toujours privée, même dans un thème public. |
 | **Niveau** | Facile, intermédiaire, difficile ou extrême. Il fixe les points et le temps de réponse. |
 | **Banque de questions** | Les questions d'un utilisateur, rangées par thème. Chacun n'accède qu'à la sienne. |
