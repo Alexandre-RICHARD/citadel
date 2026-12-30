@@ -174,3 +174,10 @@
 .mono {
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
+
+// Une page sans compte sous la barre : son contenu occupe la hauteur restante
+.screenWithBar {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}

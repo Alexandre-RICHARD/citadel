@@ -7,6 +7,8 @@ import { Link, useNavigate } from "react-router";
 import { buildReturnToHomepagePath } from "../../../../react/appNavigation/buildReturnToHomepagePath";
 import { ProjectsEnum } from "../../../../react/appNavigation/projects.enum";
 import { useProjectColorScheme } from "../../../../react/projectTheme/useProjectColorScheme";
+import { SignInStateEnum } from "../../../auth/api/me/signInState.enum";
+import { useSignInState } from "../../../auth/api/me/useSignInState";
 import { AuthPathEnum } from "../../../auth/routing/authPath.enum";
 import { TunnelPathEnum } from "../../routing/tunnelPath.enum";
 import { Arches } from "../Arches";
@@ -16,14 +18,25 @@ const returnToHomepagePath = buildReturnToHomepagePath(ProjectsEnum.Tunnel);
 
 type Props = {
 	// La page parente, pour le bouton retour ; absent sur le menu
-	back?: { to: string; label: string };
+	back?: { to: string; label: string } | undefined;
 };
 
-// La barre des pages du présentateur : retour, logo vers le menu, clair ou sombre, profil, retour à la Citadel
+// La barre du Tunnel : retour, logo, clair ou sombre, profil, retour à la Citadel. Sans compte, ni profil ni lien vers
+// le menu : un joueur y trouverait la connexion, ou « Bien essayé »
 export function TopBar({ back }: Props) {
 	const navigate = useNavigate();
 	const { colorScheme, toggleColorScheme } = useProjectColorScheme(
 		ProjectsEnum.Tunnel,
+	);
+	const isSignedIn = useSignInState() === SignInStateEnum.SIGNED_IN;
+	const brand = (
+		<>
+			<Arches
+				lit={4}
+				size={3.4}
+			/>
+			<span className={styles.brandName}>Le Tunnel</span>
+		</>
 	);
 
 	return (
@@ -39,16 +52,16 @@ export function TopBar({ back }: Props) {
 						}}
 					/>
 				)}
-				<Link
-					to={TunnelPathEnum.MENU}
-					className={styles.brand}
-				>
-					<Arches
-						lit={4}
-						size={3.4}
-					/>
-					<span className={styles.brandName}>Le Tunnel</span>
-				</Link>
+				{isSignedIn ? (
+					<Link
+						to={TunnelPathEnum.MENU}
+						className={styles.brand}
+					>
+						{brand}
+					</Link>
+				) : (
+					<span className={styles.brand}>{brand}</span>
+				)}
 			</div>
 			<div className={styles.end}>
 				<IconButton
@@ -56,14 +69,16 @@ export function TopBar({ back }: Props) {
 					label={`Passer au thème ${colorScheme === ColorSchemeEnum.Dark ? "clair" : "sombre"}`}
 					onClick={toggleColorScheme}
 				/>
-				<IconLink
-					icon={UserRound}
-					label="Mon profil"
-					href={AuthPathEnum.PROFILE}
-					onNavigate={() => {
-						void navigate(AuthPathEnum.PROFILE);
-					}}
-				/>
+				{isSignedIn && (
+					<IconLink
+						icon={UserRound}
+						label="Mon profil"
+						href={AuthPathEnum.PROFILE}
+						onNavigate={() => {
+							void navigate(AuthPathEnum.PROFILE);
+						}}
+					/>
+				)}
 				<IconLink
 					icon={Castle}
 					label="Retour à la Citadel"
