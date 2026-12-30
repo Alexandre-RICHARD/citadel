@@ -1,6 +1,6 @@
 import { pluralize } from "@citadel/common/src/universal/string/pluralize";
 
-import { Arches } from "../../../../components/Arches";
+import { DifficultyArches } from "../../../../components/DifficultyArches";
 import { ThemeTile } from "../../../../components/ThemeTile";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { difficulties } from "../../../../helper/difficulty/difficulties";
@@ -38,8 +38,8 @@ export function ImportPreviewPanel({ preview, isPending, onImport }: Props) {
 									className={styles.numberCell}
 								>
 									<span className={styles.levelHeader}>
-										<Arches
-											lit={difficulty}
+										<DifficultyArches
+											difficulty={difficulty}
 											size={2}
 											label={difficultyLabels[difficulty]}
 										/>

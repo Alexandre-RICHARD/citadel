@@ -5,7 +5,7 @@ import { useId } from "react";
 
 import { difficulties } from "../../helper/difficulty/difficulties";
 import { difficultyLabels } from "../../helper/difficulty/difficultyLabels";
-import { Arches } from "../Arches";
+import { DifficultyArches } from "../DifficultyArches";
 import styles from "./difficultyPicker.module.scss";
 
 type Props = {
@@ -34,8 +34,8 @@ export function DifficultyPicker({ label, value, onChange }: Props) {
 							checked={difficulty === value}
 							onChange={() => onChange(difficulty)}
 						/>
-						<Arches
-							lit={difficulty}
+						<DifficultyArches
+							difficulty={difficulty}
 							size={2.8}
 						/>
 						<span className={styles.name}>{difficultyLabels[difficulty]}</span>

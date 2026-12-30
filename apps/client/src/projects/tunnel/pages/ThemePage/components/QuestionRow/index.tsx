@@ -7,7 +7,7 @@ import { useState } from "react";
 import type { QuestionFm } from "../../../../api/model/questionFm.type";
 import { useDeleteQuestion } from "../../../../api/question/useDeleteQuestion";
 import { useUpdateQuestion } from "../../../../api/question/useUpdateQuestion";
-import { Arches } from "../../../../components/Arches";
+import { DifficultyArches } from "../../../../components/DifficultyArches";
 import { Markdown } from "../../../../components/Markdown";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { difficultyLabels } from "../../../../helper/difficulty/difficultyLabels";
@@ -54,8 +54,8 @@ export function QuestionRow({ question }: Props) {
 			inert={question.isTemporary}
 		>
 			<div className={styles.level}>
-				<Arches
-					lit={question.difficulty}
+				<DifficultyArches
+					difficulty={question.difficulty}
 					size={3.2}
 				/>
 				<span className={styles.levelName}>

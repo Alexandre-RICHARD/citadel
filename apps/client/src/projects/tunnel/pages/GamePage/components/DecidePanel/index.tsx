@@ -4,7 +4,7 @@ import { HostIntentEnum } from "@citadel/specs/src/projects/tunnel/enum/hostInte
 import { ArrowRight, Ban, PiggyBank } from "lucide-react";
 
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
-import { Arches } from "../../../../components/Arches";
+import { DifficultyArches } from "../../../../components/DifficultyArches";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { difficultyLabels } from "../../../../helper/difficulty/difficultyLabels";
 import { findCurrentQuestion } from "../../../../helper/game/findCurrentQuestion";
@@ -31,8 +31,8 @@ export function DecidePanel({ game, play }: Props) {
 			</p>
 			{next !== undefined && (
 				<p className={styles.next}>
-					<Arches
-						lit={next.difficulty}
+					<DifficultyArches
+						difficulty={next.difficulty}
 						size={3.2}
 					/>
 					Question suivante : {difficultyLabels[next.difficulty]}, {next.points}{" "}

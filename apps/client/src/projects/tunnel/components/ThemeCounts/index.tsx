@@ -2,7 +2,7 @@ import { pluralize } from "@citadel/common/src/universal/string/pluralize";
 
 import { difficulties } from "../../helper/difficulty/difficulties";
 import { difficultyLabels } from "../../helper/difficulty/difficultyLabels";
-import { Arches } from "../Arches";
+import { DifficultyArches } from "../DifficultyArches";
 import styles from "./themeCounts.module.scss";
 
 type Props = {
@@ -26,8 +26,8 @@ export function ThemeCounts({ countByDifficulty }: Props) {
 						data-empty={count === 0 || undefined}
 						title={`${difficultyLabels[difficulty]} : ${pluralize(count, "question")}`}
 					>
-						<Arches
-							lit={difficulty}
+						<DifficultyArches
+							difficulty={difficulty}
 							size={2.2}
 							label={difficultyLabels[difficulty]}
 						/>

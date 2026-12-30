@@ -7,7 +7,7 @@ import { useState } from "react";
 
 import { useSendSignal } from "../../../../api/host/useSendSignal";
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
-import { Arches } from "../../../../components/Arches";
+import { DifficultyArches } from "../../../../components/DifficultyArches";
 import { ThemeTile } from "../../../../components/ThemeTile";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { findCurrentQuestion } from "../../../../helper/game/findCurrentQuestion";
@@ -83,8 +83,8 @@ export function ChooseThemePanel({ game }: Props) {
 									</span>
 								</span>
 								{current !== undefined && (
-									<Arches
-										lit={current.difficulty}
+									<DifficultyArches
+										difficulty={current.difficulty}
 										size={3.2}
 									/>
 								)}

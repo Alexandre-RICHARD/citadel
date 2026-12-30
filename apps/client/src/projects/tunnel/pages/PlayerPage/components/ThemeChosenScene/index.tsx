@@ -2,7 +2,7 @@ import { DifficultyEnum } from "@citadel/specs/src/projects/tunnel/enum/difficul
 import type { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.enum";
 
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
-import { Arches } from "../../../../components/Arches";
+import { DifficultyArches } from "../../../../components/DifficultyArches";
 import { ThemeTile } from "../../../../components/ThemeTile";
 import { difficultyLabels } from "../../../../helper/difficulty/difficultyLabels";
 import { formatAttempt } from "../../../../helper/game/formatAttempt";
@@ -46,11 +46,10 @@ export function ThemeChosenScene({ game, scene }: Props) {
 			/>
 			<div className={styles.facts}>
 				<div className={styles.fact}>
-					<Arches
-						lit={scene.difficulty}
+					<DifficultyArches
+						difficulty={scene.difficulty}
 						size={4}
 						unit="em"
-						color="var(--active-team)"
 						label={difficultyLabels[scene.difficulty]}
 					/>
 					<span className={styles.factValue}>

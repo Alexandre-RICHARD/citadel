@@ -2,8 +2,8 @@ import type { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.en
 import { VerdictEnum } from "@citadel/specs/src/projects/tunnel/enum/verdict.enum";
 
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
-import { Arches } from "../../../../components/Arches";
 import { Confetti } from "../../../../components/Confetti";
+import { DifficultyArches } from "../../../../components/DifficultyArches";
 import { Markdown } from "../../../../components/Markdown";
 import { difficultyLabels } from "../../../../helper/difficulty/difficultyLabels";
 import type { SceneOf } from "../../sceneOf.type";
@@ -45,11 +45,10 @@ export function CorrectAnswerScene({ game, scene }: Props) {
 						{scene.nextDifficulty !== null && (
 							<span className={styles.next}>
 								Question suivante :
-								<Arches
-									lit={scene.nextDifficulty}
+								<DifficultyArches
+									difficulty={scene.nextDifficulty}
 									size={1.4}
 									unit="em"
-									color="var(--active-team)"
 								/>
 								{difficultyLabels[scene.nextDifficulty]}
 							</span>

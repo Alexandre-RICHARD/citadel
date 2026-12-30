@@ -6,7 +6,7 @@ import { TurnPhaseEnum } from "@citadel/specs/src/projects/tunnel/enum/turnPhase
 import { Ban, Eye, SkipForward } from "lucide-react";
 
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
-import { Arches } from "../../../../components/Arches";
+import { DifficultyArches } from "../../../../components/DifficultyArches";
 import { Markdown } from "../../../../components/Markdown";
 import { QuestionTimer } from "../../../../components/QuestionTimer";
 import { ThemeTile } from "../../../../components/ThemeTile";
@@ -56,10 +56,9 @@ export function QuestionPanel({ game, play }: Props) {
 						{attempt !== null && ` · ${attempt}`}
 					</span>
 				</div>
-				<Arches
-					lit={question.difficulty}
+				<DifficultyArches
+					difficulty={question.difficulty}
 					size={4}
-					color={hue}
 					label={difficultyLabels[question.difficulty]}
 				/>
 			</div>

@@ -12,12 +12,12 @@ type Props = {
 	// Nombre d'arches allumées, de l'intérieur vers l'extérieur : le niveau d'une question, de 1 (facile) à 4 (extrême)
 	lit: number;
 	// Largeur, en rem par défaut ; la hauteur suit. En em sur l'écran joueurs, calé sur la largeur de la TV
-	size?: number;
-	unit?: "rem" | "em";
+	size?: number | undefined;
+	unit?: "rem" | "em" | undefined;
 	// Couleur des arches allumées, par défaut le turquoise du thème
 	color?: string;
 	// Annoncé aux lecteurs d'écran ; sans libellé, le motif est décoratif
-	label?: string;
+	label?: string | undefined;
 };
 
 // Le motif du Tunnel : des arches emboîtées, dont le nombre allumé dit le niveau

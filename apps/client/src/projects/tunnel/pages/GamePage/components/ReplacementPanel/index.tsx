@@ -3,7 +3,7 @@ import { HostIntentEnum } from "@citadel/specs/src/projects/tunnel/enum/hostInte
 import { ArrowRight, LogOut } from "lucide-react";
 
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
-import { Arches } from "../../../../components/Arches";
+import { DifficultyArches } from "../../../../components/DifficultyArches";
 import { difficultyLabels } from "../../../../helper/difficulty/difficultyLabels";
 import styles from "../DecidePanel/decidePanel.module.scss";
 import { IntentButton } from "../IntentButton";
@@ -27,8 +27,8 @@ export function ReplacementPanel({ game, play }: Props) {
 				<strong>{theme.pot}</strong>
 			</p>
 			<p className={styles.next}>
-				<Arches
-					lit={next.difficulty}
+				<DifficultyArches
+					difficulty={next.difficulty}
 					size={3.2}
 				/>
 				À jouer : {difficultyLabels[next.difficulty]}, {next.points} pt

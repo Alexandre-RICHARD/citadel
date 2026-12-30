@@ -851,7 +851,7 @@ Un plateau de jeu télé, mais rangé : fond bleu nuit calme, grosses lettres ro
 
 - **Le côté jeu télé** vient de la typographie, des gros chiffres, de la barre de points et du bandeau d’équipe pleine largeur.
 - **Le côté épuré** vient des aplats : ni dégradé décoratif, ni ombre, ni néon.
-- **Le motif du tunnel** : des arches emboîtées. Leur nombre allumé indique le niveau, d’une arche (facile) à quatre (extrême). Elles servent aussi de décor aux grands moments, comme les paliers.
+- **Le motif du tunnel** : des arches emboîtées. Leur nombre allumé indique le niveau, d’une arche (facile) à quatre (extrême) ; pour une question, leur couleur aussi : bleu, jaune, orange, rouge. Elles servent aussi de décor aux grands moments, comme les paliers.
 - **Polices** : Unbounded pour les titres et les chiffres, Figtree pour le reste. Les deux sont gratuites sur Google Fonts.
 - **Tailles à la TV** : rien sous 26 px sur une base de 1920 × 1080, agrandie en proportion en 4K, et l’énoncé autour de 60 px.
 - **Tablette** : boutons de jugement de 130 px de haut, « Faux » isolé à gauche, « Juste » à droite sous le pouce.

@@ -2,7 +2,7 @@ import type { SceneEnum } from "@citadel/specs/src/projects/tunnel/enum/scene.en
 import { Ban } from "lucide-react";
 
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
-import { Arches } from "../../../../components/Arches";
+import { DifficultyArches } from "../../../../components/DifficultyArches";
 import { difficultyLabels } from "../../../../helper/difficulty/difficultyLabels";
 import type { SceneOf } from "../../sceneOf.type";
 import { TeamBanner } from "../TeamBanner";
@@ -37,11 +37,10 @@ export function QuestionCancelledScene({ game, scene }: Props) {
 			</div>
 			<div className={styles.choice}>
 				<p className={styles.option}>
-					<Arches
-						lit={scene.nextDifficulty}
+					<DifficultyArches
+						difficulty={scene.nextDifficulty}
 						size={2.4}
 						unit="em"
-						color="var(--active-team)"
 					/>
 					Jouer la question suivante : {difficultyLabels[scene.nextDifficulty]}
 				</p>
