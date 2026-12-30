@@ -1,3 +1,4 @@
+import { isGameCode } from "@citadel/specs/src/projects/tunnel/helper/gameCode/isGameCode.ts";
 import { useEffect } from "react";
 import { Navigate, useParams, useSearchParams } from "react-router";
 
@@ -50,7 +51,7 @@ function PlayerZone({ code }: Props) {
 export function PlayerPage() {
 	const code = useParams().code?.toUpperCase() ?? "";
 	useWakeLock();
-	if (code === "")
+	if (!isGameCode(code))
 		return (
 			<Navigate
 				to={TunnelPathEnum.PLAY}

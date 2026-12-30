@@ -1,6 +1,7 @@
 import { ErrorState } from "@citadel/design-system/src/molecules/ErrorState";
 import { TunnelErrorCodeEnum } from "@citadel/specs/src/projects/tunnel/error/tunnelErrorCode.enum";
 import { useEffect } from "react";
+import { Link } from "react-router";
 
 import { ApiError } from "../../../../../../common/api/error/ApiError";
 import { buildFailureMessage } from "../../../../../../common/api/error/buildFailureMessage";
@@ -16,6 +17,12 @@ type Props = { error: unknown; retry: () => void };
 
 // Une place se libère quand un écran se ferme : l'écran refusé réessaie seul, sans que personne ne touche à rien
 const ROOM_FULL_RETRY_MS = 5000;
+
+// Ici la partie n'est connue que par son code, peut-être mal tapé : rien ne dit qu'elle a existé
+const playerErrorReasons = {
+	...tunnelErrorReasons,
+	[TunnelErrorCodeEnum.GAME_NOT_FOUND]: "aucune partie ne correspond à ce code",
+};
 
 function readCode(error: unknown): string | null {
 	return error instanceof ApiError ? error.code : null;
@@ -61,13 +68,21 @@ function ErrorReason({ error, retry }: Props) {
 		);
 
 	return (
-		<ErrorState
-			message={buildFailureMessage(
-				"ouvrir cette partie",
-				getErrorReason(error, { projectReasons: tunnelErrorReasons }),
-			)}
-			onRetry={isTransientApiError(error) ? retry : undefined}
-		/>
+		<>
+			<ErrorState
+				message={buildFailureMessage(
+					"ouvrir cette partie",
+					getErrorReason(error, { projectReasons: playerErrorReasons }),
+				)}
+				onRetry={isTransientApiError(error) ? retry : undefined}
+			/>
+			<Link
+				to={TunnelPathEnum.PLAY}
+				className={`${globalStyles.button} ${globalStyles.buttonPrimary}`}
+			>
+				Essayer un autre code
+			</Link>
+		</>
 	);
 }
 

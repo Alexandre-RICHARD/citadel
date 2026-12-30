@@ -160,7 +160,7 @@ test.describe("Le Tunnel", () => {
 			).toBeVisible();
 		});
 
-		await test.step("Supprimer l'originale : la TV qui la montrait dit qu'elle n'existe plus", async () => {
+		await test.step("Supprimer l'originale : la TV qui la montrait ne trouve plus de partie à ce code", async () => {
 			await host.getByRole("link", { name: "Retour à mes parties" }).click();
 			await host
 				.getByRole("button", {
@@ -172,7 +172,9 @@ test.describe("Le Tunnel", () => {
 			await expect(
 				host.getByRole("link", { name: "Soirée T3", exact: true }),
 			).toHaveCount(0);
-			await expect(tv.getByText(/cette partie n'existe plus/)).toBeVisible();
+			await expect(
+				tv.getByText(/aucune partie ne correspond à ce code/),
+			).toBeVisible();
 		});
 	});
 });

@@ -121,12 +121,14 @@ test.describe("Le Tunnel", () => {
 			await expect(
 				host.getByRole("heading", { name: "Partie clôturée" }),
 			).toBeVisible();
-			await expect(tv.getByText(/cette partie n'existe plus/)).toBeVisible();
+			await expect(
+				tv.getByText(/aucune partie ne correspond à ce code/),
+			).toBeVisible();
 			await guest.reload();
 			await expect(guest.getByText("Victoire de Les Rouges")).toBeVisible();
 			const latecomer = await openInNewTab(guest, `/tunnel/play/${game.code}`);
 			await expect(
-				latecomer.getByText(/cette partie n'existe plus/),
+				latecomer.getByText(/aucune partie ne correspond à ce code/),
 			).toBeVisible();
 		});
 

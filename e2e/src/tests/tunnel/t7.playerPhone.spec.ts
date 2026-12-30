@@ -53,11 +53,13 @@ test.describe("Le Tunnel", () => {
 		await test.step("Un code qui n'existe pas : la partie est introuvable", async () => {
 			await phone.getByLabel("Code de la partie").fill("ZZZZ2222");
 			await phone.getByRole("button", { name: "Rejoindre" }).click();
-			await expect(phone.getByText(/cette partie n'existe plus/)).toBeVisible();
+			await expect(
+				phone.getByText(/aucune partie ne correspond à ce code/),
+			).toBeVisible();
 		});
 
 		await test.step("Le bon code, recopié en minuscules avec un tiret : l'accueil en navigation libre", async () => {
-			await phone.goBack();
+			await phone.getByRole("link", { name: "Essayer un autre code" }).click();
 			const typed =
 				`${game.code.slice(0, 4)}-${game.code.slice(4)}`.toLowerCase();
 			await phone.getByLabel("Code de la partie").fill(typed);

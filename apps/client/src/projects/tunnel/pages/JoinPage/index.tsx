@@ -1,3 +1,5 @@
+import { gameCodeRules } from "@citadel/specs/src/projects/tunnel/helper/gameCode/gameCodeRules.ts";
+import { isGameCode } from "@citadel/specs/src/projects/tunnel/helper/gameCode/isGameCode.ts";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -6,20 +8,17 @@ import { useSignInState } from "../../../auth/api/me/useSignInState";
 import { Arches } from "../../components/Arches";
 import { TopBar } from "../../components/TopBar";
 import globalStyles from "../../globalStyles.module.scss";
+import { normalizeGameCode } from "../../helper/gameCode/normalizeGameCode";
 import { buildPlayPath } from "../../routing/buildPlayPath";
 import { TunnelPathEnum } from "../../routing/tunnelPath.enum";
 import styles from "./joinPage.module.scss";
-
-// Les espaces et tirets d'un code recopié à la main ne comptent pas ; les minuscules non plus
-function normalizeCode(raw: string): string {
-	return raw.replace(/[\s-]/g, "").toUpperCase();
-}
 
 // Rejoindre l'écran joueurs d'une partie avec son code : aucun compte, aucun pseudo
 export function JoinPage() {
 	const navigate = useNavigate();
 	const [code, setCode] = useState("");
-	const normalized = normalizeCode(code);
+	const normalized = normalizeGameCode(code);
+	const canJoin = isGameCode(normalized);
 	const back =
 		useSignInState() === SignInStateEnum.SIGNED_IN
 			? { to: TunnelPathEnum.MENU, label: "Menu du Tunnel" }
@@ -38,7 +37,7 @@ export function JoinPage() {
 					className={styles.form}
 					onSubmit={(event) => {
 						event.preventDefault();
-						if (normalized !== "") void navigate(buildPlayPath(normalized));
+						if (canJoin) void navigate(buildPlayPath(normalized));
 					}}
 				>
 					<label className={globalStyles.field}>
@@ -54,10 +53,13 @@ export function JoinPage() {
 							onChange={(event) => setCode(event.target.value)}
 						/>
 					</label>
+					<p className={globalStyles.hint}>
+						{gameCodeRules.length} caractères, sans 0, O, 1, I ni L.
+					</p>
 					<button
 						type="submit"
 						className={`${globalStyles.button} ${globalStyles.buttonPrimary}`}
-						disabled={normalized === ""}
+						disabled={!canJoin}
 					>
 						Rejoindre
 					</button>

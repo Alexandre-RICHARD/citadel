@@ -1,10 +1,7 @@
 import { z } from "zod";
 
+import { gameCodePattern } from "../helper/gameCode/gameCodePattern.ts";
 import { gameCodeRules } from "../helper/gameCode/gameCodeRules.ts";
-
-const gameCodePattern = new RegExp(
-	`^[${gameCodeRules.alphabet}]{${gameCodeRules.length}}$`,
-);
 
 // Le code se tape souvent en minuscules sur un téléphone : il est mis en majuscules avant d'être vérifié
 export function gameCodeSchema(label: string) {

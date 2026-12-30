@@ -1,12 +1,14 @@
 import { QuestionStateEnum } from "@citadel/specs/src/projects/tunnel/enum/questionState.enum";
+import { isGameCode } from "@citadel/specs/src/projects/tunnel/helper/gameCode/isGameCode.ts";
 import { ArrowLeft } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 
 import { usePublicGame } from "../../api/play/usePublicGame";
 import { Markdown } from "../../components/Markdown";
 import { ThemeTile } from "../../components/ThemeTile";
 import globalStyles from "../../globalStyles.module.scss";
 import { buildPlayPath } from "../../routing/buildPlayPath";
+import { TunnelPathEnum } from "../../routing/tunnelPath.enum";
 import { PlayerBoundary } from "../PlayerPage/components/PlayerBoundary";
 import { PlayerViewEnum } from "../PlayerPage/playerView.enum";
 import { TriedPage } from "../TriedPage";
@@ -64,6 +66,13 @@ function QuestionZone({ code, themeId, number }: Props) {
 export function PlayerQuestionPage() {
 	const params = useParams();
 	const code = params.code?.toUpperCase() ?? "";
+	if (!isGameCode(code))
+		return (
+			<Navigate
+				to={TunnelPathEnum.PLAY}
+				replace
+			/>
+		);
 	return (
 		<PlayerBoundary>
 			<QuestionZone
