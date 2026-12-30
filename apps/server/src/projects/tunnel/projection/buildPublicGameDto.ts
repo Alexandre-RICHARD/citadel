@@ -136,6 +136,7 @@ function buildPublicScene(
 				type: scene.type,
 				themeId: scene.themeId,
 				teamId: scene.teamId,
+				difficulty: question.difficulty,
 				verdict: scene.verdict,
 				pointsAwarded: scene.pointsAwarded,
 				statement: question.statement,
@@ -154,7 +155,10 @@ function buildPublicScene(
 		}
 		case SceneEnum.WRONG_ANSWER:
 			return {
-				...scene,
+				type: scene.type,
+				themeId: scene.themeId,
+				teamId: scene.teamId,
+				difficulty: findGameQuestion(aggregate, scene.questionId).difficulty,
 				pot: computeLivePot(state, scene.themeId),
 			};
 		case SceneEnum.QUESTION_CANCELLED:

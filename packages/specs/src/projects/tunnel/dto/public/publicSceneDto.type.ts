@@ -41,6 +41,7 @@ export type PublicSceneDto =
 			type: SceneEnum.CORRECT_ANSWER;
 			themeId: number;
 			teamId: number;
+			difficulty: DifficultyEnum;
 			verdict: VerdictEnum;
 			pointsAwarded: number;
 			statement: string;
@@ -54,6 +55,7 @@ export type PublicSceneDto =
 			type: SceneEnum.WRONG_ANSWER;
 			themeId: number;
 			teamId: number;
+			difficulty: DifficultyEnum;
 			pot: number;
 	  }
 	| {

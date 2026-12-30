@@ -8,6 +8,7 @@ import { Markdown } from "../../../../components/Markdown";
 import { difficultyLabels } from "../../../../helper/difficulty/difficultyLabels";
 import type { SceneOf } from "../../sceneOf.type";
 import { TeamBanner } from "../TeamBanner";
+import { VerdictAnnouncement } from "../VerdictAnnouncement";
 import styles from "./correctAnswerScene.module.scss";
 
 type Props = { game: PublicGameFm; scene: SceneOf<SceneEnum.CORRECT_ANSWER> };
@@ -20,6 +21,10 @@ export function CorrectAnswerScene({ game, scene }: Props) {
 
 	return (
 		<div className={styles.scene}>
+			<VerdictAnnouncement
+				verdict={scene.verdict}
+				points={scene.pointsAwarded}
+			/>
 			{scene.bank !== null && (
 				<Confetti count={Math.min(30 + scene.bank.points * 10, 160)} />
 			)}

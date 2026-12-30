@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
 import type { PublicGameFm } from "../api/model/publicGameFm.type";
-import { findSceneSound } from "../helper/sound/findSceneSound";
-import { playSceneSound } from "../helper/sound/sceneSounds";
+import { findSceneSounds } from "../helper/sound/findSceneSounds";
+import { playSceneSounds } from "../helper/sound/sceneSounds";
 
 // Ce qui distingue une scène d'une autre, sans le chrono qui bouge à chaque pause ou ajout de temps
 function sceneKey(scene: PublicGameFm["scene"]): string {
@@ -20,7 +20,6 @@ export function useSceneSound(scene: PublicGameFm["scene"]): void {
 	useEffect(() => {
 		if (previousKey.current === key) return;
 		previousKey.current = key;
-		const sound = findSceneSound(scene);
-		if (sound !== null) playSceneSound(sound);
+		playSceneSounds(findSceneSounds(scene));
 	}, [key, scene]);
 }

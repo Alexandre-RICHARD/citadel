@@ -32,7 +32,12 @@ export type EngineScene =
 			nextQuestionId: number | null;
 			bank: BankResult | null;
 	  }
-	| { type: SceneEnum.WRONG_ANSWER; themeId: number; teamId: number }
+	| {
+			type: SceneEnum.WRONG_ANSWER;
+			themeId: number;
+			teamId: number;
+			questionId: number;
+	  }
 	| {
 			type: SceneEnum.QUESTION_CANCELLED;
 			themeId: number;

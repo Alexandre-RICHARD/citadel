@@ -1,0 +1,185 @@
+.overlay {
+  --verdict: #0e7a43;
+  --verdict-deep: #064a28;
+
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--verdict), var(--verdict-deep));
+  color: #ffffff;
+  animation: verdict-overlay 2.5s ease-in forwards;
+
+  &[data-verdict="bonus"] {
+    --verdict: #d99a00;
+    --verdict-deep: #7a4b00;
+  }
+
+  &[data-verdict="wrong"] {
+    --verdict: #c01818;
+    --verdict-deep: #3d0000;
+  }
+
+  // Sans mouvement, le verdict reste affiché puis s'efface : le reset global ramène toute animation à 0,001 ms, d'où
+  // la durée imposée
+  @media (prefers-reduced-motion: reduce) {
+    animation: verdict-overlay-calm 2.5s linear forwards;
+    animation-duration: 2.5s !important;
+  }
+}
+
+.wave,
+.stamp {
+  grid-area: 1 / 1;
+}
+
+// Des rayons qui tournent derrière un bonus ou une bonne réponse ; une erreur n'en a pas
+.rays {
+  // Hors de la grille, que sa taille élargirait au point de pousser le mot hors de l'écran
+  position: absolute;
+  top: calc(50% - 100vmax);
+  left: calc(50% - 100vmax);
+  width: 200vmax;
+  height: 200vmax;
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.14) 0 9deg, transparent 9deg 18deg);
+  animation: verdict-rays 2.5s linear both;
+
+  [data-verdict="wrong"] & {
+    display: none;
+  }
+}
+
+.wave {
+  width: 30vmin;
+  height: 30vmin;
+  border: 1.2em solid #ffffff;
+  border-radius: 50%;
+  animation: verdict-wave 0.8s ease-out 0.22s both;
+}
+
+.stamp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: verdict-stamp 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+
+  [data-verdict="bonus"] & {
+    animation:
+      verdict-stamp 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both,
+      verdict-pulse 0.4s ease-in-out 0.55s 3;
+  }
+
+  [data-verdict="wrong"] & {
+    animation:
+      verdict-stamp 0.3s cubic-bezier(0.6, 0, 1, 0.6) both,
+      verdict-shake 0.6s linear 0.3s;
+  }
+}
+
+.word {
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: clamp(5.6rem, 14vw, 48rem);
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 0.06em 0 rgb(0 0 0 / 0.35);
+}
+
+.points {
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: clamp(4rem, 9vw, 30rem);
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rays,
+  .wave {
+    display: none;
+  }
+
+  .overlay .stamp {
+    animation: none;
+  }
+}
+
+@keyframes verdict-overlay {
+  0% {
+    opacity: 0;
+  }
+
+  5%,
+  84% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes verdict-overlay-calm {
+  0%,
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes verdict-rays {
+  to {
+    transform: rotate(40deg);
+  }
+}
+
+@keyframes verdict-wave {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(7);
+  }
+}
+
+@keyframes verdict-stamp {
+  from {
+    opacity: 0;
+    transform: scale(4) rotate(-14deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes verdict-pulse {
+  50% {
+    transform: rotate(3deg) scale(1.12);
+  }
+}
+
+@keyframes verdict-shake {
+  10%,
+  50%,
+  90% {
+    transform: translateX(-3vw) rotate(-5deg);
+  }
+
+  30%,
+  70% {
+    transform: translateX(3vw) rotate(-3deg);
+  }
+}

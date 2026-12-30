@@ -69,8 +69,9 @@
   filter: saturate(0.6);
 }
 
-// Hors compétition, pas de confettis ni de tremblement : l'ambiance est plus calme
-.screen[data-free-play] [data-confetti] {
+// Hors compétition, ni confettis, ni verdict en plein écran, ni tremblement : l'ambiance est plus calme
+.screen[data-free-play] [data-confetti],
+.screen[data-free-play] [data-announcement] {
   display: none;
 }
 

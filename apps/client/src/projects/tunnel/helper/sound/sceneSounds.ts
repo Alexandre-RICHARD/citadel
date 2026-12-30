@@ -1,27 +1,18 @@
+import { buildArpeggio } from "./buildArpeggio";
+import { judgementSounds } from "./judgementSounds";
 import { playTones } from "./playTones";
 import { SceneSoundEnum } from "./sceneSound.enum";
+import type { Tone } from "./tone.type";
 
+const C2 = 65.41;
 const C5 = 523.25;
 const E5 = 659.25;
 const G5 = 783.99;
 const C6 = 1046.5;
 
 // Des bruitages courts, synthétisés : jamais de musique (cahier, §7)
-const SOUNDS: Record<SceneSoundEnum, Parameters<typeof playTones>[0]> = {
-	[SceneSoundEnum.CORRECT]: [
-		{ frequency: E5, start: 0, duration: 0.14 },
-		{ frequency: C6, start: 0.1, duration: 0.3 },
-	],
-	[SceneSoundEnum.WRONG]: [
-		{
-			frequency: 180,
-			start: 0,
-			duration: 0.45,
-			type: "sawtooth",
-			volume: 0.12,
-			slideTo: 110,
-		},
-	],
+const SOUNDS: Record<SceneSoundEnum, readonly Tone[]> = {
+	...judgementSounds,
 	[SceneSoundEnum.BANK]: [
 		{ frequency: C5, start: 0, duration: 0.12 },
 		{ frequency: E5, start: 0.08, duration: 0.12 },
@@ -40,24 +31,28 @@ const SOUNDS: Record<SceneSoundEnum, Parameters<typeof playTones>[0]> = {
 		{ frequency: G5, start: 0.35, duration: 0.15 },
 		{ frequency: C6, start: 0.45, duration: 0.4 },
 	],
+	// Un cœur qui bat, sous un accord inquiet qui monte
 	[SceneSoundEnum.EXTREME]: [
-		{
-			frequency: 70,
+		...buildArpeggio([C2, C2, C2, C2], {
 			start: 0,
-			duration: 1.4,
-			type: "sawtooth",
-			volume: 0.14,
-			slideTo: 55,
-		},
-		{ frequency: 140, start: 0, duration: 1.2, type: "square", volume: 0.05 },
-		{
-			frequency: 98,
-			start: 0.9,
+			step: 0.45,
+			duration: 0.3,
+			type: "sine",
+			volume: 0.4,
+		}),
+		...buildArpeggio([C2, C2, C2, C2], {
+			start: 0.16,
+			step: 0.45,
+			duration: 0.22,
+			type: "sine",
+			volume: 0.25,
+		}),
+		...buildArpeggio([C5 / 2, 311.13, 369.99, 440, C5], {
+			start: 0,
+			step: 0.36,
 			duration: 0.9,
-			type: "sawtooth",
-			volume: 0.12,
-			slideTo: 49,
-		},
+			volume: 0.1,
+		}),
 	],
 	[SceneSoundEnum.TIER]: [
 		{ frequency: G5 / 2, start: 0, duration: 0.18 },
@@ -74,6 +69,7 @@ const SOUNDS: Record<SceneSoundEnum, Parameters<typeof playTones>[0]> = {
 	],
 };
 
-export function playSceneSound(sound: SceneSoundEnum): void {
-	playTones(SOUNDS[sound]);
+// Plusieurs bruitages se superposent (un bonus par-dessus une bonne réponse)
+export function playSceneSounds(sounds: readonly SceneSoundEnum[]): void {
+	if (sounds.length > 0) playTones(sounds.flatMap((sound) => SOUNDS[sound]));
 }

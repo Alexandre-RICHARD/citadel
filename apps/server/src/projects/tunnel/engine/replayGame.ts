@@ -288,7 +288,12 @@ class GameReplay {
 		const themeId = this.state.turnThemeId ?? 0;
 
 		if (verdict === VerdictEnum.WRONG) {
-			this.state.scene = { type: SceneEnum.WRONG_ANSWER, themeId, teamId };
+			this.state.scene = {
+				type: SceneEnum.WRONG_ANSWER,
+				themeId,
+				teamId,
+				questionId,
+			};
 			this.endTurn();
 			return;
 		}

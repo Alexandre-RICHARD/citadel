@@ -108,6 +108,7 @@ describe("replayGame.ts", () => {
 				type: SceneEnum.WRONG_ANSWER,
 				themeId: THEME_A,
 				teamId: BLUE,
+				questionId: 106,
 			});
 		});
 
