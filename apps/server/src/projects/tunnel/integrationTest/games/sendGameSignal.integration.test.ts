@@ -40,6 +40,24 @@ describe("sendGameSignal", () => {
 		});
 	});
 
+	describe("Presentation of the teams", () => {
+		it.each([{ teamId: 1 }, { teamId: null }])(
+			"SHOULD relay the step WHEN the presented team is $teamId",
+			async ({ teamId }) => {
+				// Arrange
+				const { gameId } = await prepareTunnelGame(host);
+
+				// Act
+				const response = await host.agent
+					.post(signalUrl(gameId))
+					.send({ type: GameSignalEnum.TEAM_PRESENTATION, teamId });
+
+				// Assert
+				expect(response.status).toBe(HttpStatutCodeSuccessEnum.NO_CONTENT);
+			},
+		);
+	});
+
 	describe("400 Bad Request", () => {
 		it("SHOULD refuse WHEN the intent is not in the list", async () => {
 			// Arrange

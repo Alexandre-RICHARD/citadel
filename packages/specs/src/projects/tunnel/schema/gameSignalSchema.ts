@@ -8,7 +8,8 @@ import { HostIntentEnum } from "../enum/hostIntent.enum.ts";
 
 /**
  * Un message éphémère du présentateur. Que des valeurs d'une liste fermée : la TV n'affiche jamais un texte libre
- * venu de la tablette. DIALOG : teamId, l'équipe visée (pause, ajustement) ; choice vide tant que rien n'est touché
+ * venu de la tablette. DIALOG : teamId, l'équipe visée (pause, ajustement) ; choice vide tant que rien n'est touché.
+ * TEAM_PRESENTATION : teamId, l'équipe présentée ; vide pour toutes les équipes réunies
  */
 export const gameSignalSchema = z.discriminatedUnion(
 	"type",
@@ -34,6 +35,10 @@ export const gameSignalSchema = z.discriminatedUnion(
 					message: `Choice should be one of: ${Object.values(DialogChoiceEnum).join(", ")}`,
 				})
 				.nullable(),
+		}),
+		z.object({
+			type: z.literal(GameSignalEnum.TEAM_PRESENTATION),
+			teamId: bodyIdSchema("Team ID").nullable(),
 		}),
 		z.object({ type: z.literal(GameSignalEnum.CLEAR) }),
 	],

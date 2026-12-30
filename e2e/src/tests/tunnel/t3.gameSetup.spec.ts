@@ -7,7 +7,7 @@ import { createConnectedAccount } from "../../steps/createConnectedAccount.ts";
 import { openTunnelMenu } from "../../steps/tunnel/openTunnelMenu.ts";
 
 test.describe("Le Tunnel", () => {
-	test("T3 : préparer une partie à l'écran, suivie en direct par la TV : thèmes, tirage, équipes et ordre, répartition au hasard, palier, règles ; puis la dupliquer et supprimer l'originale", async ({
+	test("T3 : préparer une partie à l'écran, suivie en direct par la TV : thèmes, tirage, équipes et ordre, répartition au hasard, palier, règles, présentation des équipes ; puis la dupliquer et supprimer l'originale", async ({
 		page: host,
 		browser,
 	}) => {
@@ -139,6 +139,30 @@ test.describe("Le Tunnel", () => {
 			).toBeVisible();
 			await host
 				.getByRole("button", { name: "Afficher la préparation" })
+				.click();
+			await expect(tv.getByText("Ordre de passage")).toBeVisible();
+		});
+
+		await test.step("Présenter les équipes une par une, puis réunies ; un téléphone qui se connecte n'interrompt rien, une TV rechargée reprend", async () => {
+			const tvTitle = tv.getByRole("heading", { level: 1 });
+			await host.getByRole("button", { name: "Présenter les équipes" }).click();
+			await expect(tvTitle).toHaveText("Équipe 1");
+			await expect(tv.getByText(/^(Alice|Bob|Chloé|David)$/)).toHaveCount(2);
+			await host.getByRole("button", { name: "Suivante" }).click();
+			await expect(tvTitle).toHaveText("Équipe 2");
+			const phone = await openPlayerScreen(browser, playPath ?? "", "phone");
+			await expect(host.getByText("2 écrans joueurs connectés")).toBeVisible();
+			await expect(tvTitle).toHaveText("Équipe 2");
+			await phone.context().close();
+			await tv.reload();
+			await expect(tvTitle).toHaveText("Équipe 2");
+			await host.getByRole("button", { name: "Suivante" }).click();
+			await expect(tvTitle).toHaveText("Que le meilleur gagne !");
+			await expect(
+				host.getByRole("button", { name: "Suivante" }),
+			).toBeDisabled();
+			await host
+				.getByRole("button", { name: "Terminer la présentation" })
 				.click();
 			await expect(tv.getByText("Ordre de passage")).toBeVisible();
 		});

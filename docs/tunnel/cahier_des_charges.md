@@ -298,7 +298,7 @@ Une partie se prépare en étapes et peut être sauvegardée sans être lancée.
 5. **Équipes** : de 2 à 10, avec un nom, une couleur et des membres. Deux façons de les créer, décrites plus bas.
 6. **Ordre de passage** : saisi à la main après le mini-jeu de la vraie vie.
 7. **Premier palier** : 60 % par défaut, modifiable. La cible en points s’affiche avec son calcul.
-8. **Lancement** : la partie passe « en cours ».
+8. **Lancement** : la partie passe « en cours ». Juste avant, le présentateur peut présenter les équipes à la TV, avec leurs membres.
 
 La fiche PDF de secours est disponible dès le tirage, pour pouvoir l'imprimer avant la soirée.
 
@@ -427,6 +427,7 @@ Chaque action du présentateur se voit à la TV avant de prendre effet, pour que
 | Attente | Nom de la partie, code et QR code en grand | Création de la partie |
 | Règles du jeu | Le principe en quelques étapes illustrées | Bouton « Règles » |
 | Préparation | Options, thèmes choisis et leur nombre de questions, équipes, couleurs, membres, ordre, première cible | Modifications de configuration |
+| Présentation des équipes (facultative) | Une équipe à la fois, dans l’ordre de passage, en plein écran et à sa couleur : son nom, puis ses membres un par un. À la fin, toutes les équipes réunies | Bouton « Présenter les équipes », puis « Suivante » |
 | Accueil de la partie | Thèmes et avancement, cagnottes, classement, équipe active | Lancement, fin d'un tour, bouton « Plateau » |
 | Thème choisi | Équipe active, thème, cagnotte, niveau et numéro de tentative | Choix d'un thème |
 | Question | Énoncé, niveau, points en jeu, chrono, barre de progression, boutons de jugement en miroir | Bouton « Afficher la question » |
@@ -483,6 +484,7 @@ Chaque action est listée avec son effet à la TV, sa confirmation et la possibi
 | Ajouter ou retirer un membre | Préparation | Oui | Non | Non |
 | Modifier l'ordre de passage | Préparation | Oui | Non | Non |
 | Modifier le premier palier | Préparation | Oui | Non | Non |
+| Présenter les équipes \* | Préparation | Oui | Non | Non |
 | Lancer la partie | Préparation | Oui | Oui | Non |
 | Supprimer un brouillon | Préparation | Non | Oui | Non |
 | Afficher les règles \* | Tout moment | Oui | Non | Non |

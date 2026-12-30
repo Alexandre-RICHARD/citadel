@@ -21,6 +21,9 @@
 }
 
 .test {
+  // Au-dessus du fond plein écran de la présentation des équipes
+  position: relative;
+  z-index: 1;
   margin: 0;
   padding: 0.2em;
   background: vars.$pendingSubtle;

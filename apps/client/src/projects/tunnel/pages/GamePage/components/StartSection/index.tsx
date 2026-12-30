@@ -6,10 +6,12 @@ import { useState } from "react";
 import { useStartGame } from "../../../../api/host/useStartGame";
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
 import globalStyles from "../../../../globalStyles.module.scss";
+import type { TeamPresentation } from "../../presentation/teamPresentation.type";
 import { SetupSection } from "../SetupSection";
+import { TeamPresentationControls } from "../TeamPresentationControls";
 import styles from "./startSection.module.scss";
 
-type Props = { game: HostGameFm };
+type Props = { game: HostGameFm; presentation: TeamPresentation };
 
 // Ce qui manque encore avant de pouvoir lancer, dans l'ordre des étapes
 function listMissingSteps(game: HostGameFm): string[] {
@@ -21,7 +23,7 @@ function listMissingSteps(game: HostGameFm): string[] {
 	];
 }
 
-export function StartSection({ game }: Props) {
+export function StartSection({ game, presentation }: Props) {
 	const start = useStartGame(game.id);
 	const [isConfirming, setIsConfirming] = useState(false);
 	const missing = listMissingSteps(game);
@@ -37,6 +39,10 @@ export function StartSection({ game }: Props) {
 			}
 		>
 			<div className={styles.actions}>
+				<TeamPresentationControls
+					teams={game.teams}
+					presentation={presentation}
+				/>
 				<button
 					type="button"
 					className={`${globalStyles.button} ${globalStyles.buttonPrimary} ${styles.start}`}

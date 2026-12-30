@@ -1,0 +1,61 @@
+.scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4em;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 2.6em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.teams {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1em;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team {
+  flex: 0 1 20em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.9em;
+  border-radius: vars.$radius;
+  background: vars.$card;
+  text-align: center;
+  animation: all-teams-arrival 0.45s ease-out calc(var(--index) * 0.12s) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.name {
+  max-width: 100%;
+  font-size: 1.3em;
+}
+
+.members {
+  max-width: 100%;
+  color: vars.$textMuted;
+  overflow-wrap: anywhere;
+}
+
+@keyframes all-teams-arrival {
+  from {
+    opacity: 0;
+    transform: translateY(1.5em);
+  }
+}

@@ -2,6 +2,7 @@ import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
 import { GameQrCode } from "../../../../components/GameQrCode";
 import { TeamChip } from "../../../../components/TeamChip";
 import { ThemeTile } from "../../../../components/ThemeTile";
+import { sortByPlayOrder } from "../../../../helper/game/sortByPlayOrder";
 import { buildPlayPath } from "../../../../routing/buildPlayPath";
 import styles from "./lobbyScene.module.scss";
 
@@ -9,7 +10,7 @@ type Props = { game: PublicGameFm };
 
 // L'attente, puis la préparation en direct : thèmes, équipes, membres et ordre de passage, à mesure qu'ils arrivent
 export function LobbyScene({ game }: Props) {
-	const teams = [...game.teams].sort((a, b) => a.playOrder - b.playOrder);
+	const teams = sortByPlayOrder(game.teams);
 
 	return (
 		<div className={styles.lobby}>

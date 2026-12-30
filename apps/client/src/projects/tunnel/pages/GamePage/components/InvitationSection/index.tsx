@@ -12,14 +12,19 @@ import { buildPlayPath } from "../../../../routing/buildPlayPath";
 import { SetupSection } from "../SetupSection";
 import styles from "./invitationSection.module.scss";
 
-type Props = { game: HostGameFm };
+type Props = {
+	game: HostGameFm;
+	// Choisir la scène de la TV met fin à la présentation des équipes, qui la recouvrirait
+	onShowScene: () => void;
+};
 
 // Le code, le lien et le QR code de l'écran joueurs, et ce que la TV affiche pendant la préparation
-export function InvitationSection({ game }: Props) {
+export function InvitationSection({ game, onShowScene }: Props) {
 	const playAction = usePlayAction(game.id);
 	const playUrl = `${window.location.origin}${buildPlayPath(game.code)}`;
 
 	function showScene(scene: SceneEnum.LOBBY | SceneEnum.RULES) {
+		onShowScene();
 		playAction.mutate({ type: GameActionEnum.SHOW_SCENE, scene });
 	}
 

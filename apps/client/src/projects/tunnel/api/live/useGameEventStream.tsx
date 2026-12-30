@@ -1,7 +1,9 @@
+import type { GameStatusEnum } from "@citadel/specs/src/projects/tunnel/enum/gameStatus.enum";
 import type { QueryKey } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
 
+import { findPresentationStep } from "../../helper/presentation/findPresentationStep";
 import type { GameSignalFm } from "../model/gameSignalFm.type";
 
 // Comme fetchHandler : le front appelle /api, que Vite (en dev) ou Caddy (en prod) relaie au serveur
@@ -17,7 +19,8 @@ type Options = {
 /**
  * Tient une lecture à jour par le flux SSE de la partie : chaque message « state » remplace la donnée en cache.
  * Le navigateur se reconnecte seul après une coupure, et reçoit alors l'état complet. « gone » : la partie a été
- * supprimée ou clôturée. « signal » : un message éphémère, effacé par l'état suivant. url null : aucun flux
+ * supprimée ou clôturée. « signal » : un message éphémère, effacé par l'état suivant ; seule la présentation des
+ * équipes lui survit, car un téléphone qui se connecte suffit à renvoyer l'état. url null : aucun flux
  */
 export function useGameEventStream(
 	url: string | null,
@@ -27,9 +30,16 @@ export function useGameEventStream(
 ): void {
 	const queryClient = useQueryClient();
 	const writeState = useEffectEvent((data: string) => {
-		queryClient.setQueryData(queryKey, JSON.parse(data) as unknown);
+		const state = JSON.parse(data) as { status: GameStatusEnum };
+		queryClient.setQueryData(queryKey, state);
 		if (signalQueryKey !== undefined)
-			queryClient.setQueryData<GameSignalFm | null>(signalQueryKey, null);
+			queryClient.setQueryData<GameSignalFm | null>(
+				signalQueryKey,
+				(received) =>
+					findPresentationStep(state.status, received?.signal) === null
+						? null
+						: received,
+			);
 	});
 	const writeSignal = useEffectEvent((data: string) => {
 		if (signalQueryKey === undefined) return;

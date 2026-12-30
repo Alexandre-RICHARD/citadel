@@ -4,6 +4,7 @@ import { useSetTeamOrder } from "../../../../api/host/useSetTeamOrder";
 import type { HostGameFm } from "../../../../api/model/hostGameFm.type";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { moveItem } from "../../../../helper/game/moveItem";
+import { sortByPlayOrder } from "../../../../helper/game/sortByPlayOrder";
 import { NewTeamForm } from "../NewTeamForm";
 import { RandomTeamsForm } from "../RandomTeamsForm";
 import { SetupSection } from "../SetupSection";
@@ -15,7 +16,7 @@ type Props = { game: HostGameFm };
 // Les équipes, dans leur ordre de passage (décidé par le mini-jeu de la vraie vie)
 export function TeamsSection({ game }: Props) {
 	const setTeamOrder = useSetTeamOrder(game.id);
-	const teams = [...game.teams].sort((a, b) => a.playOrder - b.playOrder);
+	const teams = sortByPlayOrder(game.teams);
 	const colors = teams.map(({ color }) => color);
 
 	return (

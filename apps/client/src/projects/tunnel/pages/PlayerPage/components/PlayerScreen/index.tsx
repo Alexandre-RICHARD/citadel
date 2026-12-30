@@ -8,8 +8,11 @@ import type { GameSignalFm } from "../../../../api/model/gameSignalFm.type";
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
 import { useGameSignal } from "../../../../api/play/useGameSignal";
 import { ColorSchemeButton } from "../../../../components/ColorSchemeButton";
+import { findPresentationStep } from "../../../../helper/presentation/findPresentationStep";
+import { usePresentationSound } from "../../../../hooks/usePresentationSound";
 import { useSceneSound } from "../../../../hooks/useSceneSound";
 import { useTunnelColor } from "../../../../hooks/useTunnelColor";
+import { AllTeamsScene } from "../AllTeamsScene";
 import { BankedScene } from "../BankedScene";
 import { BoardScene } from "../BoardScene";
 import { CornerCode } from "../CornerCode";
@@ -22,6 +25,7 @@ import { RankingScene } from "../RankingScene";
 import { RulesScene } from "../RulesScene";
 import { SignalLayer } from "../SignalLayer";
 import { SoundButton } from "../SoundButton";
+import { TeamPresentationScene } from "../TeamPresentationScene";
 import { ThemeChosenScene } from "../ThemeChosenScene";
 import { TierReachedScene } from "../TierReachedScene";
 import { VictoryScene } from "../VictoryScene";
@@ -37,6 +41,19 @@ type ScreenProps = Props & { onShowHome: () => void };
 function Scene({ game, received }: SceneProps) {
 	const { scene } = game;
 	const signal = received?.signal;
+	const presentation = findPresentationStep(game.status, signal);
+	if (presentation !== null) {
+		if (presentation.teamId === null)
+			return <AllTeamsScene teams={game.teams} />;
+		const team = game.teams.find(({ id }) => id === presentation.teamId);
+		if (team !== undefined)
+			return (
+				<TeamPresentationScene
+					key={team.id}
+					team={team}
+				/>
+			);
+	}
 	switch (scene.type) {
 		case SceneEnum.LOBBY:
 			return <LobbyScene game={game} />;
@@ -129,6 +146,7 @@ export function PlayerScreen({ game, onShowHome }: ScreenProps) {
 	const { hue } = useTunnelColor(activeTeam?.color ?? TunnelColorEnum.TEAL);
 	const received = useGameSignal(game.code);
 	useSceneSound(game.scene);
+	usePresentationSound(findPresentationStep(game.status, received?.signal));
 
 	return (
 		<div
