@@ -3,8 +3,6 @@ import { isGameCode } from "@citadel/specs/src/projects/tunnel/helper/gameCode/i
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { SignInStateEnum } from "../../../auth/api/me/signInState.enum";
-import { useSignInState } from "../../../auth/api/me/useSignInState";
 import { Arches } from "../../components/Arches";
 import { TopBar } from "../../components/TopBar";
 import globalStyles from "../../globalStyles.module.scss";
@@ -19,14 +17,10 @@ export function JoinPage() {
 	const [code, setCode] = useState("");
 	const normalized = normalizeGameCode(code);
 	const canJoin = isGameCode(normalized);
-	const back =
-		useSignInState() === SignInStateEnum.SIGNED_IN
-			? { to: TunnelPathEnum.MENU, label: "Menu du Tunnel" }
-			: undefined;
 
 	return (
 		<div className={globalStyles.screenWithBar}>
-			<TopBar back={back} />
+			<TopBar back={{ to: TunnelPathEnum.MENU, label: "Menu du Tunnel" }} />
 			<main className={styles.join}>
 				<Arches
 					lit={4}

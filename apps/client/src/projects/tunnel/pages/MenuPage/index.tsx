@@ -8,6 +8,8 @@ import {
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
+import { SignInStateEnum } from "../../../auth/api/me/signInState.enum";
+import { useSignInState } from "../../../auth/api/me/useSignInState";
 import { Arches } from "../../components/Arches";
 import { TopBar } from "../../components/TopBar";
 import globalStyles from "../../globalStyles.module.scss";
@@ -41,8 +43,12 @@ function MenuEntry({ to, icon, title, text }: EntryProps) {
 	);
 }
 
-// Le menu principal du présentateur : ses parties, sa banque de questions, et l'écran joueurs
+// Le menu principal : sans compte, seulement rejoindre une partie ; connecté, aussi ses parties et sa banque
 export function MenuPage() {
+	const signInState = useSignInState();
+	if (signInState === SignInStateEnum.PENDING) return null;
+	const isHost = signInState !== SignInStateEnum.SIGNED_OUT;
+
 	return (
 		<>
 			<TopBar />
@@ -58,8 +64,9 @@ export function MenuPage() {
 						<h1 className={styles.heroTitle}>Le Tunnel</h1>
 						<p className={globalStyles.pageLead}>
 							Avancer dans le tunnel d’un thème, question après question, et
-							savoir s’arrêter à temps. Tout se prépare ici : les thèmes, les
-							questions, puis les parties.
+							savoir s’arrêter à temps.
+							{isHost &&
+								" Tout se prépare ici : les thèmes, les questions, puis les parties."}
 						</p>
 					</div>
 				</section>
@@ -68,24 +75,28 @@ export function MenuPage() {
 					className={styles.entries}
 					aria-label="Menu du Tunnel"
 				>
-					<MenuEntry
-						to={TunnelPathEnum.GAMES}
-						icon={<Trophy size={26} />}
-						title="Mes parties"
-						text="Préparer une partie, la lancer, puis la mener depuis la tablette."
-					/>
-					<MenuEntry
-						to={TunnelPathEnum.THEMES}
-						icon={<Layers size={26} />}
-						title="Thèmes et questions"
-						text="Créer ses thèmes, ranger ses questions dans les siens ou dans les thèmes publics."
-					/>
-					<MenuEntry
-						to={TunnelPathEnum.IMPORT}
-						icon={<FileUp size={26} />}
-						title="Importer et exporter"
-						text="Ajouter des dizaines de questions d’un coup avec un fichier JSON ou CSV, aperçu compris ; exporter sa banque."
-					/>
+					{isHost && (
+						<>
+							<MenuEntry
+								to={TunnelPathEnum.GAMES}
+								icon={<Trophy size={26} />}
+								title="Mes parties"
+								text="Préparer une partie, la lancer, puis la mener depuis la tablette."
+							/>
+							<MenuEntry
+								to={TunnelPathEnum.THEMES}
+								icon={<Layers size={26} />}
+								title="Thèmes et questions"
+								text="Créer ses thèmes, ranger ses questions dans les siens ou dans les thèmes publics."
+							/>
+							<MenuEntry
+								to={TunnelPathEnum.IMPORT}
+								icon={<FileUp size={26} />}
+								title="Importer et exporter"
+								text="Ajouter des dizaines de questions d’un coup avec un fichier JSON ou CSV, aperçu compris ; exporter sa banque."
+							/>
+						</>
+					)}
 					<MenuEntry
 						to={TunnelPathEnum.PLAY}
 						icon={<MonitorPlay size={26} />}

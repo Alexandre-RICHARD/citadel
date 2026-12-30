@@ -21,23 +21,13 @@ type Props = {
 	back?: { to: string; label: string } | undefined;
 };
 
-// La barre du Tunnel : retour, logo, clair ou sombre, profil, retour à la Citadel. Sans compte, ni profil ni lien vers
-// le menu : un joueur y trouverait la connexion, ou « Bien essayé »
+// La barre du Tunnel : retour, logo vers le menu, clair ou sombre, profil du compte connecté, retour à la Citadel
 export function TopBar({ back }: Props) {
 	const navigate = useNavigate();
 	const { colorScheme, toggleColorScheme } = useProjectColorScheme(
 		ProjectsEnum.Tunnel,
 	);
 	const isSignedIn = useSignInState() === SignInStateEnum.SIGNED_IN;
-	const brand = (
-		<>
-			<Arches
-				lit={4}
-				size={3.4}
-			/>
-			<span className={styles.brandName}>Le Tunnel</span>
-		</>
-	);
 
 	return (
 		<header className={styles.topBar}>
@@ -52,16 +42,16 @@ export function TopBar({ back }: Props) {
 						}}
 					/>
 				)}
-				{isSignedIn ? (
-					<Link
-						to={TunnelPathEnum.MENU}
-						className={styles.brand}
-					>
-						{brand}
-					</Link>
-				) : (
-					<span className={styles.brand}>{brand}</span>
-				)}
+				<Link
+					to={TunnelPathEnum.MENU}
+					className={styles.brand}
+				>
+					<Arches
+						lit={4}
+						size={3.4}
+					/>
+					<span className={styles.brandName}>Le Tunnel</span>
+				</Link>
 			</div>
 			<div className={styles.end}>
 				<IconButton

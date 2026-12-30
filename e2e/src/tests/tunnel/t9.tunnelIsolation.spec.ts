@@ -166,12 +166,19 @@ test.describe("Le Tunnel", () => {
 			expect((answer.data as HostGame).teams).toHaveLength(2);
 		});
 
-		await test.step("Un visiteur sans compte : le menu du Tunnel le renvoie à la connexion, l'API le refuse", async () => {
+		await test.step("Un visiteur sans compte : le menu du Tunnel n'offre que de rejoindre, ses autres pages mènent à la connexion", async () => {
 			const visitorBrowser = await openOtherBrowser(browser);
 			const visitor = await visitorBrowser.newPage();
 			await openSite(visitor);
 			await openProjectFromHomepage(visitor, "Le Tunnel");
-			await expect(visitor).toHaveURL(/\/auth\/login\?redirect=/);
+			await expect(
+				visitor.getByRole("link", { name: /Rejoindre une partie/ }),
+			).toBeVisible();
+			await expect(
+				visitor.getByRole("link", { name: /Mes parties/ }),
+			).toHaveCount(0);
+			const themes = await openInNewTab(visitor, "/tunnel/themes");
+			await expect(themes).toHaveURL(/\/auth\/login\?redirect=/);
 			const answer = await callApi(visitor, {
 				method: "GET",
 				path: ApiPathEnum.TUNNEL_THEMES,
