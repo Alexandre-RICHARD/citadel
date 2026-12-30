@@ -60,52 +60,6 @@ const SOUNDS: Record<SceneSoundEnum, readonly Tone[]> = {
 		{ frequency: E5, start: 0.3, duration: 0.18 },
 		{ frequency: G5, start: 0.45, duration: 0.6, volume: 0.25 },
 	],
-	// Un souffle qui monte, puis un accord de cuivres
-	[SceneSoundEnum.TEAM_ENTRANCE]: [
-		{
-			frequency: 400,
-			start: 0,
-			duration: 0.3,
-			type: "noise",
-			volume: 0.15,
-			slideTo: 3000,
-		},
-		...buildArpeggio([C5 / 2, G5 / 2, C5, E5], {
-			start: 0.25,
-			step: 0,
-			duration: 0.7,
-			type: "sawtooth",
-			volume: 0.06,
-		}),
-	],
-	[SceneSoundEnum.ALL_TEAMS]: [
-		...buildArpeggio([G5 / 2, C5, E5], {
-			start: 0,
-			step: 0.14,
-			duration: 0.16,
-		}),
-		...buildArpeggio([C5, E5, G5, C6], {
-			start: 0.42,
-			step: 0,
-			duration: 1,
-			volume: 0.12,
-		}),
-	],
-	// Un roulement de tambour, puis la révélation
-	[SceneSoundEnum.TROPHY]: [
-		...Array.from({ length: 8 }, (_, index) => ({
-			frequency: 180,
-			start: index * 0.06,
-			duration: 0.06,
-			type: "noise" as const,
-			volume: 0.06 + index * 0.012,
-		})),
-		...buildArpeggio([C5, E5, G5], {
-			start: 0.52,
-			step: 0.06,
-			duration: 0.6,
-		}),
-	],
 	[SceneSoundEnum.VICTORY]: [
 		{ frequency: C5, start: 0, duration: 0.2 },
 		{ frequency: C5, start: 0.22, duration: 0.12 },

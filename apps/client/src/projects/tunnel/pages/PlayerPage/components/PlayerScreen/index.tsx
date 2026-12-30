@@ -13,9 +13,7 @@ import { findPresentationStep } from "../../../../helper/presentation/findPresen
 import { buildStatsSlides } from "../../../../helper/stats/buildStatsSlides";
 import { findStatsSlideIndex } from "../../../../helper/stats/findStatsSlideIndex";
 import type { StatsSlide as Slide } from "../../../../helper/stats/statsSlide.type";
-import { usePresentationSound } from "../../../../hooks/usePresentationSound";
 import { useSceneSound } from "../../../../hooks/useSceneSound";
-import { useStatsSound } from "../../../../hooks/useStatsSound";
 import { useTunnelColor } from "../../../../hooks/useTunnelColor";
 import { AllTeamsScene } from "../AllTeamsScene";
 import { BankedScene } from "../BankedScene";
@@ -169,8 +167,6 @@ export function PlayerScreen({ game, onShowHome }: ScreenProps) {
 		slideIndex === null || game.stats === null
 			? undefined
 			: buildStatsSlides(game.stats)[slideIndex];
-	useStatsSound(statsSlide, slideIndex);
-	usePresentationSound(findPresentationStep(game.status, received?.signal));
 
 	return (
 		<div
