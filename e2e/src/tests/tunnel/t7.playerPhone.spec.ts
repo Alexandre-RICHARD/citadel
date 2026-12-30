@@ -25,7 +25,7 @@ async function bankEasyQuestion(host: Page, themeName: string): Promise<void> {
 }
 
 test.describe("Le Tunnel", () => {
-	test("T7 : sur le téléphone d'un joueur : code faux puis bon, navigation libre tenue à jour en direct, relecture d'une question validée ou en suspens, suivi du présentateur, et « Bien essayé » signalé au présentateur", async ({
+	test("T7 : sur le téléphone d'un joueur : code faux puis bon, navigation libre tenue à jour en direct, relecture d'une question validée ou en suspens, bouton retour, suivi du présentateur, et « Bien essayé » signalé au présentateur", async ({
 		page: host,
 		browser,
 	}) => {
@@ -86,6 +86,18 @@ test.describe("Le Tunnel", () => {
 				phone.getByText(/Une explication pour Cinéma/),
 			).toBeVisible();
 			await phone.getByRole("link", { name: "Retour à l’accueil" }).click();
+		});
+
+		await test.step("Le bouton retour du navigateur ferme le thème, et un autre s'ouvre ensuite", async () => {
+			await phone.getByRole("button", { name: /Cinéma/ }).click();
+			await expect(
+				phone.getByRole("link", { name: /Les Rouges · 1 pt/ }),
+			).toBeVisible();
+			await phone.goBack();
+			await phone.getByRole("button", { name: /Espace/ }).click();
+			await expect(phone.getByText("à jouer").first()).toBeVisible();
+			await phone.goBack();
+			await expect(phone.getByRole("button", { name: /Cinéma/ })).toBeVisible();
 		});
 
 		await test.step("Une question réussie mais pas encore encaissée se relit déjà", async () => {

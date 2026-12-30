@@ -1,10 +1,12 @@
 import { ArrowLeft, MonitorPlay } from "lucide-react";
 import { useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
 import { RankingList } from "../../../../components/RankingList";
 import { ThemeTile } from "../../../../components/ThemeTile";
 import globalStyles from "../../../../globalStyles.module.scss";
+import { PlayerViewEnum } from "../../playerView.enum";
 import { HomeThemeQuestions } from "../HomeThemeQuestions";
 import { RulesScene } from "../RulesScene";
 import styles from "./playerHome.module.scss";
@@ -12,6 +14,10 @@ import styles from "./playerHome.module.scss";
 type Props = { game: PublicGameFm; onFollow: () => void };
 
 type Tab = "themes" | "ranking" | "rules";
+
+// Le thème ouvert est dans l'adresse : le bouton retour du téléphone ramène à la liste des thèmes
+const THEME_PARAM = "theme";
+const OPENED_FROM_LIST = "opened-from-list";
 
 const TABS: { tab: Tab; label: string }[] = [
 	{ tab: "themes", label: "Thèmes" },
@@ -25,8 +31,25 @@ const TABS: { tab: Tab; label: string }[] = [
  */
 export function PlayerHome({ game, onFollow }: Props) {
 	const [tab, setTab] = useState<Tab>("themes");
-	const [themeId, setThemeId] = useState<number | null>(null);
-	const openedTheme = game.themes.find(({ id }) => id === themeId);
+	const navigate = useNavigate();
+	const location = useLocation();
+	const [searchParams, setSearchParams] = useSearchParams();
+	const openedTheme = game.themes.find(
+		({ id }) => String(id) === searchParams.get(THEME_PARAM),
+	);
+
+	function openTheme(themeId: number) {
+		setSearchParams(
+			{ vue: PlayerViewEnum.HOME, [THEME_PARAM]: String(themeId) },
+			{ state: OPENED_FROM_LIST },
+		);
+	}
+
+	// Venu de la liste, on y retourne ; sinon (lien direct), la liste remplace le thème dans l'historique
+	function closeTheme() {
+		if (location.state === OPENED_FROM_LIST) void navigate(-1);
+		else setSearchParams({ vue: PlayerViewEnum.HOME }, { replace: true });
+	}
 
 	return (
 		<main className={styles.home}>
@@ -57,7 +80,7 @@ export function PlayerHome({ game, onFollow }: Props) {
 						className={styles.tab}
 						onClick={() => {
 							setTab(value);
-							setThemeId(null);
+							if (openedTheme !== undefined) closeTheme();
 						}}
 					>
 						{label}
@@ -70,7 +93,7 @@ export function PlayerHome({ game, onFollow }: Props) {
 					<button
 						type="button"
 						className={`${globalStyles.button} ${globalStyles.buttonGhost} ${styles.back}`}
-						onClick={() => setThemeId(null)}
+						onClick={closeTheme}
 					>
 						<ArrowLeft
 							size={18}
@@ -101,7 +124,7 @@ export function PlayerHome({ game, onFollow }: Props) {
 								type="button"
 								className={styles.theme}
 								data-completed={theme.isCompleted || undefined}
-								onClick={() => setThemeId(theme.id)}
+								onClick={() => openTheme(theme.id)}
 							>
 								<ThemeTile
 									icon={theme.icon}
