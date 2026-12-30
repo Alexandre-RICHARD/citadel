@@ -21,10 +21,12 @@ export function BoardScene({ game, hoveredThemeId = null }: Props) {
 				</TeamBanner>
 			)}
 			<div className={styles.layout}>
-				<BoardGrid
-					themes={game.themes}
-					highlightedThemeId={hoveredThemeId}
-				/>
+				<div className={styles.themes}>
+					<BoardGrid
+						themes={game.themes}
+						highlightedThemeId={hoveredThemeId}
+					/>
+				</div>
 				<RankingList
 					teams={game.teams}
 					activeTeamId={game.activeTeamId}

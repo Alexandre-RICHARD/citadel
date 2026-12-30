@@ -1,7 +1,12 @@
+// Sur une tablette à l'horizontale, la console tient dans l'écran : seules ses zones défilent
 .console {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+
+  @media (min-width: 901px) {
+    height: 100dvh;
+  }
 }
 
 .body {
@@ -10,6 +15,11 @@
   grid-template-columns: minmax(0, 1fr) minmax(26rem, 34rem);
   gap: 2rem;
   padding: 2rem;
+  min-height: 0;
+
+  @media (min-width: 901px) {
+    grid-template-rows: minmax(0, 1fr);
+  }
 
   @media (max-width: 900px) {
     grid-template-columns: minmax(0, 1fr);
@@ -18,12 +28,26 @@
 
 .main {
   min-width: 0;
+
+  @media (min-width: 901px) {
+    overflow-y: auto;
+  }
 }
 
 .side {
   display: flex;
   flex-direction: column;
   gap: 1.6rem;
+
+  @media (min-width: 901px) {
+    // Laisse voir le contour de l'équipe active, que le défilement couperait
+    padding: 0.4rem;
+    overflow-y: auto;
+  }
+
+  > * {
+    flex-shrink: 0;
+  }
 }
 
 .summary {

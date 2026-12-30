@@ -2,6 +2,18 @@
   display: flex;
   flex-direction: column;
   gap: 0.8em;
+
+  // Le bandeau reste sous le bouton « Accueil », même quand les thèmes remplissent l'écran
+  @media (min-width: 701px) {
+    padding-top: 1.6em;
+  }
+}
+
+// Beaucoup de thèmes : ils descendent dans la marge du bas, jusqu'au bouton du son
+.board:has([data-density]) {
+  @media (min-width: 701px) {
+    margin-bottom: -2.8em;
+  }
 }
 
 .layout {
@@ -17,5 +29,16 @@
 
   @media (max-width: 700px) {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// La hauteur de l'écran, moins le bandeau de l'équipe et les marges de la scène : au-delà, seuls les thèmes défilent
+.themes {
+  @media (min-width: 701px) {
+    max-height: calc(100dvh - 10.2em);
+    // Laisse voir le contour du thème surligné, que le défilement couperait
+    padding: 0.2em;
+    margin: -0.2em;
+    overflow-y: auto;
   }
 }

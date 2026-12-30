@@ -69,7 +69,7 @@ export function ChooseThemePanel({ game }: Props) {
 								<ThemeTile
 									icon={theme.icon}
 									color={theme.color}
-									size={4.4}
+									size={3.4}
 								/>
 								<span className={styles.text}>
 									<span className={styles.name}>{theme.name}</span>
@@ -89,7 +89,7 @@ export function ChooseThemePanel({ game }: Props) {
 								{current !== undefined && (
 									<DifficultyArches
 										difficulty={current.difficulty}
-										size={3.2}
+										size={2.6}
 									/>
 								)}
 							</button>
