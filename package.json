@@ -9,6 +9,7 @@
   "scripts": {
     "=== Dev ===": "",
     "dev-all": "pnpm --parallel --filter \"./apps/*\" dev",
+    "dev-all-host": "pnpm --parallel --filter @citadel/server --filter @citadel/client dev --host",
     "=== Bases locales (Docker Desktop, compose.dev.yml) ===": "",
     "db:up": "bash scripts/docker/devDatabase.sh up",
     "db:migrate": "bash scripts/docker/devDatabase.sh migrate",

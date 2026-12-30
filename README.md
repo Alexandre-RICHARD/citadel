@@ -41,6 +41,7 @@ Un monorepo pnpm. Le front React appelle l'API Express par `/api` (même origine
 - `pnpm install`
 - `pnpm db:up` : démarre la base de dev et applique les migrations
 - `pnpm dev-all` : le front sur http://localhost:3001, qui appelle l'API par `/api`
+- `pnpm dev-all-host` : le serveur et le front seuls, ouverts au réseau local ; les autres appareils vont sur `http://<IP du PC>:3001`
 
 ### 2.3 Autres commandes
 
