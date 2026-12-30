@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import type { GameSignalFm } from "../../../../api/model/gameSignalFm.type";
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
 import { useGameSignal } from "../../../../api/play/useGameSignal";
+import { ColorSchemeButton } from "../../../../components/ColorSchemeButton";
 import { useSceneSound } from "../../../../hooks/useSceneSound";
 import { useTunnelColor } from "../../../../hooks/useTunnelColor";
 import { BankedScene } from "../BankedScene";
@@ -155,6 +156,9 @@ export function PlayerScreen({ game, onShowHome }: ScreenProps) {
 			/>
 			<CornerCode code={game.code} />
 			<SoundButton />
+			<div className={styles.scheme}>
+				<ColorSchemeButton />
+			</div>
 			<button
 				type="button"
 				className={styles.home}

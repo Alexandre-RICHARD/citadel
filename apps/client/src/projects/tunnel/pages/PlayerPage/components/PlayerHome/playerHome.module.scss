@@ -15,6 +15,12 @@
   gap: 1rem;
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
 .title {
   margin: 0;
   font-family: vars.$display;

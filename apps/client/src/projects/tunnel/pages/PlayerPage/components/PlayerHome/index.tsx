@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
+import { ColorSchemeButton } from "../../../../components/ColorSchemeButton";
 import { RankingList } from "../../../../components/RankingList";
 import { ThemeTile } from "../../../../components/ThemeTile";
 import globalStyles from "../../../../globalStyles.module.scss";
@@ -55,17 +56,20 @@ export function PlayerHome({ game, onFollow }: Props) {
 		<main className={styles.home}>
 			<header className={styles.header}>
 				<h1 className={styles.title}>{game.name}</h1>
-				<button
-					type="button"
-					className={`${globalStyles.button} ${globalStyles.buttonPrimary}`}
-					onClick={onFollow}
-				>
-					<MonitorPlay
-						size={18}
-						aria-hidden
-					/>
-					Suivre le présentateur
-				</button>
+				<div className={styles.actions}>
+					<button
+						type="button"
+						className={`${globalStyles.button} ${globalStyles.buttonPrimary}`}
+						onClick={onFollow}
+					>
+						<MonitorPlay
+							size={18}
+							aria-hidden
+						/>
+						Suivre le présentateur
+					</button>
+					<ColorSchemeButton />
+				</div>
 			</header>
 			<div
 				className={styles.tabs}

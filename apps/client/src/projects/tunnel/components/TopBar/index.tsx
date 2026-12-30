@@ -1,17 +1,15 @@
-import { IconButton } from "@citadel/design-system/src/atoms/IconButton";
 import { IconLink } from "@citadel/design-system/src/atoms/IconLink";
-import { ColorSchemeEnum } from "@citadel/design-system/src/theme/colorScheme/colorScheme.enum";
-import { ArrowLeft, Castle, Moon, Sun, UserRound } from "lucide-react";
+import { ArrowLeft, Castle, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 
 import { buildReturnToHomepagePath } from "../../../../react/appNavigation/buildReturnToHomepagePath";
 import { ProjectsEnum } from "../../../../react/appNavigation/projects.enum";
-import { useProjectColorScheme } from "../../../../react/projectTheme/useProjectColorScheme";
 import { SignInStateEnum } from "../../../auth/api/me/signInState.enum";
 import { useSignInState } from "../../../auth/api/me/useSignInState";
 import { AuthPathEnum } from "../../../auth/routing/authPath.enum";
 import { TunnelPathEnum } from "../../routing/tunnelPath.enum";
 import { Arches } from "../Arches";
+import { ColorSchemeButton } from "../ColorSchemeButton";
 import styles from "./topBar.module.scss";
 
 const returnToHomepagePath = buildReturnToHomepagePath(ProjectsEnum.Tunnel);
@@ -24,9 +22,6 @@ type Props = {
 // La barre du Tunnel : retour, logo vers le menu, clair ou sombre, profil du compte connecté, retour à la Citadel
 export function TopBar({ back }: Props) {
 	const navigate = useNavigate();
-	const { colorScheme, toggleColorScheme } = useProjectColorScheme(
-		ProjectsEnum.Tunnel,
-	);
 	const isSignedIn = useSignInState() === SignInStateEnum.SIGNED_IN;
 
 	return (
@@ -54,11 +49,7 @@ export function TopBar({ back }: Props) {
 				</Link>
 			</div>
 			<div className={styles.end}>
-				<IconButton
-					icon={colorScheme === ColorSchemeEnum.Dark ? Moon : Sun}
-					label={`Passer au thème ${colorScheme === ColorSchemeEnum.Dark ? "clair" : "sombre"}`}
-					onClick={toggleColorScheme}
-				/>
+				<ColorSchemeButton />
 				{isSignedIn && (
 					<IconLink
 						icon={UserRound}

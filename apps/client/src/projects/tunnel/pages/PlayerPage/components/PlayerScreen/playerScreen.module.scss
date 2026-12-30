@@ -54,6 +54,14 @@
   }
 }
 
+// Clair ou sombre, au choix de chaque spectateur
+.scheme {
+  position: absolute;
+  top: 0.6em;
+  right: 0.8em;
+  z-index: 2;
+}
+
 // Le hors compétition : un bandeau permanent, et une ambiance plus calme (couleurs adoucies, animations ralenties)
 .freePlay {
   margin: 0;
