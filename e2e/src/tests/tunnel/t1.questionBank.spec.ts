@@ -17,7 +17,7 @@ test.describe("Le Tunnel", () => {
 		await createConnectedAccount(page, "banque");
 		await openTunnelMenu(page);
 
-		await test.step("Créer un thème : l'emoji se choisit dans le sélecteur, puis le thème apparaît avec son identifiant", async () => {
+		await test.step("Créer un thème : l'emoji se choisit dans le sélecteur, puis le thème apparaît", async () => {
 			await page.getByRole("link", { name: /Thèmes et questions/ }).click();
 			await page.getByRole("button", { name: "Créer un thème" }).click();
 			await page.getByLabel("Nom").fill("Musique");
@@ -29,9 +29,6 @@ test.describe("Le Tunnel", () => {
 			await page.getByLabel("Violet").check();
 			await page.getByRole("button", { name: "Créer le thème" }).click();
 			await expect(page.getByRole("link", { name: "Musique" })).toBeVisible();
-			await expect(
-				page.getByTitle("Identifiant du thème, pour l'import"),
-			).toHaveText(/^id \d+$/);
 		});
 
 		await test.step("Le renommer sur place : « Musiques »", async () => {

@@ -64,8 +64,8 @@ export function ThemeCard({ theme }: Props) {
 					>
 						{theme.name}
 					</Link>
-					<div className={styles.badges}>
-						{theme.isPublic && (
+					{theme.isPublic && (
+						<div className={styles.badges}>
 							<span className={globalStyles.badge}>
 								<Globe
 									size={12}
@@ -73,15 +73,8 @@ export function ThemeCard({ theme }: Props) {
 								/>
 								Public
 							</span>
-						)}
-						{/* L'identifiant sert à l'import : les questions s'y rattachent par lui, jamais par le nom */}
-						<span
-							className={`${globalStyles.badge} ${globalStyles.mono}`}
-							title="Identifiant du thème, pour l'import"
-						>
-							id {theme.isTemporary ? "…" : theme.id}
-						</span>
-					</div>
+						</div>
+					)}
 				</div>
 				{!theme.isPublic && (
 					<div className={styles.actions}>

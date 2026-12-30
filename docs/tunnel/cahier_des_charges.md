@@ -243,7 +243,7 @@ Un utilisateur ne peut pas avoir deux thèmes du même nom. Deux utilisateurs di
 | Rubrique | Contenu |
 | --- | --- |
 | **Mes parties** | Brouillons, en cours, en pause, terminées, parties de test. Reprendre, dupliquer, supprimer un brouillon, copier le lien de récapitulatif. |
-| **Thèmes** | Mes thèmes et les thèmes publics. Pour chacun : emoji, nom, identifiant, nombre de mes questions par niveau, nombre déjà utilisées. |
+| **Thèmes** | Mes thèmes et les thèmes publics. Pour chacun : emoji, nom, nombre de mes questions par niveau, nombre déjà utilisées. |
 | **Importer / Exporter** | Importer un fichier JSON ou CSV. Exporter toute ma banque ou un seul thème. |
 | **Nouvelle partie** | Lancer la configuration. |
 | **Rejoindre une partie** | Le champ de saisie du code, comme n'importe quel spectateur. |

@@ -30,12 +30,6 @@ export function ThemeHeader({ theme }: Props) {
 							Public : chacun n’y voit que ses questions
 						</span>
 					)}
-					<span
-						className={`${globalStyles.badge} ${globalStyles.mono}`}
-						title="Identifiant du thème, pour l'import"
-					>
-						id {theme.id}
-					</span>
 					<ThemeCounts countByDifficulty={theme.questionCountByDifficulty} />
 				</div>
 			</div>
