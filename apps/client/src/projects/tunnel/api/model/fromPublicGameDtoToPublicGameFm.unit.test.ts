@@ -22,6 +22,7 @@ function buildGame(scene: PublicGameDto["scene"]): PublicGameDto {
 		activeTeamId: 1,
 		nextTier: { percent: 60, target: 12 },
 		scene,
+		stats: null,
 		serverNow: SERVER_NOW,
 	};
 }

@@ -37,6 +37,7 @@ function buildGame(overrides: Partial<HostGameDto>): HostGameDto {
 		turnEnd: null,
 		viewerCount: 0,
 		cheatAttemptCount: 0,
+		stats: null,
 		serverNow: SERVER_NOW,
 		...overrides,
 	};

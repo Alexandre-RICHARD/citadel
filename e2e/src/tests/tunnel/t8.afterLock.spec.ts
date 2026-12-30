@@ -15,7 +15,7 @@ import { openTunnelMenu } from "../../steps/tunnel/openTunnelMenu.ts";
 import { startTunnelGame } from "../../steps/tunnel/startTunnelGame.ts";
 
 test.describe("Le Tunnel", () => {
-	test("T8 : après le verrouillage : récapitulatif public et son image, questions hors compétition sans toucher au classement officiel, puis clôture : code coupé, récapitulatif toujours ouvert", async ({
+	test("T8 : après le verrouillage : défilé des stats suivi par la TV, récapitulatif public et son image, questions hors compétition sans toucher au classement officiel, puis clôture : code coupé, récapitulatif toujours ouvert", async ({
 		page: host,
 		browser,
 	}) => {
@@ -59,6 +59,31 @@ test.describe("Le Tunnel", () => {
 			).toBeVisible();
 		});
 
+		await test.step("Le défilé des stats : la TV suit la tablette, survit à un rechargement, et revient à la victoire à la fin", async () => {
+			await host
+				.getByRole("button", { name: "Montrer les stats à la TV" })
+				.click();
+			await expect(
+				tv.getByRole("heading", { name: "Classement final" }),
+			).toBeVisible();
+			const next = host.getByRole("button", { name: "Suivant" });
+			await next.click();
+			await expect(
+				tv.getByRole("heading", { name: "Qui a pris quoi ?" }),
+			).toBeVisible();
+			await expect(tv.getByRole("img", { name: "Les Rouges 1" })).toBeVisible();
+			await tv.reload();
+			await expect(
+				tv.getByRole("heading", { name: "Qui a pris quoi ?" }),
+			).toBeVisible();
+			await next.click();
+			await expect(
+				tv.getByRole("heading", { name: "La course aux points" }),
+			).toBeVisible();
+			await host.getByRole("button", { name: "Terminer les stats" }).click();
+			await expect(tv.getByText("Victoire", { exact: true })).toBeVisible();
+		});
+
 		const recapPath =
 			(await host
 				.getByRole("link", { name: "Ouvrir le récapitulatif" })
@@ -79,7 +104,17 @@ test.describe("Le Tunnel", () => {
 			await expect(guest.getByText("Aucune question validée.")).toBeVisible();
 		});
 
-		await test.step("« Télécharger en image » : un PNG du classement", async () => {
+		await test.step("Les stats se revoient dans le récapitulatif, écran par écran", async () => {
+			await expect(
+				guest.getByRole("heading", { name: "Qui a pris quoi ?" }),
+			).toBeVisible();
+			await guest.getByRole("button", { name: "Suivant" }).click();
+			await expect(
+				guest.getByRole("heading", { name: "La course aux points" }),
+			).toBeVisible();
+		});
+
+		await test.step("« Télécharger en image » : un PNG de tout le bilan", async () => {
 			const download = guest.waitForEvent("download");
 			await guest.getByRole("button", { name: "Télécharger en image" }).click();
 			expect((await download).suggestedFilename()).toMatch(/\.png$/);

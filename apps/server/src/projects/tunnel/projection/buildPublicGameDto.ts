@@ -13,6 +13,7 @@ import { findCurrentQuestionId } from "../engine/findCurrentQuestionId.ts";
 import { isThemeCompleted } from "../engine/isThemeCompleted.ts";
 import type { BankResult } from "../engine/type/bankResult.type.ts";
 import type { GameState } from "../engine/type/gameState.type.ts";
+import { buildGameStatsDto } from "../stats/buildGameStatsDto.ts";
 import { buildQuestionTimerDto } from "./buildQuestionTimerDto.ts";
 import { buildTierStatusDto } from "./buildTierStatusDto.ts";
 import { findGameQuestion } from "./findGameQuestion.ts";
@@ -228,6 +229,10 @@ export function buildPublicGameDto(
 			state.status === GameStatusEnum.RUNNING ? state.activeTeamId : null,
 		nextTier: findNextTier(aggregate, state),
 		scene: buildPublicScene(aggregate, state),
+		stats:
+			state.status === GameStatusEnum.LOCKED
+				? buildGameStatsDto(aggregate)
+				: null,
 		serverNow: now.toISOString(),
 	};
 }

@@ -1,0 +1,107 @@
+.chart {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+}
+
+.themes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.theme {
+  display: grid;
+  grid-template-columns: auto minmax(0, 11em) minmax(0, 1fr) 4.5em;
+  align-items: center;
+  gap: 0.7em;
+
+  // Sur un téléphone, la barre passe sous le nom et prend toute la largeur
+  @container (max-width: 36em) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 0.4em;
+  }
+}
+
+.name {
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 1.5em;
+  overflow: hidden;
+  border-radius: 0.35em;
+  animation: stats-bar 0.9s ease-out both;
+
+  @container (max-width: 36em) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.segment {
+  flex: 0 0 0;
+  min-width: 2px;
+}
+
+.remaining {
+  background: vars.$line;
+}
+
+.pending {
+  background: repeating-linear-gradient(135deg, vars.$textSubtle 0 0.2em, vars.$line 0.2em 0.45em);
+}
+
+.count {
+  font-family: vars.$display;
+  font-weight: 700;
+  font-size: 0.85em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.4em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85em;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  color: vars.$textMuted;
+}
+
+.swatch {
+  width: 1.4em;
+  height: 0.9em;
+  border-radius: 0.2em;
+}
+
+@keyframes stats-bar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}

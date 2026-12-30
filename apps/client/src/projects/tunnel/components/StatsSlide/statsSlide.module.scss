@@ -1,0 +1,26 @@
+.slide {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+  animation: stats-slide 0.35s ease-out both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 1.9em;
+  line-height: 1.15;
+  text-align: center;
+}
+
+@keyframes stats-slide {
+  from {
+    opacity: 0;
+    transform: translateX(1.5em);
+  }
+}

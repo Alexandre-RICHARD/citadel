@@ -15,5 +15,6 @@ export enum SceneSoundEnum {
 	TIER = "tier",
 	TEAM_ENTRANCE = "team_entrance",
 	ALL_TEAMS = "all_teams",
+	TROPHY = "trophy",
 	VICTORY = "victory",
 }

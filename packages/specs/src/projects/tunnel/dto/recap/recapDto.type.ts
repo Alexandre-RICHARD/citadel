@@ -1,3 +1,4 @@
+import type { GameStatsDto } from "../stats/gameStatsDto.type.ts";
 import type { RecapTeamDto } from "./recapTeamDto.type.ts";
 import type { RecapThemeDto } from "./recapThemeDto.type.ts";
 
@@ -10,4 +11,5 @@ export type RecapDto = {
 	winnerTeamIds: number[];
 	teams: RecapTeamDto[];
 	themes: RecapThemeDto[];
+	stats: GameStatsDto;
 };

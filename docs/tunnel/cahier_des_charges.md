@@ -216,7 +216,7 @@ Les points possibles sont la somme des points des questions tirées, hors bonus.
 
 1. **Fin** : les joueurs acceptent la fin, le présentateur clique sur « Terminer la partie », ou il ne reste plus de question.
 2. **Ajustements** : sur le classement, le présentateur ajoute ou retire des points avec un motif court (« jeu bonus », « fair-play »). En cas d’égalité en tête, un jeu bonus hors application départage les équipes.
-3. **Verrouillage du résultat** : le classement officiel est figé et le récapitulatif est créé.
+3. **Verrouillage du résultat** : le classement officiel est figé et le récapitulatif est créé. Le présentateur peut alors faire défiler les stats de la partie à la TV.
 4. **Hors compétition (facultatif)** : depuis son compte, le créateur peut rouvrir la partie et activer « Finir les questions pour le plaisir ». Mêmes règles, ambiance plus calme, aucun point.
 5. **Clôture** : le code ne fonctionne plus, les prénoms sont réduits à leur initiale et la partie passe en lecture seule pour tout le monde.
 
@@ -438,6 +438,7 @@ Chaque action du présentateur se voit à la TV avant de prendre effet, pour que
 | Palier atteint | Équipe en tête, classement, les deux boutons du palier | Cible atteinte |
 | Classement | Scores et ajustements | Bouton « Classement », fin de partie |
 | Victoire | Équipe gagnante, classement final | Verrouillage du résultat |
+| Stats | Un écran à la fois : classement, graphiques (points par thème, course aux points, vols, réussite par niveau), trophées, chiffres | Bouton « Montrer les stats à la TV », puis « Suivant » |
 | Pause | Écran d'attente | Mise en pause |
 | Hors compétition | Un bandeau permanent et une ambiance plus calme sur les scènes de jeu | Activation par le créateur |
 
@@ -544,7 +545,7 @@ Les joueurs seront des informaticiens curieux : tout ce qui arrive dans leur nav
 
 - Permanent, distinct du code, avec un jeton aléatoire d'une vingtaine de caractères dans l'URL.
 - Il protège des données non personnelles : un jeton non devinable suffit, sans authentification.
-- Il montre le classement, les thèmes et les questions validées avec leurs réponses. Les membres n'y apparaissent que par leur initiale.
+- Il montre le classement, les stats, les thèmes et les questions validées avec leurs réponses. Les membres n'y apparaissent que par leur initiale.
 
 ### La page « Bien essayé »
 
@@ -609,7 +610,7 @@ Tout ce qui suit est visé pour le 31 décembre, en trois lots à construire dan
 | Écrans | Bruitages, indicateur « grosse cagnotte » dès 7 points |
 | Écrans | Thème surligné à la TV pendant que l'équipe hésite |
 | Banque | Import CSV, export JSON et CSV, saisie en série, filtres |
-| Après la partie | Récapitulatif avec lien permanent, export du classement en image |
+| Après la partie | Récapitulatif avec lien permanent, stats de fin de partie, export du bilan en image |
 | Après la partie | Hors compétition, clôture et anonymisation des membres |
 
 Le hors compétition, la clôture et le récapitulatif peuvent même être finis après le 31 décembre, puisque toutes les données de la partie sont déjà dans le journal.
@@ -622,12 +623,10 @@ Le hors compétition, la clôture et le récapitulatif peuvent même être finis
 - Questions image, audio, vidéo : blind test, bruit d'animal, code de la route (n° 19, 30).
 - Rejouer avec les mêmes équipes (n° 38).
 - Jeu bonus de départage intégré à l'application, façon jeu mystère de la Zlan.
-- Temps forts dans le récapitulatif : plus grosse cagnotte, plus gros vol, plus longue série (n° 73).
-- Stats détaillées de fin de game
 
 ### Rejeté
 
-Demi-points, joker (1), indice payant (2), mode rapide (5), manches (6), pénalité d'erreur (7), choix du thème par l'adversaire (9), mode préparation (14), raccourcis clavier (16), mode daltonien (24), duplication de thème (28), tags (32), vérification de difficulté (34), variantes de réponses (35), statistiques par question (40), miniature de la TV (47), fil des actions (50), mur de la honte (57, remplacé par le compteur du « i »), aperçu TV de l'explication (63), musique (66), prompt IA dans la page d’import (67), présentation des équipes au lancement (69), alerte à 10 secondes (72), revue des questions avant le lancement, création de thèmes publics par les utilisateurs.
+Demi-points, joker (1), indice payant (2), mode rapide (5), manches (6), pénalité d'erreur (7), choix du thème par l'adversaire (9), mode préparation (14), raccourcis clavier (16), mode daltonien (24), duplication de thème (28), tags (32), vérification de difficulté (34), variantes de réponses (35), statistiques par question (40), miniature de la TV (47), fil des actions (50), mur de la honte (57, remplacé par le compteur du « i »), aperçu TV de l'explication (63), musique (66), prompt IA dans la page d’import (67), alerte à 10 secondes (72), revue des questions avant le lancement, création de thèmes publics par les utilisateurs.
 
 ## 11. Modèle conceptuel de données
 

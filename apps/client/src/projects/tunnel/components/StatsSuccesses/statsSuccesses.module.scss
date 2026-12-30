@@ -1,0 +1,52 @@
+.wrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 34em;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.5em 0.8em;
+    border-bottom: 1px solid vars.$line;
+    text-align: left;
+  }
+
+  thead th {
+    color: vars.$textMuted;
+    font-size: 0.85em;
+  }
+
+  td {
+    width: 17%;
+  }
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
+
+.count {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  height: 0.5em;
+  overflow: hidden;
+  border-radius: 0.25em;
+  background: vars.$line;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+}
+
+.empty {
+  color: vars.$textSubtle;
+}

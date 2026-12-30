@@ -91,6 +91,21 @@ const SOUNDS: Record<SceneSoundEnum, readonly Tone[]> = {
 			volume: 0.12,
 		}),
 	],
+	// Un roulement de tambour, puis la révélation
+	[SceneSoundEnum.TROPHY]: [
+		...Array.from({ length: 8 }, (_, index) => ({
+			frequency: 180,
+			start: index * 0.06,
+			duration: 0.06,
+			type: "noise" as const,
+			volume: 0.06 + index * 0.012,
+		})),
+		...buildArpeggio([C5, E5, G5], {
+			start: 0.52,
+			step: 0.06,
+			duration: 0.6,
+		}),
+	],
 	[SceneSoundEnum.VICTORY]: [
 		{ frequency: C5, start: 0, duration: 0.2 },
 		{ frequency: C5, start: 0.22, duration: 0.12 },

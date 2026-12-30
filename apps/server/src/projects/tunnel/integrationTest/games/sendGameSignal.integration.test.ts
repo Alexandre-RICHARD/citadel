@@ -58,6 +58,21 @@ describe("sendGameSignal", () => {
 		);
 	});
 
+	describe("Slideshow of the stats", () => {
+		it("SHOULD relay the slide WHEN the host moves on", async () => {
+			// Arrange
+			const { gameId } = await prepareTunnelGame(host);
+
+			// Act
+			const response = await host.agent
+				.post(signalUrl(gameId))
+				.send({ type: GameSignalEnum.STATS, slideIndex: 3 });
+
+			// Assert
+			expect(response.status).toBe(HttpStatutCodeSuccessEnum.NO_CONTENT);
+		});
+	});
+
 	describe("400 Bad Request", () => {
 		it("SHOULD refuse WHEN the intent is not in the list", async () => {
 			// Arrange

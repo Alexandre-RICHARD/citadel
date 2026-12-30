@@ -1,0 +1,84 @@
+.steals {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.posters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.1em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Une affiche punaisée un peu de travers
+.poster {
+  flex: 0 1 15em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.7em 0.9em 0.9em;
+  border: 3px dashed vars.$line;
+  border-radius: 0.4em;
+  background: vars.$card;
+  text-align: center;
+
+  &:nth-child(odd) {
+    transform: rotate(-1.5deg);
+  }
+
+  &:nth-child(even) {
+    transform: rotate(1.2deg);
+  }
+}
+
+.wanted {
+  font-family: vars.$display;
+  font-weight: 800;
+  font-size: 1.3em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.loot {
+  font-weight: 800;
+  font-size: 1.15em;
+}
+
+.victims {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85em;
+}
+
+.victim {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+}
+
+.points {
+  font-family: vars.$display;
+  font-weight: 800;
+}
+
+.from {
+  color: vars.$textMuted;
+  white-space: nowrap;
+}
+
+.honest {
+  margin: 0;
+  color: vars.$textMuted;
+  font-weight: 700;
+  text-align: center;
+}

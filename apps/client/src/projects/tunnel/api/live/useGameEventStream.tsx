@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
 
 import { findPresentationStep } from "../../helper/presentation/findPresentationStep";
+import { findStatsSlideIndex } from "../../helper/stats/findStatsSlideIndex";
 import type { GameSignalFm } from "../model/gameSignalFm.type";
 
 // Comme fetchHandler : le front appelle /api, que Vite (en dev) ou Caddy (en prod) relaie au serveur
@@ -19,8 +20,9 @@ type Options = {
 /**
  * Tient une lecture à jour par le flux SSE de la partie : chaque message « state » remplace la donnée en cache.
  * Le navigateur se reconnecte seul après une coupure, et reçoit alors l'état complet. « gone » : la partie a été
- * supprimée ou clôturée. « signal » : un message éphémère, effacé par l'état suivant ; seule la présentation des
- * équipes lui survit, car un téléphone qui se connecte suffit à renvoyer l'état. url null : aucun flux
+ * supprimée ou clôturée. « signal » : un message éphémère, effacé par l'état suivant ; seuls les défilés
+ * (présentation des équipes, stats) lui survivent, car un téléphone qui se connecte suffit à renvoyer l'état. url null :
+ * aucun flux
  */
 export function useGameEventStream(
 	url: string | null,
@@ -36,7 +38,8 @@ export function useGameEventStream(
 			queryClient.setQueryData<GameSignalFm | null>(
 				signalQueryKey,
 				(received) =>
-					findPresentationStep(state.status, received?.signal) === null
+					findPresentationStep(state.status, received?.signal) === null &&
+					findStatsSlideIndex(state.status, received?.signal) === null
 						? null
 						: received,
 			);

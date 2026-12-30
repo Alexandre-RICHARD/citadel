@@ -560,14 +560,20 @@ class GameReplay {
 
 /**
  * L'état d'une partie, recalculé en rejouant son journal dans l'ordre. Un événement annulé est ignoré : annuler une
- * action ne demande donc aucune logique inverse. Une partie compte quelques centaines d'événements au plus
+ * action ne demande donc aucune logique inverse. Une partie compte quelques centaines d'événements au plus.
+ * observe : appelé après chaque événement joué, avec l'état du moment (le même objet, qui continue d'évoluer)
  */
-export function replayGame(aggregate: GameAggregateBean): GameState {
+export function replayGame(
+	aggregate: GameAggregateBean,
+	observe?: (event: GameEventBean, state: GameState) => void,
+): GameState {
 	const replay = new GameReplay(aggregate);
 
 	for (const event of aggregate.events) {
-		if (event.undoneAt === null) replay.apply(event);
-		else replay.noteUndone(event);
+		if (event.undoneAt === null) {
+			replay.apply(event);
+			observe?.(event, replay.state);
+		} else replay.noteUndone(event);
 	}
 
 	if (aggregate.game.status === GameStatusEnum.CLOSED)

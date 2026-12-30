@@ -7,6 +7,7 @@ import type { GameAggregateBean } from "../bean/game/gameAggregateBean.type.ts";
 import { rankTeams } from "../engine/rankTeams.ts";
 import type { GameState } from "../engine/type/gameState.type.ts";
 import { toInitial } from "../helper/toInitial.ts";
+import { buildGameStatsDto } from "../stats/buildGameStatsDto.ts";
 
 function findLockedAt(aggregate: GameAggregateBean): Date {
 	const locked = aggregate.events.findLast(
@@ -69,5 +70,6 @@ export function buildRecapDto(
 				}),
 			};
 		}),
+		stats: buildGameStatsDto(aggregate),
 	};
 }

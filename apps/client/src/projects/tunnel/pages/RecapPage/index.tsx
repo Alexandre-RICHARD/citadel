@@ -9,12 +9,14 @@ import { useRecap } from "../../api/recap/useRecap";
 import { tunnelErrorReasons } from "../../api/tunnelErrorReasons";
 import { Markdown } from "../../components/Markdown";
 import { RankingList } from "../../components/RankingList";
+import { StatsViewer } from "../../components/StatsViewer";
 import { ThemeTile } from "../../components/ThemeTile";
 import globalStyles from "../../globalStyles.module.scss";
 import { difficultyLabels } from "../../helper/difficulty/difficultyLabels";
 import { downloadBlob } from "../../helper/recap/downloadBlob";
-import { drawRankingImage } from "../../helper/recap/drawRankingImage";
+import { drawRecapImage } from "../../helper/recap/drawRecapImage";
 import { toFileName } from "../../helper/recap/toFileName";
+import { buildStatsSlides } from "../../helper/stats/buildStatsSlides";
 import styles from "./recapPage.module.scss";
 
 const DATE_FORMAT = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
@@ -83,6 +85,23 @@ function RecapThemes({ recap }: Props) {
 	);
 }
 
+// Les stats du défilé, à revoir à son rythme ; sans le classement, déjà juste au-dessus
+function RecapStats({ recap }: Props) {
+	const [index, setIndex] = useState(0);
+	return (
+		<section className={styles.section}>
+			<h2 className={styles.sectionTitle}>Les stats</h2>
+			<StatsViewer
+				slides={buildStatsSlides(recap.stats).slice(1)}
+				index={index}
+				onChange={setIndex}
+				teams={recap.teams.map((team) => ({ ...team, playOrder: team.rank }))}
+				themes={recap.stats.themes}
+			/>
+		</section>
+	);
+}
+
 function RecapContent({ token }: { token: string }) {
 	const recap = useRecap(token);
 	const [isDrawing, setIsDrawing] = useState(false);
@@ -113,7 +132,7 @@ function RecapContent({ token }: { token: string }) {
 						disabled={isDrawing}
 						onClick={() => {
 							setIsDrawing(true);
-							void drawRankingImage(recap)
+							void drawRecapImage(recap)
 								.then((blob) =>
 									downloadBlob(blob, toFileName(recap.name, "png")),
 								)
@@ -143,14 +162,15 @@ function RecapContent({ token }: { token: string }) {
 						))}
 				</ul>
 			</section>
+			<RecapStats recap={recap} />
 			<RecapThemes recap={recap} />
 		</>
 	);
 }
 
 /**
- * Le récapitulatif d'une partie verrouillée, par son lien permanent, sans compte : le classement officiel (aussi en
- * image), et chaque thème avec ses questions validées et leurs réponses. Les membres n'y figurent que par leur initiale
+ * Le récapitulatif d'une partie verrouillée, par son lien permanent, sans compte : le classement officiel, les
+ * stats (tout ce bilan aussi en une image), et chaque thème avec ses questions validées et leurs réponses. Les membres n'y figurent que par leur initiale
  */
 export function RecapPage() {
 	const token = useParams().token ?? "";

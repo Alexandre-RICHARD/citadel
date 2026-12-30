@@ -29,6 +29,25 @@ const choose: GameActionBean = {
 const show: GameActionBean = { type: GameActionEnum.SHOW_QUESTION };
 
 describe("buildPublicGameDto.ts", () => {
+	describe("stats", () => {
+		it("SHOULD keep the stats for the end WHEN the result is not locked yet", () => {
+			expect(project([choose, show]).dto.stats).toBeNull();
+		});
+
+		it("SHOULD send the stats without the question nobody found WHEN the result is locked", () => {
+			const { dto, serialized } = project([
+				choose,
+				show,
+				{ type: GameActionEnum.JUDGE, verdict: VerdictEnum.WRONG },
+				{ type: GameActionEnum.FINISH_GAME },
+				{ type: GameActionEnum.LOCK_RESULT },
+			]);
+
+			expect(dto.stats?.figures.turnCount).toBe(1);
+			expect(serialized).not.toContain("Réponse 101");
+		});
+	});
+
 	describe("anti-cheat", () => {
 		it("SHOULD send neither statement nor answer WHEN a theme is chosen but its question not shown", () => {
 			const { serialized } = project([choose]);

@@ -8,9 +8,14 @@ import type { GameSignalFm } from "../../../../api/model/gameSignalFm.type";
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
 import { useGameSignal } from "../../../../api/play/useGameSignal";
 import { ColorSchemeButton } from "../../../../components/ColorSchemeButton";
+import { StatsSlide } from "../../../../components/StatsSlide";
 import { findPresentationStep } from "../../../../helper/presentation/findPresentationStep";
+import { buildStatsSlides } from "../../../../helper/stats/buildStatsSlides";
+import { findStatsSlideIndex } from "../../../../helper/stats/findStatsSlideIndex";
+import type { StatsSlide as Slide } from "../../../../helper/stats/statsSlide.type";
 import { usePresentationSound } from "../../../../hooks/usePresentationSound";
 import { useSceneSound } from "../../../../hooks/useSceneSound";
+import { useStatsSound } from "../../../../hooks/useStatsSound";
 import { useTunnelColor } from "../../../../hooks/useTunnelColor";
 import { AllTeamsScene } from "../AllTeamsScene";
 import { BankedScene } from "../BankedScene";
@@ -34,13 +39,26 @@ import styles from "./playerScreen.module.scss";
 
 type Props = { game: PublicGameFm };
 
-type SceneProps = Props & { received: GameSignalFm | null };
+type SceneProps = Props & {
+	received: GameSignalFm | null;
+	// L'écran du défilé des stats, quand le présentateur le montre
+	statsSlide: Slide | undefined;
+};
 
 type ScreenProps = Props & { onShowHome: () => void };
 
-function Scene({ game, received }: SceneProps) {
+function Scene({ game, received, statsSlide }: SceneProps) {
 	const { scene } = game;
 	const signal = received?.signal;
+	if (statsSlide !== undefined && game.stats !== null)
+		return (
+			<StatsSlide
+				key={signal?.type === GameSignalEnum.STATS ? signal.slideIndex : null}
+				slide={statsSlide}
+				teams={game.teams}
+				themes={game.stats.themes}
+			/>
+		);
 	const presentation = findPresentationStep(game.status, signal);
 	if (presentation !== null) {
 		if (presentation.teamId === null)
@@ -146,6 +164,12 @@ export function PlayerScreen({ game, onShowHome }: ScreenProps) {
 	const { hue } = useTunnelColor(activeTeam?.color ?? TunnelColorEnum.TEAL);
 	const received = useGameSignal(game.code);
 	useSceneSound(game.scene);
+	const slideIndex = findStatsSlideIndex(game.status, received?.signal);
+	const statsSlide =
+		slideIndex === null || game.stats === null
+			? undefined
+			: buildStatsSlides(game.stats)[slideIndex];
+	useStatsSound(statsSlide, slideIndex);
 	usePresentationSound(findPresentationStep(game.status, received?.signal));
 
 	return (
@@ -165,6 +189,7 @@ export function PlayerScreen({ game, onShowHome }: ScreenProps) {
 				<Scene
 					game={game}
 					received={received}
+					statsSlide={statsSlide}
 				/>
 			</div>
 			<SignalLayer

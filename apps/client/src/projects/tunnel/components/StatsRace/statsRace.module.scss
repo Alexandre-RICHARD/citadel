@@ -1,0 +1,79 @@
+.race {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5em;
+}
+
+.chart {
+  flex: 1 1 24em;
+  min-width: 0;
+  padding: 0.6em 0 0 2.6em;
+}
+
+.plot {
+  position: relative;
+  height: 20em;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+
+.tick {
+  position: absolute;
+  right: 100%;
+  margin-right: 0.6em;
+  transform: translateY(-50%);
+  color: vars.$textMuted;
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid {
+  stroke: vars.$line;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.line {
+  fill: none;
+  stroke-width: 0.16em;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.6em 0 0;
+  color: vars.$textMuted;
+  font-size: 0.8em;
+}
+
+.legend {
+  flex: 1 1 12em;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6em;
+  max-width: 24em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.score {
+  font-family: vars.$display;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
