@@ -328,6 +328,10 @@ Les lots du [cahier des charges](../tunnel/cahier_des_charges.md#10-fonctionnali
 
 - Sur la vraie TV : volume et timbre des bruitages, lisibilité de l'annonce extrême, confettis fluides.
 
+### 10.3 Pour plus tard
+
+- Thème de couleurs un peu plus jaune pour tout le jeu.
+
 ## 11. À vérifier hors du dépôt
 
 Ce que le dépôt ne permet pas de savoir : réglages et actions sur le NAS, chez Brevo ou Cloudflare, dans Bitwarden. Une fois vérifié, le point est supprimé, ou devient une tâche dans sa section. Points relevés le 5 novembre 2026.

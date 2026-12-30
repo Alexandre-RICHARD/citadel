@@ -621,6 +621,7 @@ Le hors compétition, la clôture et le récapitulatif peuvent même être finis
 - Rejouer avec les mêmes équipes (n° 38).
 - Jeu bonus de départage intégré à l'application, façon jeu mystère de la Zlan.
 - Temps forts dans le récapitulatif : plus grosse cagnotte, plus gros vol, plus longue série (n° 73).
+- Stats détaillées de fin de game
 
 ### Rejeté
 
