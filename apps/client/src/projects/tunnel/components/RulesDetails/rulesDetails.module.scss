@@ -1,0 +1,84 @@
+// Mesuré sur la place réelle : l'accueil d'une partie reste étroit, même sur un grand écran
+.container {
+  container-type: inline-size;
+}
+
+.details {
+  display: grid;
+  gap: 1.6rem;
+
+  // Trois cartes, puis deux plus larges dessous
+  @container (width >= 96rem) {
+    grid-template-columns: repeat(6, 1fr);
+
+    > * {
+      grid-column: span 2;
+    }
+
+    > :nth-child(n + 4) {
+      grid-column: span 3;
+    }
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  padding: 2rem;
+  border-radius: vars.$radius;
+  background: vars.$card;
+}
+
+.title {
+  margin: 0;
+  font-family: vars.$display;
+  font-weight: 700;
+  font-size: 2rem;
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin: 0;
+  padding-left: 2rem;
+  list-style: disc;
+  color: vars.$textMuted;
+  font-size: 1.5rem;
+  line-height: 1.5;
+
+  li::marker {
+    color: vars.$teal;
+    font-weight: 700;
+  }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.5rem;
+
+  th,
+  td {
+    padding: 0.8rem 0.4rem;
+    border-bottom: 1px solid vars.$lineSoft;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  thead th {
+    color: vars.$textMuted;
+    font-size: 1.3rem;
+  }
+
+  td {
+    font-weight: 700;
+  }
+}
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+}

@@ -1,6 +1,8 @@
 // Les pages du Tunnel, sous /tunnel
 export enum TunnelPathEnum {
 	MENU = "/tunnel",
+	// Les règles du jeu, ouvertes à tous
+	RULES = "/tunnel/rules",
 	THEMES = "/tunnel/themes",
 	IMPORT = "/tunnel/import",
 	GAMES = "/tunnel/games",

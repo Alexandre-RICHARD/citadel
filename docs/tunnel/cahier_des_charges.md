@@ -247,6 +247,7 @@ Un utilisateur ne peut pas avoir deux thèmes du même nom. Deux utilisateurs di
 | **Importer / Exporter** | Importer un fichier JSON ou CSV. Exporter toute ma banque ou un seul thème. |
 | **Nouvelle partie** | Lancer la configuration. |
 | **Rejoindre une partie** | Le champ de saisie du code, comme n'importe quel spectateur. |
+| **Règles du jeu** | Le résumé montré à la TV, puis les règles en détail, lisibles sans compte. |
 | **Me créer un compte ou me connecter** | Sans compte seulement : l'inscription, puis retour au menu. |
 
 ### Page d'un thème

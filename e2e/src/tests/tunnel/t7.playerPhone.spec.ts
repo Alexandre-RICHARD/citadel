@@ -134,7 +134,7 @@ test.describe("Le Tunnel", () => {
 			await phone
 				.getByRole("button", { name: "Suivre le présentateur" })
 				.click();
-			await expect(phone.getByText("encaisse")).toBeVisible();
+			await expect(phone.getByText("encaisse", { exact: true })).toBeVisible();
 			await phone.getByRole("button", { name: "Accueil" }).click();
 			await expect(phone.getByRole("tab", { name: "Thèmes" })).toBeVisible();
 		});

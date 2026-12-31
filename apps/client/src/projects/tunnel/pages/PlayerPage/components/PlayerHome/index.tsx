@@ -5,11 +5,12 @@ import { useLocation, useNavigate, useSearchParams } from "react-router";
 import type { PublicGameFm } from "../../../../api/model/publicGameFm.type";
 import { ColorSchemeButton } from "../../../../components/ColorSchemeButton";
 import { RankingList } from "../../../../components/RankingList";
+import { RulesDetails } from "../../../../components/RulesDetails";
+import { RulesScene } from "../../../../components/RulesScene";
 import { ThemeTile } from "../../../../components/ThemeTile";
 import globalStyles from "../../../../globalStyles.module.scss";
 import { PlayerViewEnum } from "../../playerView.enum";
 import { HomeThemeQuestions } from "../HomeThemeQuestions";
-import { RulesScene } from "../RulesScene";
 import styles from "./playerHome.module.scss";
 
 type Props = { game: PublicGameFm; onFollow: () => void };
@@ -162,6 +163,7 @@ export function PlayerHome({ game, onFollow }: Props) {
 			{tab === "rules" && (
 				<section className={`${styles.section} ${styles.rules}`}>
 					<RulesScene />
+					<RulesDetails />
 				</section>
 			)}
 		</main>

@@ -1,4 +1,4 @@
-import { Arches } from "../../../../components/Arches";
+import { Arches } from "../Arches";
 import styles from "./rulesScene.module.scss";
 
 const STEPS = [

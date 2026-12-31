@@ -1,4 +1,5 @@
 import {
+	BookOpen,
 	ChevronRight,
 	FileUp,
 	Layers,
@@ -46,7 +47,7 @@ function MenuEntry({ to, icon, title, text }: EntryProps) {
 	);
 }
 
-// Le menu principal : rejoindre une partie ; connecté, aussi ses parties et sa banque ; sans compte,
+// Le menu principal : rejoindre une partie et lire les règles ; connecté, aussi ses parties et sa banque ; sans compte,
 // l'inscription, qui ramène ici
 export function MenuPage() {
 	const signInState = useSignInState();
@@ -117,6 +118,12 @@ export function MenuPage() {
 							text="Pour lancer une partie avec ses propres thèmes et questions. Retour ici juste après."
 						/>
 					)}
+					<MenuEntry
+						to={TunnelPathEnum.RULES}
+						icon={<BookOpen size={26} />}
+						title="Règles du jeu"
+						text="Le principe du Tunnel, à lire avant la partie."
+					/>
 				</nav>
 			</main>
 		</>
