@@ -108,13 +108,8 @@ test.describe("Le Tunnel", () => {
 		});
 
 		await test.step("Une partie tire ces questions : elles passent « Déjà utilisées », et le filtre de statut les sépare", async () => {
-			const themeId = Number(
-				(
-					await page
-						.getByTitle("Identifiant du thème, pour l'import")
-						.textContent()
-				)?.replace(/\D/g, ""),
-			);
+			// La page du thème est ouverte : son adresse finit par son identifiant
+			const themeId = Number(new URL(page.url()).pathname.split("/").at(-1));
 			await prepareTunnelGame(page, {
 				name: "Partie qui utilise",
 				themeIds: [themeId],

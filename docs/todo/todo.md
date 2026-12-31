@@ -322,7 +322,6 @@ Les lots du [cahier des charges](../tunnel/cahier_des_charges.md#10-fonctionnali
 
 - Vérifier une partie complète sur la vraie TV et la vraie tablette (cahier, §14), dont le son du chrono et la mise en veille.
 - Sur la vraie tablette : la seconde d'intention n'est-elle pas trop longue en jeu ? Un palier atteint, puis « Continuer le quiz ».
-- Retirer le commentaire `// TODO` égaré dans `apps/server/src/app.ts`.
 
 ### 10.2 Lot 3
 

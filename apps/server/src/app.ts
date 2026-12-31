@@ -17,7 +17,6 @@ app.disable("etag");
 app.use(realClientIp);
 app.use(unhandledMethod);
 app.use(requireSameOrigin);
-// TODO
 // Un import du Tunnel (des centaines de questions et leurs explications) dépasse les 100 ko par défaut. Ce parseur
 // passe le premier sur sa seule route ; le suivant voit le corps déjà lu et ne le relit pas
 app.use(
