@@ -101,6 +101,10 @@ test.describe("Lien, code et reprise", () => {
 
 		await test.step("Formulaire du mot de passe oublié : identifiant gardé", async () => {
 			await page.getByRole("link", { name: "Mot de passe oublié ?" }).click();
+			// Le formulaire de connexion, encore affiché un instant après le clic, a un champ du même nom
+			await expect(
+				page.getByRole("heading", { name: "Mot de passe oublié" }),
+			).toBeVisible();
 			await page
 				.getByRole("textbox", { name: "Adresse email ou pseudo" })
 				.fill(identity.username);
