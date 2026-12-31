@@ -247,6 +247,7 @@ Un utilisateur ne peut pas avoir deux thèmes du même nom. Deux utilisateurs di
 | **Importer / Exporter** | Importer un fichier JSON ou CSV. Exporter toute ma banque ou un seul thème. |
 | **Nouvelle partie** | Lancer la configuration. |
 | **Rejoindre une partie** | Le champ de saisie du code, comme n'importe quel spectateur. |
+| **Me créer un compte ou me connecter** | Sans compte seulement : l'inscription, puis retour au menu. |
 
 ### Page d'un thème
 
@@ -617,16 +618,12 @@ Le hors compétition, la clôture et le récapitulatif peuvent même être finis
 
 ### Idées à éprouver plus tard
 
-- Annuler et rétablir au-delà de la dernière action (n° 11, 43).
-- Variante « série à reconstruire » (réponse 3.1).
-- Bouton indice (n° 3), thème bonus à points doublés (n° 4), finale en duel (n° 8).
+- Thème bonus à points doublés (n° 4), finale en duel (n° 8).
 - Questions image, audio, vidéo : blind test, bruit d'animal, code de la route (n° 19, 30).
-- Rejouer avec les mêmes équipes (n° 38).
-- Jeu bonus de départage intégré à l'application, façon jeu mystère de la Zlan.
 
 ### Rejeté
 
-Demi-points, joker (1), indice payant (2), mode rapide (5), manches (6), pénalité d'erreur (7), choix du thème par l'adversaire (9), mode préparation (14), raccourcis clavier (16), mode daltonien (24), duplication de thème (28), tags (32), vérification de difficulté (34), variantes de réponses (35), statistiques par question (40), miniature de la TV (47), fil des actions (50), mur de la honte (57, remplacé par le compteur du « i »), aperçu TV de l'explication (63), musique (66), prompt IA dans la page d’import (67), alerte à 10 secondes (72), revue des questions avant le lancement, création de thèmes publics par les utilisateurs.
+Demi-points, joker (1), indice payant (2), bouton indice (3), mode rapide (5), manches (6), pénalité d'erreur (7), choix du thème par l'adversaire (9), annuler et rétablir au-delà de la dernière action (11, 43 : l'ajustement de points suffit), mode préparation (14), raccourcis clavier (16), mode daltonien (24), duplication de thème (28), tags (32), vérification de difficulté (34), variantes de réponses (35), statistiques par question (40), miniature de la TV (47), fil des actions (50), mur de la honte (57, remplacé par le compteur du « i »), aperçu TV de l'explication (63), musique (66), prompt IA dans la page d’import (67), alerte à 10 secondes (72), revue des questions avant le lancement, création de thèmes publics par les utilisateurs, variante « série à reconstruire », jeu de départage intégré à l'application (il se joue en dehors).
 
 ## 11. Modèle conceptuel de données
 

@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 
 import { openOtherBrowser } from "../../helpers/browser/openOtherBrowser.ts";
 import { openPlayerScreen } from "../../helpers/navigation/openPlayerScreen.ts";
-import { openProjectFromHomepage } from "../../helpers/navigation/openProjectFromHomepage.ts";
 import { openSite } from "../../helpers/navigation/openSite.ts";
 import { chooseTheme } from "../../helpers/tunnel/chooseTheme.ts";
 import { judgeAnswer } from "../../helpers/tunnel/judgeAnswer.ts";
@@ -71,7 +70,9 @@ test.describe("Le Tunnel", () => {
 
 		await test.step("Le présentateur se connecte sur une seconde tablette et ouvre la même partie", async () => {
 			await openSite(lagging);
-			await openProjectFromHomepage(lagging, "Le Tunnel");
+			await openTunnelMenu(lagging);
+			// La connexion part du menu du Tunnel et y ramène
+			await lagging.getByRole("link", { name: "Se connecter" }).click();
 			await logIn(lagging, identity);
 			await openTunnelGame(lagging, "Soirée T10");
 			await expect(

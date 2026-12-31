@@ -1,5 +1,6 @@
 import { IconLink } from "@citadel/design-system/src/atoms/IconLink";
 import { ArrowLeft, Castle, UserRound } from "lucide-react";
+import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { buildReturnToHomepagePath } from "../../../../react/appNavigation/buildReturnToHomepagePath";
@@ -17,10 +18,12 @@ const returnToHomepagePath = buildReturnToHomepagePath(ProjectsEnum.Tunnel);
 type Props = {
 	// La page parente, pour le bouton retour ; absent sur le menu
 	back?: { to: string; label: string } | undefined;
+	// Actions propres à la page, avant les boutons communs
+	children?: ReactNode;
 };
 
 // La barre du Tunnel : retour, logo vers le menu, clair ou sombre, profil du compte connecté, retour à la Citadel
-export function TopBar({ back }: Props) {
+export function TopBar({ back, children }: Props) {
 	const navigate = useNavigate();
 	const isSignedIn = useSignInState() === SignInStateEnum.SIGNED_IN;
 
@@ -49,6 +52,7 @@ export function TopBar({ back }: Props) {
 				</Link>
 			</div>
 			<div className={styles.end}>
+				{children}
 				<ColorSchemeButton />
 				{isSignedIn && (
 					<IconLink

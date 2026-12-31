@@ -4,16 +4,19 @@ import {
 	Layers,
 	MonitorPlay,
 	Trophy,
+	UserRoundPlus,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { SignInStateEnum } from "../../../auth/api/me/signInState.enum";
 import { useSignInState } from "../../../auth/api/me/useSignInState";
+import { buildRegisterPath } from "../../../auth/routing/buildRegisterPath";
 import { Arches } from "../../components/Arches";
 import { TopBar } from "../../components/TopBar";
 import globalStyles from "../../globalStyles.module.scss";
 import { TunnelPathEnum } from "../../routing/tunnelPath.enum";
+import { AccountActions } from "./components/AccountActions";
 import styles from "./menuPage.module.scss";
 
 type EntryProps = {
@@ -43,7 +46,8 @@ function MenuEntry({ to, icon, title, text }: EntryProps) {
 	);
 }
 
-// Le menu principal : sans compte, seulement rejoindre une partie ; connecté, aussi ses parties et sa banque
+// Le menu principal : rejoindre une partie ; connecté, aussi ses parties et sa banque ; sans compte,
+// l'inscription, qui ramène ici
 export function MenuPage() {
 	const signInState = useSignInState();
 	if (signInState === SignInStateEnum.PENDING) return null;
@@ -51,7 +55,9 @@ export function MenuPage() {
 
 	return (
 		<>
-			<TopBar />
+			<TopBar>
+				<AccountActions />
+			</TopBar>
 			<main className={globalStyles.page}>
 				<section className={styles.hero}>
 					<div className={styles.heroArches}>
@@ -103,6 +109,14 @@ export function MenuPage() {
 						title="Rejoindre une partie"
 						text="Ouvrir l’écran joueurs avec un code, sur la TV ou un téléphone."
 					/>
+					{!isHost && (
+						<MenuEntry
+							to={buildRegisterPath(TunnelPathEnum.MENU)}
+							icon={<UserRoundPlus size={26} />}
+							title="Me créer un compte ou me connecter"
+							text="Pour lancer une partie avec ses propres thèmes et questions. Retour ici juste après."
+						/>
+					)}
 				</nav>
 			</main>
 		</>
